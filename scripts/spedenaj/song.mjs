@@ -278,7 +278,8 @@ if (cmd === "list") {
   let text = s.chords_text ?? "";
   let synced = { synced_lines: s.synced_lines, synced_chords: s.synced_chords };
   if (patch.text) {
-    text = applyEditedText(s.chords_text ?? "", readFileSync(patch.text, "utf8"));
+    // "fresh": true → besedilo napisano na novo (brez prenosa UG oznak starih vrstic)
+    text = applyEditedText(patch.fresh ? "" : s.chords_text ?? "", readFileSync(patch.text, "utf8"));
     if (text !== s.chords_text) {
       const rebase = rebaseSyncOnEdit(s, text);
       Object.assign(update, { chords_text: text }, rebase);

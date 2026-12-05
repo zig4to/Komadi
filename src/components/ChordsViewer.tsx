@@ -421,6 +421,10 @@ function OffsetValue({
   );
 }
 
+// Navodila snemalnika časov ("Posnemi čase"), v zložljivem razdelku "Navodila".
+const REC_HELP =
+  "Zaženi ▶. TAP = začetek označene vrstice. Za instrumentalni del izberi (ali dodaj) del desno in klikaj akorde, ko zazvenijo.";
+
 export default function ChordsViewer({
   song,
   onClose,
@@ -2191,9 +2195,24 @@ export default function ChordsViewer({
       sectionUndo: {},
     };
   });
+  // Navodila v snemalniku časov (zložljiva, per naprava).
+  const [recHelpOpen, setRecHelpOpen] = useState(() => {
+    try {
+      return localStorage.getItem("komadi:chords:recHelpOpen") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const toggleRecHelp = () =>
+    setRecHelpOpen((v) => {
+      try {
+        localStorage.setItem("komadi:chords:recHelpOpen", v ? "0" : "1");
+      } catch {}
+      return !v;
+    });
   const [recorderMsg, setRecorderMsg] = useState<string | null>(
     autoRecord
-      ? "Zaženi ▶. TAP = začetek označene vrstice. Za instrumentalni del izberi (ali dodaj) del desno in klikaj akorde, ko zazvenijo."
+      ? REC_HELP
       : null,
   );
   const [recorderSaving, setRecorderSaving] = useState(false);
@@ -2216,7 +2235,7 @@ export default function ChordsViewer({
     });
     setSmartOn(false);
     setRecorderMsg(
-      "Zaženi ▶. TAP = začetek označene vrstice. Za instrumentalni del izberi (ali dodaj) del desno in klikaj akorde, ko zazvenijo.",
+      REC_HELP,
     );
     closeThemeMenu();
   };
@@ -5826,11 +5845,36 @@ export default function ChordsViewer({
                     ? `vrstica ${lyricLines.indexOf(recorder.cursor) + 1}/${lyricLines.length}`
                     : "konec besedila"}
                 </span>
+                <button
+                  type="button"
+                  onClick={toggleRecHelp}
+                  aria-expanded={recHelpOpen}
+                  className="flex shrink-0 items-center gap-1 rounded-full border border-neutral-600 px-2.5 py-0.5 text-sm text-neutral-400 hover:text-neutral-200"
+                >
+                  Navodila
+                  <svg
+                    viewBox="0 0 24 24"
+                    className={`h-4 w-4 transition-transform ${recHelpOpen ? "rotate-180" : ""}`}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
               </div>
-              <p className="hidden text-[15px] leading-snug text-neutral-500 lg:order-5 lg:mt-2 lg:block">
-                Preslednica = TAP · Backspace = nazaj · Shift+Backspace = ponovi · klik na akord = v izbrani del
-              </p>
-              {recorderMsg && <p className="mb-2 text-base text-amber-400">{recorderMsg}</p>}
+              {recHelpOpen && (
+                <div className="mb-2 space-y-1">
+                  <p className="text-base text-amber-400">{REC_HELP}</p>
+                  <p className="hidden text-[15px] leading-snug text-neutral-500 lg:block">
+                    Preslednica = TAP · Backspace = nazaj · Shift+Backspace = ponovi · klik na akord = v izbrani del
+                  </p>
+                </div>
+              )}
+              {recorderMsg && recorderMsg !== REC_HELP && <p className="mb-2 text-base text-amber-400">{recorderMsg}</p>}
               {/* Zakaj je Shrani (še) onemogočen. */}
               {!recorderMsg && (!recorder.dirty || !recordVideoId) && (
                 <p className="mb-2 text-[15px] text-neutral-500">
