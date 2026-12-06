@@ -2144,6 +2144,8 @@ export default function ChordsViewer({
     }
   });
   const [recDragging, setRecDragging] = useState(false);
+  // "Deli z akordi" v snemalniku čez celo ploščo (računalnik) oz. cel zaslon (telefon).
+  const [recPartsFullRaw, setRecPartsFull] = useState(false);
   const recPanelRef = useRef<HTMLDivElement>(null);
   const saveRecWidth = (w: number | null) => {
     setRecWidth(w);
@@ -2216,6 +2218,9 @@ export default function ChordsViewer({
       : null,
   );
   const [recorderSaving, setRecorderSaving] = useState(false);
+  // Celozaslonski "Deli z akordi" velja samo, dokler snemalnik teče; Android Back ga zapre.
+  const recPartsFull = recPartsFullRaw && recorder !== null;
+  useBackableOpen(recPartsFull, () => setRecPartsFull(false));
   const nextLyricLine = (from: number) => lyricLines.find((i) => i >= from) ?? -1;
   const startRecorder = () => {
     if (lineFix) return;
@@ -2234,6 +2239,7 @@ export default function ChordsViewer({
       sectionUndo: {},
     });
     setSmartOn(false);
+    setRecPartsFull(false);
     setRecorderMsg(
       REC_HELP,
     );
@@ -3127,6 +3133,23 @@ export default function ChordsViewer({
       const top = el.scrollTop + line.getBoundingClientRect().top - el.getBoundingClientRect().top - bars - 20;
       el.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     });
+  };
+  // Snemalnik časov: klik na del (Intro, Interlude, Solo …) pomakne besedilo na levi do njega —
+  // do oznake z istim imenom, sicer do oznake nad prvim natapkanim akordom.
+  const scrollToRecSection = (section: ChordSection) => {
+    const name = section.name.trim().toLowerCase();
+    let idx = body.findIndex((l) => l.kind === "section" && l.label.trim().toLowerCase() === name);
+    if (idx < 0 && section.points.length) {
+      const first = Math.min(...section.points.map((p) => p.line));
+      idx = first;
+      for (let i = first; i >= 0; i--) {
+        if (body[i]?.kind === "section") {
+          idx = i;
+          break;
+        }
+      }
+    }
+    if (idx >= 0) scrollToSection(idx);
   };
   const scrollLineRef = useRef(scrollLine);
   useEffect(() => {
@@ -5955,9 +5978,33 @@ export default function ChordsViewer({
                   <span className="block text-[9px] font-medium tracking-normal opacity-80 lg:inline lg:pl-1.5">vrstica</span>
                 </button>
                 {/* Instrumentalni deli: izbrani prejme klike na akorde. */}
-                <div className="min-w-0 flex-1 rounded-xl border border-neutral-700 p-1 lg:order-3 lg:flex lg:min-h-0 lg:flex-col">
-                  <p className="hidden px-1 pb-1 text-sm font-semibold uppercase tracking-wide text-neutral-500 lg:block">Deli z akordi</p>
-                  <div className="max-h-36 space-y-1 overflow-y-auto lg:max-h-none lg:min-h-0 lg:flex-1">
+                <div
+                  className={
+                    recPartsFull
+                      ? "fixed inset-0 z-50 flex flex-col bg-neutral-950 p-2 lg:absolute lg:z-40 lg:border-l lg:border-orange-400 lg:p-3"
+                      : "min-w-0 flex-1 rounded-xl border border-neutral-700 p-1 lg:order-3 lg:flex lg:min-h-0 lg:flex-col"
+                  }
+                  style={recPartsFull ? { paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" } : undefined}
+                >
+                  <div className="flex items-center justify-between gap-2 px-1 pb-1">
+                    <p className={`text-sm font-semibold uppercase tracking-wide text-neutral-500 ${recPartsFull ? "" : "hidden lg:block"}`}>Deli z akordi</p>
+                    <button
+                      type="button"
+                      onClick={() => setRecPartsFull((v) => !v)}
+                      aria-label={recPartsFull ? "Zapri celozaslonski pogled delov" : "Deli z akordi čez celo okno"}
+                      title={recPartsFull ? "Zapri celozaslonski pogled" : "Deli z akordi čez celo okno"}
+                      className="ml-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-neutral-600 text-neutral-300 hover:border-orange-400 hover:text-amber-400"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        {recPartsFull ? (
+                          <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
+                        ) : (
+                          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                        )}
+                      </svg>
+                    </button>
+                  </div>
+                  <div className={recPartsFull ? "min-h-0 flex-1 space-y-1 overflow-y-auto" : "max-h-36 space-y-1 overflow-y-auto lg:max-h-none lg:min-h-0 lg:flex-1"}>
                     {/* Po vrstnem redu v skladbi (vrstica, nato čas prvega akorda); deli brez akordov na koncu. */}
                     {[...recorder.sections]
                       .map((section, order) => {
@@ -5990,7 +6037,13 @@ export default function ChordsViewer({
                         >
                         <div className="flex items-center gap-1 px-1.5 py-1">
                           {/* Prazen prostor desno od imena in vrstica pod njim del samo izbereta. */}
-                          <div className="min-w-0 flex-1 cursor-pointer" onClick={() => setRecorder({ ...recorder, activeId: section.id })}>
+                          <div
+                            className="min-w-0 flex-1 cursor-pointer"
+                            onClick={() => {
+                              setRecorder({ ...recorder, activeId: section.id });
+                              scrollToRecSection(section);
+                            }}
+                          >
                             {renamingId === section.id ? (
                               <input
                                 autoFocus
@@ -6011,6 +6064,7 @@ export default function ChordsViewer({
                                   e.stopPropagation();
                                   setRecorder({ ...recorder, activeId: section.id });
                                   setRenamingId(section.id);
+                                  scrollToRecSection(section);
                                 }}
                                 title="Klikni za preimenovanje"
                                 className={`block max-w-full truncate text-left font-semibold hover:underline ${active ? "text-amber-400" : "text-neutral-100"}`}

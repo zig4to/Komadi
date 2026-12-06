@@ -170,6 +170,9 @@ ustrezajo končnemu besedilu.
    `--write`, preglej povzetek, nato z `--write`. Takoj zatem `dump <id> --audio a.json` (indeksi vrstic so zdaj novi).
 
 ### 5. Tapkanje intra in solov (`synced_chords`)
+**Zamik +0,5 s** (uporabnikova odločitev 2026-12-06: deli, natapkani iz analize, so zveneli prezgodaj): v patch
+piši čase iz mreže taktov kot doslej — `song.mjs write` vsem točkam in `end` sam prišteje `CHORD_DELAY` = 0,5 s
+(drugače samo z `"chordDelay"` v patchu). Ne prištevaj ga še enkrat ročno.
 1. **Najprej preveri mrežo taktov**: v `a.json` morajo akordi prve kitice (iz `dump`) padati na začetke taktov
    (`downbeat + k·bar`). Če se menjave dosledno zgodijo pol takta kasneje/prej, premakni mrežo za pol takta
    (`downbeat ± bar/2`). (Pri Break My Stride se intro in kitica začneta na udarcu takta, glasba od 0,72 s.)
