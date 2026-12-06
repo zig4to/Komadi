@@ -85,6 +85,10 @@ zapiši, šele nato nadaljuj s korakom 2. `w.json` (prepoznane besede) obdrži d
 ustrezajo končnemu besedilu.
 
 ### 2. Popolnost besedila
+0. **Capo — vedno preberi celo UG stran** (uporabnikova odločitev 2026-12-06, Lemon Tree je izgubil capo 8):
+   capo je lahko samo v `tab_view.meta.capo`, v opombi na koncu taba ali v opisu. Ko ima UG capo, mora
+   `chords_text` imeti vrstico `Capo: N` (ali omembo, ki jo najde `findCapo`) — tudi ko opis prepišeš.
+   Preveri: `meta.capo` iz `js-store` strani `chords_source_url` + iskanje "capo|kapo|fret" po celem tabu.
 1. `song.mjs editable <id> --out osnutek.txt` → besedilo "akordi nad besedilom".
 2. Iz `dump`: **LRC vrstice brez para** = zapete vrstice, ki jih tab nima (ali so napisane drugače). Za vsako:
    - refren/kitica, zapisana enkrat ali z "2x"/"Refren"/"(Chorus)": izpiši jo v celoti na mestu, kjer se poje,

@@ -3152,8 +3152,12 @@ export default function ChordsViewer({
     if (idx >= 0) scrollToSection(idx);
   };
   const scrollLineRef = useRef(scrollLine);
+  // Med snemanjem časov se besedilo nikoli ne pomika samo (samo kolesce/prst) —
+  // sicer med klikanjem akordov skoči in klik zgreši pravi akord (2026-12-06).
+  const recordingScrollRef = useRef(false);
   useEffect(() => {
     scrollLineRef.current = scrollLine;
+    recordingScrollRef.current = !!recorder;
   });
   // Trenutna vrstica ~ tretjino od vrha vidnega dela.
   const scrollToLineNow = (index: number) => {
@@ -3180,7 +3184,7 @@ export default function ChordsViewer({
       timer = setTimeout(() => {
         if (touching || Date.now() - lastUserScrollRef.current < followReturnMsRef.current - 20) return arm();
         // Med pavzo ne vleče nazaj (brskanje po besedilu).
-        if (playbackRef.current.playing) scrollToLineNowRef.current(scrollLineRef.current);
+        if (playbackRef.current.playing && !recordingScrollRef.current) scrollToLineNowRef.current(scrollLineRef.current);
       }, followReturnMsRef.current);
     };
     const mark = () => {
@@ -3212,7 +3216,7 @@ export default function ChordsViewer({
     };
   }, [smartActive]);
   useEffect(() => {
-    if (scrollLine < 0 || Date.now() - lastUserScrollRef.current < followReturnMsRef.current) return;
+    if (scrollLine < 0 || recordingScrollRef.current || Date.now() - lastUserScrollRef.current < followReturnMsRef.current) return;
     scrollToLineNowRef.current(scrollLine);
   }, [scrollLine]);
 
@@ -3974,16 +3978,10 @@ export default function ChordsViewer({
     return () => window.removeEventListener("keydown", onKey);
   }, [samSpili, follower, recorderOn]);
 
-  // Snemanje časov: vrstica, ki jo naslednji tap označi, ~ tretjino od vrha.
+  // Snemanje časov: vrstica, ki jo naslednji tap označi. Besedilo se zanjo ne pomika samo
+  // (uporabnikova odločitev 2026-12-06: med klikanjem akordov je skakalo) — samo kolesce/prst
+  // in klik na del v seznamu delov.
   const recorderCursor = recorder?.cursor ?? -1;
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el || recorderCursor < 0) return;
-    const line = el.querySelector<HTMLElement>(`[data-line="${recorderCursor}"]`);
-    if (!line) return;
-    const top = el.scrollTop + line.getBoundingClientRect().top - el.getBoundingClientRect().top - el.clientHeight / 3;
-    el.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-  }, [recorderCursor]);
   // Računalnik: preslednica = TAP, Backspace = razveljavi zadnji tap,
   // Shift+Backspace / Ctrl+Y / Ctrl+Shift+Z = ponovi.
   const recordTapRef = useRef(recordTap);
@@ -7115,7 +7113,12 @@ export default function ChordsViewer({
                           .filter((p) => p.rows.length)
                           .map((p, i) => (
                             <div key={i} className="mb-3">
-                              {p.label && <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-400">{p.label}</p>}
+                              {/* Oznaka dela v svoji (nebesno modri) barvi, da se loči od akordov. */}
+                              {p.label && (
+                                <p className="mb-1 inline-block rounded-md bg-sky-500/15 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-sky-300 ring-1 ring-sky-400/30">
+                                  {p.label}
+                                </p>
+                              )}
                               {p.rows.map((r, j) => (
                                 <p key={j} className="font-mono text-sm leading-relaxed text-(--cv-chord) whitespace-pre-wrap">{r}</p>
                               ))}
