@@ -152,6 +152,18 @@ ustrezajo končnemu besedilu.
      rock'n'roll), vzemi za takt `bar/2`: en akord na vsako polovico, mreža `downbeat + k·bar/2`, in
      `songs.bpm` popravi na dvojni tempo;
    - vstavi `[Intro]` + vrstico akordov na začetek telesa (pred prvo oznako, za opisom).
+3. **Taktnice v vseh instrumentalnih delih** (uporabnikova odločitev 2026-12-13, prvič Zadnja večerja — Lačni
+   Franz): intro, solo, interludij, outro in vsaka druga vrstica samih akordov se piše s črtami, ena celica = en
+   takt, celice enako široke (poravnane v stolpce čez vse vrstice dela):
+   ```
+   | G      | D      | Em     | Hm     |
+   | F#m Hm | Em     | C      | G   D  | G      |
+   ```
+   Dva akorda v enem taktu (pol + pol) gresta v isto celico; akord čez več taktov se ponovi v vsaki celici
+   (`| C      | C      |` — vsak takt je svoj akord, da se natapka). Ne `%` in ne prazne celice. Velja tudi za
+   obstoječe instrumentalne dele iz UG/zabrenkaj taba: prepiši jih v to obliko po taktih iz `a.json` (ali iz
+   uporabnikovih natapkanih časov, če že obstajajo). Vrstice samih akordov v zapetih delih (npr. "rep" za
+   vrstico) ostanejo brez črt.
 
 ### 4. Oznake delov
 1. Vsak del telesa mora imeti oznako v svoji vrstici: `[Intro]`, `[Verse 1]`, `[Verse 2]`, `[Pre-Chorus 1]`,
@@ -161,7 +173,7 @@ ustrezajo končnemu besedilu.
 2. **Instrumentalni deli, ki jih tab nima**: `dump` izpiše "Instrumentalni premori v LRC (≥ 6 s)". Za vsak premor
    (razen intra) preveri v `a.json`, ali se tam igra (rms ni tišina): če tab tam nima dela, dodaj `[Solo N]` (ali
    `[Interlude]`) z vrstico akordov iz kromagrama (spet z imeni akordov taba; pogosto je to progresija kitice).
-   Ena vrstica = 4–8 akordov; daljše razdeli.
+   Ena vrstica = 4 takti (s taktnicami, korak 3.3); daljše razdeli.
    - Preveri tudi vrstico "Možni instrumentalni deli brez prazne LRC vrstice" — LRC pogosto nima prazne vrstice
      pred solom za refrenom (Drivin' My Life Away: 9 s za Chorusom 1 ni bilo med premori). V `a.json` preveri,
      ali se tam igra, in naredi del kot zgoraj.
@@ -174,6 +186,10 @@ ustrezajo končnemu besedilu.
    `--write`, preglej povzetek, nato z `--write`. Takoj zatem `dump <id> --audio a.json` (indeksi vrstic so zdaj novi).
 
 ### 5. Tapkanje intra in solov (`synced_chords`)
+**Past pri taktnicah**: vsaka `|` je svoj kos vrstice, zato je `chord` (`j`) akordov v vrstici s črtami 1, 3, 5 …
+(ne 0, 1, 2). Indekse vedno vzemi iz `dump` po zapisu besedila. Ko črte dodaš vrstici, ki že ima natapkane
+akorde, točke premapiraj: k-ti akord vrstice → k-ti `j` iz novega `dump` (sicer kažejo na črte in akordi se ne
+obarvajo).
 **Zamik +0,5 s** (uporabnikova odločitev 2026-12-06: deli, natapkani iz analize, so zveneli prezgodaj): v patch
 piši čase iz mreže taktov kot doslej — `song.mjs write` vsem točkam in `end` sam prišteje `CHORD_DELAY` = 0,5 s
 (drugače samo z `"chordDelay"` v patchu). Ne prištevaj ga še enkrat ročno.
