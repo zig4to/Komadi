@@ -95,6 +95,7 @@ const SHAPES_OPEN_KEY = "komadi:chords:shapesOpen";
 const BG_KEY = "komadi:chords:bg2";
 // "Sam Špili" ima svoje ozadje (privzeto Akordni diagram), ločeno od navadnega pogleda.
 const SS_BG_KEY = "komadi:chords:ssBg";
+const SONG_THEME_KEY = "komadi:chords:songTheme";
 // Vidnost vzorca ozadja (Plastnice, Vrat kitare …) v pregledovalniku in Sam Špili.
 // Nov ključ (…2), da privzetih 350 % velja za vse, tudi za že shranjene izbire.
 const PATTERN_OPACITY_KEY = "komadi:chords:patternOpacity2";
@@ -714,7 +715,42 @@ export default function ChordsViewer({
   }, [lineColor]);
   const [chordGlow, setChordGlow] = useState(() => readNumber(CHORD_GLOW_KEY, 0) === 1);
   useEffect(() => writeNumber(CHORD_GLOW_KEY, chordGlow ? 1 : 0), [chordGlow]);
-  const theme = BACKGROUNDS[bgIndex] ?? BACKGROUNDS[DEFAULT_BG];
+  // Lastna tema skladbe (songs.song_theme): črna podlaga + skoraj prozorna slika.
+  // Postavitev na napravi: 0 = sredina, 1 = desno (izgine proti besedilu), 2 = izklopljeno.
+  const [songThemeLayout, setSongThemeLayout] = useState(() => readNumber(SONG_THEME_KEY, 0));
+  useEffect(() => writeNumber(SONG_THEME_KEY, songThemeLayout), [songThemeLayout]);
+  const songThemeImage = song.song_theme?.image && songThemeLayout !== 2 ? song.song_theme.image : null;
+  const theme = songThemeImage
+    ? (BACKGROUNDS.find((b) => b.label === "Črna") ?? BACKGROUNDS[DEFAULT_BG])
+    : (BACKGROUNDS[bgIndex] ?? BACKGROUNDS[DEFAULT_BG]);
+  const songThemeLayer = songThemeImage && songThemeLayout === 3 ? (
+    // Čez celo ozadje: zamegljena, komaj vidna, z robovi, ki izginejo v črnino.
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <div
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url("${songThemeImage}")`, opacity: 0.07, filter: "blur(3px)", transform: "scale(1.06)" }}
+      />
+      <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse at center, transparent 30%, ${theme.bg} 95%)` }} />
+    </div>
+  ) : songThemeImage && (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10 bg-no-repeat"
+      style={
+        songThemeLayout === 1
+          ? {
+              left: "48%",
+              backgroundImage: `url("${songThemeImage}")`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              opacity: 0.14,
+              maskImage: "linear-gradient(90deg, transparent, #000 45%)",
+              WebkitMaskImage: "linear-gradient(90deg, transparent, #000 45%)",
+            }
+          : { backgroundImage: `url("${songThemeImage}")`, backgroundSize: "auto 78%", backgroundPosition: "center", opacity: 0.1 }
+      }
+    />
+  );
   const chordColor = CHORD_COLORS[chordColorIndex] ?? CHORD_COLORS[0];
   const textColorFor = (c: (typeof TEXT_COLORS)[number]) => (theme.light ? c.light : c.dark) ?? theme.text;
   const textColor = textColorFor(TEXT_COLORS[textColorIndex] ?? TEXT_COLORS[0]);
@@ -835,6 +871,29 @@ export default function ChordsViewer({
   );
   const themePickers = (
     <>
+      {song.song_theme?.image && (
+        <div>
+          <p className="mb-1 text-[13px] font-medium text-neutral-400">Tema skladbe</p>
+          <div className="flex gap-1.5">
+            {/* Indeksi so shranjeni na napravi (0, 1, 2 obstajajo od prej), zato ima "Čez celo" 3. */}
+            {([["Sredina", 0], ["Čez celo", 3], ["Desno", 1], ["Izklopljeno", 2]] as const).map(([label, i]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={songThemeLayout === i}
+                onClick={() => setSongThemeLayout(i)}
+                className={`flex-1 whitespace-nowrap rounded-full border px-1.5 py-1 text-xs ${
+                  songThemeLayout === i
+                    ? "border-orange-400 bg-orange-400/15 text-orange-200"
+                    : "border-neutral-600 text-neutral-300 hover:border-orange-400"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div>
         <label htmlFor="cv-bg-brightness" className="mb-1 flex items-center justify-between text-[13px] font-medium text-neutral-400">
           <span>Svetlost ozadja</span>
@@ -4363,6 +4422,7 @@ export default function ChordsViewer({
           <PatternSvg id={theme.pattern} colors={patternColors} className="h-full w-full" />
         </div>
       )}
+      {songThemeLayer}
       {bgVeil}
 
       {closeAsUnfollow && barsHidden && !isFullscreen && (
@@ -6601,6 +6661,7 @@ export default function ChordsViewer({
               <PatternSvg id={theme.pattern} colors={isPhone ? ssPhonePatternColors : patternColors} className="h-full w-full" />
             </div>
           )}
+          {songThemeLayer}
           {bgVeil}
           {ssShowLines ? (
             <>
