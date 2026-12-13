@@ -159,7 +159,10 @@ ustrezajo končnemu besedilu.
    | G      | D      | Em     | Hm     |
    | F#m Hm | Em     | C      | G   D  | G      |
    ```
-   Dva akorda v enem taktu (pol + pol) gresta v isto celico; akord čez več taktov se ponovi v vsaki celici
+   Dva akorda, ki **skupaj trajata en takt** (po časih iz `a.json` ali natapkanih), gresta v isto celico, ki je
+   le toliko široka, kot je treba — ne dopolnjuj je s presledki na širino drugih celic (`| G  D#5 |`, ne
+   `| G  D#5          |`; uporabnikova odločitev 2026-12-13, Boulevard of Broken Dreams). Akorda, ki trajata
+   vsak svoj takt, ostaneta v dveh celicah. Akord čez več taktov se ponovi v vsaki celici
    (`| C      | C      |` — vsak takt je svoj akord, da se natapka). Ne `%` in ne prazne celice. Velja tudi za
    obstoječe instrumentalne dele iz UG/zabrenkaj taba: prepiši jih v to obliko po taktih iz `a.json` (ali iz
    uporabnikovih natapkanih časov, če že obstajajo). Vrstice samih akordov v zapetih delih (npr. "rep" za
