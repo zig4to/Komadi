@@ -52,6 +52,10 @@ import { BRIGHTNESS_MAX, BRIGHTNESS_MIN, darkVeilAlpha, lightVeilAlpha } from "@
 import { FOLLOWER_LEAD_MAX, FOLLOWER_LEAD_STEP, readFollowerLead, useFollowerLead } from "@/lib/followerLead";
 
 // Snemalni stolpec (računalnik): širina po vlečenju, najmanj REC_MIN_WIDTH, besedilu levo vsaj REC_MIN_TEXT.
+// Besedilo v vrstici je petje, če ni samo taktnic in okraskov (`| G | D |`,
+// `/`, `%`, `x2`, oklepaji) — sicer bi bil intro s taktnicami "zapeta vrstica"
+// in njegovi akordi bi bili podčrtani namesto pobarvani.
+const isLyricText = (t: string) => !/^[\s|/\\%().,:\-–*x×\d]*$/i.test(t);
 const REC_WIDTH_KEY = "komadi:chords:recWidth";
 const REC_MIN_WIDTH = 280;
 const REC_MIN_TEXT = 320;
@@ -1903,7 +1907,7 @@ export default function ChordsViewer({
   const chordPoints = useMemo(() => {
     const lyricLine = (i: number) => {
       const l = body[i];
-      return l?.kind === "pair" || (l?.kind === "text" && l.segments.some((s) => "text" in s && s.text.trim() !== ""));
+      return l?.kind === "pair" || (l?.kind === "text" && l.segments.some((s) => "text" in s && isLyricText(s.text)));
     };
     const isSung = (s: (typeof chordSections)[number]) => s.points.length > 0 && s.points.every((p) => lyricLine(p.line));
     const shifted = chordSections
@@ -4144,7 +4148,7 @@ export default function ChordsViewer({
       new Set(
         body.flatMap((l, i) =>
           (l.kind === "pair" && l.chunks.some((c) => c.lyric.trim())) ||
-          (l.kind === "text" && l.segments.some((x) => "text" in x && x.text.trim()))
+          (l.kind === "text" && l.segments.some((x) => "text" in x && isLyricText(x.text)))
             ? [i]
             : [],
         ),
