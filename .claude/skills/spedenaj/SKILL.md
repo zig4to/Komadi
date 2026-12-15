@@ -164,7 +164,14 @@ ustrezajo končnemu besedilu.
    Dva akorda, ki **skupaj trajata en takt** (po časih iz `a.json` ali natapkanih), gresta v isto celico, med
    njima 2 presledka; ta celica razširi samo svoj stolpec, ne drugih. Akorda, ki trajata
    vsak svoj takt, ostaneta v dveh celicah. Preden zapišeš, preveri v osnutku, da so `|` v vseh vrsticah dela
-   na istih stolpcih. Akord čez več taktov se ponovi v vsaki celici
+   na istih stolpcih.
+   **Dolžina takta za vsak del posebej** (napaka 2026-12-15, Pražen krompir): ne vzemi ene dolžine za celo
+   skladbo — intro, interludij in outro so lahko natapkani v drugem tempu (tam: intro ~2 s, interludij 1,37 s,
+   outro ~1,8 s). Takt dela = tipično trajanje akorda v tem delu (mediana razlik med zaporednima točkama). Dva
+   zaporedna akorda, ki trajata vsak približno pol takta tega dela, gresta v isto celico (`| C  E7 |`). Takih
+   mest ne puščaj za poročilo — popravi jih: združitev celice ne spremeni indeksov akordov (`chord`) in
+   natapkanih časov (preveri z `dump`).
+   Akord čez več taktov se ponovi v vsaki celici
    (`| C      | C      |` — vsak takt je svoj akord, da se natapka). Ne `%` in ne prazne celice. Velja tudi za
    obstoječe instrumentalne dele iz UG/zabrenkaj taba: prepiši jih v to obliko po taktih iz `a.json` (ali iz
    uporabnikovih natapkanih časov, če že obstajajo). Vrstice samih akordov v zapetih delih (npr. "rep" za
