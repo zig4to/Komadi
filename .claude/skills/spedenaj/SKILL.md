@@ -167,7 +167,11 @@ ustrezajo končnemu besedilu.
    na istih stolpcih.
    **Dolžina takta za vsak del posebej** (napaka 2026-12-15, Pražen krompir): ne vzemi ene dolžine za celo
    skladbo — intro, interludij in outro so lahko natapkani v drugem tempu (tam: intro ~2 s, interludij 1,37 s,
-   outro ~1,8 s). Takt dela = tipično trajanje akorda v tem delu (mediana razlik med zaporednima točkama). Dva
+   outro ~1,8 s). Takt dela = tipično trajanje akorda v tem delu (mediana razlik med zaporednima točkama) —
+   **a preveri ga z dolžino vrstice**: ima drug del isto zaporedje akordov (interludij = intro), mora biti
+   vrstica enako dolga in razdeljena na enake takte. Pražen krompir: interludij je imel točke iz analize na
+   mreži 1,37 s (mediana 1,37 → napačno "takt 1,37 s"), vrstica pa je trajala 8,2 s kot v introu = 4 takti po
+   ~2 s. Točke na mreži, ki se ne ujema s takti, so napačno natapkane — v poročilu jih navedi. Dva
    zaporedna akorda, ki trajata vsak približno pol takta tega dela, gresta v isto celico (`| C  E7 |`). Takih
    mest ne puščaj za poročilo — popravi jih: združitev celice ne spremeni indeksov akordov (`chord`) in
    natapkanih časov (preveri z `dump`).
