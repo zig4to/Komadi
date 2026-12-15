@@ -1330,18 +1330,33 @@ export default function ChordsViewer({
     setCarryFullscreen(isFullscreen || (samSpili && !!document.fullscreenElement));
     go();
   };
+  // Računalnik (2026-12-15, uporabnikova odločitev): celozaslonsko samo na ravni
+  // aplikacije — skrijeta se orodni vrstici, brskalnik ostane, kot je (brez F11).
+  const appOnlyFullscreen = () => window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches;
   const enterFullscreen = () => {
     closeThemeMenu();
     setIsFullscreen(true);
-    // Cela stran, ne samo koren pregledovalnika: Android brskalniki (npr. Brave)
+    // Telefon: cela stran, ne samo koren pregledovalnika: Android brskalniki (npr. Brave)
     // pri delu strani ne prilagodijo vedno vidnega območja.
-    if (canBrowserFullscreen()) document.documentElement.requestFullscreen().catch(() => {});
+    if (!appOnlyFullscreen() && canBrowserFullscreen()) document.documentElement.requestFullscreen().catch(() => {});
   };
   const exitFullscreen = () => {
     setIsFullscreen(false);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   };
   useBackableOpen(isFullscreen, exitFullscreen);
+  // Esc vrne orodni vrstici (prej je to naredil brskalnik ob izhodu iz F11-načina).
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || document.fullscreenElement) return;
+      const el = e.target as HTMLElement | null;
+      if (el?.closest("input, textarea, select, [contenteditable]")) return;
+      setIsFullscreen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isFullscreen]);
 
   // "Zasukaj zaslon" (telefon): pregledovalnik v ležečem načinu, tudi ko je telefon
   // pokončen. Najprej prava zaklenitev usmeritve (Android: v nameščeni aplikaciji
@@ -3916,7 +3931,7 @@ export default function ChordsViewer({
     const playerExists = playerCtlRef.current?.currentTime() != null;
     closeThemeMenu();
     setIsFullscreen(true);
-    if (playerExists && canBrowserFullscreen() && !document.fullscreenElement) {
+    if (playerExists && !appOnlyFullscreen() && canBrowserFullscreen() && !document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
     }
   };
@@ -4464,12 +4479,13 @@ export default function ChordsViewer({
         <button
           type="button"
           onClick={exitFullscreen}
-          aria-label="Izhod iz celozaslonskega načina"
-          title="Izhod iz celozaslonskega načina"
-          className="fixed right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-orange-400 dark:border-white/15 bg-neutral-900/70 text-amber-400 backdrop-blur active:scale-95"
+          aria-label="Nazaj (pokaži orodno vrstico)"
+          title="Nazaj (pokaži orodno vrstico)"
+          className="fixed right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-orange-400 dark:border-white/15 bg-neutral-900/70 text-amber-400 backdrop-blur transition hover:bg-neutral-800 active:scale-95"
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-            <path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3" />
+          {/* Puščica nazaj (Lucide arrow-left). */}
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+            <path d="m12 19-7-7 7-7M19 12H5" />
           </svg>
         </button>
       )}
