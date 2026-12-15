@@ -513,7 +513,7 @@ export default function YouTubeMiniPlayer({
         title="Izberi posnetek"
         className={`shrink-0 rounded p-1 hover:text-white ${pickerPos ? "text-amber-400" : "text-neutral-400"}`}
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
           <path d="M3 6h13M3 12h13M3 18h9" />
           <path d="M17 15v6l4-3-4-3z" fill="currentColor" />
         </svg>
@@ -838,7 +838,7 @@ export default function YouTubeMiniPlayer({
         title={videoVisible ? "Skrij video" : "Pokaži video"}
         className={`shrink-0 rounded p-1 hover:text-white ${videoVisible ? "text-amber-400" : "text-neutral-400"}`}
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
           <rect x="2" y="5" width="15" height="14" rx="2" />
           <path d="m17 10 5-3v10l-5-3" />
         </svg>
