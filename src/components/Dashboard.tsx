@@ -5421,10 +5421,11 @@ export default function Dashboard({ user }: { user: User }) {
                 ? {
                     index: navIndex,
                     count: navSongs.length,
-                    prev: navIndex > 0 ? navSongs[navIndex - 1] : null,
-                    next: navIndex < navSongs.length - 1 ? navSongs[navIndex + 1] : null,
-                    onPrev: () => navTo(navIndex - 1),
-                    onNext: () => navTo(navIndex + 1),
+                    // v krogu: z zadnje naprej na prvo, s prve nazaj na zadnjo
+                    prev: navSongs[(navIndex - 1 + navSongs.length) % navSongs.length],
+                    next: navSongs[(navIndex + 1) % navSongs.length],
+                    onPrev: () => navTo((navIndex - 1 + navSongs.length) % navSongs.length),
+                    onNext: () => navTo((navIndex + 1) % navSongs.length),
                     label: openChordsNav === "verified" || openChordsNav === "verified-page" ? "Preverjeno špila" : "Vse skladbe",
                   }
                 : undefined
