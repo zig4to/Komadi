@@ -723,7 +723,9 @@ export default function ChordsViewer({
   const theme = songThemeImage
     ? (BACKGROUNDS.find((b) => b.label === "Črna") ?? BACKGROUNDS[DEFAULT_BG])
     : (BACKGROUNDS[bgIndex] ?? BACKGROUNDS[DEFAULT_BG]);
-  const songThemeLayer = songThemeImage && songThemeLayout === 3 ? (
+  // centered: začetni zaslon Sam Špili — tudi pokončno kvadrat na sredini (kot ležeče),
+  // sicer "Sredina" na telefonu pokončno pokrije desno polovico.
+  const songThemeLayerFor = (centered: boolean) => songThemeImage && songThemeLayout === 3 ? (
     // Čez celo ozadje: zamegljena, komaj vidna, z robovi, ki izginejo v črnino.
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       <div
@@ -735,7 +737,15 @@ export default function ChordsViewer({
   ) : songThemeImage && (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 bg-no-repeat"
+      className={`pointer-events-none absolute inset-0 -z-10 bg-no-repeat ${
+        // Sredina na telefonu pokončno: slika čez celo višino desne polovice zaslona,
+        // z istim prehodom proti besedilu kot "Desno".
+        songThemeLayout === 1
+          ? ""
+          : centered
+            ? "bg-center bg-[length:auto_78%] max-lg:portrait:bg-[length:88%_auto]"
+            : "bg-center bg-[length:auto_78%] max-lg:portrait:left-1/2 max-lg:portrait:bg-cover max-lg:portrait:[mask-image:linear-gradient(90deg,transparent,#000_45%)] max-lg:portrait:[-webkit-mask-image:linear-gradient(90deg,transparent,#000_45%)]"
+      }`}
       style={
         songThemeLayout === 1
           ? {
@@ -747,10 +757,11 @@ export default function ChordsViewer({
               maskImage: "linear-gradient(90deg, transparent, #000 45%)",
               WebkitMaskImage: "linear-gradient(90deg, transparent, #000 45%)",
             }
-          : { backgroundImage: `url("${songThemeImage}")`, backgroundSize: "auto 78%", backgroundPosition: "center", opacity: 0.1 }
+          : { backgroundImage: `url("${songThemeImage}")`, opacity: 0.1 }
       }
     />
   );
+  const songThemeLayer = songThemeLayerFor(false);
   const chordColor = CHORD_COLORS[chordColorIndex] ?? CHORD_COLORS[0];
   const textColorFor = (c: (typeof TEXT_COLORS)[number]) => (theme.light ? c.light : c.dark) ?? theme.text;
   const textColor = textColorFor(TEXT_COLORS[textColorIndex] ?? TEXT_COLORS[0]);
@@ -6661,7 +6672,7 @@ export default function ChordsViewer({
               <PatternSvg id={theme.pattern} colors={isPhone ? ssPhonePatternColors : patternColors} className="h-full w-full" />
             </div>
           )}
-          {songThemeLayer}
+          {songThemeLayerFor(!ssShowLines)}
           {bgVeil}
           {ssShowLines ? (
             <>
