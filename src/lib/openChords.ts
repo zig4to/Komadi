@@ -49,6 +49,15 @@ function write(id: string | null, mode?: ChordsViewerMode, nav?: string | null) 
 export const openChordsViewer = (songId: string, mode?: ChordsViewerMode, nav?: string | null) => write(songId, mode, nav);
 export const closeChordsViewer = () => write(null);
 
+// Naprej/nazaj med skladbami (modri gumb v pregledovalniku): pregledovalnik se ob
+// tem na novo naloži (key = id skladbe). Ta zastavica pove, da naj novi prevzame
+// celozaslonski način prejšnjega in da ga stari ob odstranitvi ne zapre.
+let carryFullscreen = false;
+export const setCarryFullscreen = (on: boolean) => {
+  carryFullscreen = on;
+};
+export const peekCarryFullscreen = () => carryFullscreen;
+
 // Celozaslonsko + ležeče za "Sam Špili". Klicati neposredno iz uporabnikovega
 // klika: requestFullscreen porabi dovoljenje tega klika, zato NE sme biti v
 // istem kliku kot zagon YouTuba (ta bi potem ostal utišan/ustavljen).

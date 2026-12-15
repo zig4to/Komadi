@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import AutoScrollControl from "@/components/AutoScrollControl";
 import ChordDiagram from "@/components/ChordDiagram";
 import YouTubeMiniPlayer, { youTubeVideoId, type PlayerController, VOLUME_KEY, readVolume } from "@/components/YouTubeMiniPlayer";
-import { enterLandscapeFullscreen, canBrowserFullscreen, hasSamSpili, isAppFullscreen, openChordsViewer } from "@/lib/openChords";
+import { enterLandscapeFullscreen, canBrowserFullscreen, hasSamSpili, isAppFullscreen, openChordsViewer, peekCarryFullscreen, setCarryFullscreen } from "@/lib/openChords";
 import {
   applyEditedText,
   findCapo,
@@ -1307,8 +1307,12 @@ export default function ChordsViewer({
   // Telefon: vrstica samo za drsnik po skladbi (YouTubeMiniPlayer sliderHost).
   const [sliderHostEl, setSliderHostEl] = useState<HTMLDivElement | null>(null);
   const setSliderHost = useCallback((el: HTMLDivElement | null) => setSliderHostEl(el), []);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  // Naprej/nazaj med skladbami: celozaslonski način prejšnjega pregledovalnika ostane.
+  const [isFullscreen, setIsFullscreen] = useState(() => !samSpili && peekCarryFullscreen());
   useEffect(() => {
+    // Stari pregledovalnik je ob odstranitvi zastavico že videl (pospravljanje teče
+    // pred efekti novega), zato jo tu pobrišemo.
+    setCarryFullscreen(false);
     // Izhod iz celozaslonskega načina brskalnika (npr. Android Nazaj) vrne vrstici.
     const onChange = () => {
       if (!document.fullscreenElement) setIsFullscreen(false);
@@ -1316,10 +1320,16 @@ export default function ChordsViewer({
     document.addEventListener("fullscreenchange", onChange);
     return () => {
       document.removeEventListener("fullscreenchange", onChange);
-      // Ob zaprtju pregledovalnika ne ostani v celozaslonskem načinu.
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      // Ob zaprtju pregledovalnika ne ostani v celozaslonskem načinu (razen ob
+      // prehodu na naslednjo/prejšnjo skladbo).
+      if (document.fullscreenElement && !peekCarryFullscreen()) document.exitFullscreen().catch(() => {});
     };
   }, []);
+  // Modri gumb naprej/nazaj: novi pregledovalnik prevzame celozaslonski način.
+  const goNav = (go: () => void) => {
+    setCarryFullscreen(isFullscreen || (samSpili && !!document.fullscreenElement));
+    go();
+  };
   const enterFullscreen = () => {
     closeThemeMenu();
     setIsFullscreen(true);
@@ -3880,7 +3890,7 @@ export default function ChordsViewer({
   useEffect(() => {
     if (!samSpili) return;
     return () => {
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      if (document.fullscreenElement && !peekCarryFullscreen()) document.exitFullscreen().catch(() => {});
       try {
         (screen.orientation as ScreenOrientation & { unlock?: () => void }).unlock?.();
       } catch {}
@@ -5835,7 +5845,7 @@ export default function ChordsViewer({
               <div className="absolute right-0 top-0 flex items-center rounded-lg border border-sky-400/40 bg-sky-400/[0.05] px-0.5" title={nav.label}>
                 <button
                   type="button"
-                  onClick={nav.onPrev}
+                  onClick={() => goNav(nav.onPrev)}
                   disabled={!nav.prev}
                   title={nav.prev ? `Prejšnja: ${nav.prev.title} – ${nav.prev.author}` : undefined}
                   aria-label={nav.prev ? `Prejšnja skladba: ${nav.prev.title}` : "Prejšnja skladba"}
@@ -5850,7 +5860,7 @@ export default function ChordsViewer({
                 </span>
                 <button
                   type="button"
-                  onClick={nav.onNext}
+                  onClick={() => goNav(nav.onNext)}
                   disabled={!nav.next}
                   title={nav.next ? `Naslednja: ${nav.next.title} – ${nav.next.author}` : undefined}
                   aria-label={nav.next ? `Naslednja skladba: ${nav.next.title}` : "Naslednja skladba"}
