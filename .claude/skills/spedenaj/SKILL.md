@@ -1,6 +1,6 @@
 ---
 name: spedenaj
-description: "Pripravi skladbo iz 'Pregled in odobritev' (songs.review_pending) za uporabnikov končni pregled v aplikaciji Bitne Tabs: zaklene en YouTube video, preveri popolnost besedila glede na LRCLIB, doda manjkajoči intro z akordi, oštevilči oznake delov (Verse 1, Chorus 2, Solo 1 …), natapka akorde introv in solov iz zvočne analize posnetka, preveri in popravi čase vrstic (brez prehitevanja) ter poroča, ali se akordi/tonaliteta taba ujemajo s posnetkom. Sproži se, ko uporabnik reče 'spedenaj' (npr. 'spedenaj Break My Stride', 'spedenaj skladbe v pregledu'). Za zdaj samo ročno — ne kot del dodaj-iz-cakalne-vrste."
+description: "Pripravi skladbo iz 'Pregled in odobritev' (songs.review_pending) za uporabnikov končni pregled v aplikaciji Bitne Tabs: zaklene en YouTube video, preveri popolnost besedila glede na LRCLIB, doda manjkajoči intro z akordi, oštevilči oznake delov (Verse 1, Chorus 2, Solo 1 …), natapka akorde introv in solov iz zvočne analize posnetka, preveri in popravi čase vrstic (brez prehitevanja) ter poroča, ali se akordi/tonaliteta taba ujemajo s posnetkom; doda še Nasvet, "Ali si vedel?" in temo skladbe (ovitek albuma). Sproži se, ko uporabnik reče 'spedenaj' (npr. 'spedenaj Break My Stride', 'spedenaj skladbe v pregledu'). Za zdaj samo ročno — ne kot del dodaj-iz-cakalne-vrste."
 ---
 
 ## Kontekst (ne raziskuj, samo uporabi)
@@ -281,6 +281,22 @@ tu ne spreminjaj sam — samo poročaj.
      priredbe: pri skladbi, ki jo izvaja drug izvajalec kot avtor (Killing Me Softly — Fugees, Last Kiss — Pearl
      Jam), opiši izvirnik in to različico. Naslov/izvajalec v bazi sta lahko napisana neuradno ("CCR", "Abba").
    - V `sources` navedi 1–3 URL-je, iz katerih si črpal (ne prikazujejo se, služijo preverjanju).
+0c. **Tema skladbe (ovitek albuma)** — uporabnikova odločitev 2026-12-15, za vsako skladbo, ki še nima
+   `song_theme`. `songs.song_theme = { image }`: pregledovalnik in Sam Špili pokažeta ovitek skoraj prozorno na
+   črnem ozadju (CLAUDE.md, "Tema skladbe"). Dovoljeno tudi pri preverjenih skladbah (samo prikaz).
+   - `node --env-file=.env.local scripts/fill-song-themes.mjs --id <id> --preview <scratchpad>/ovitek.html` →
+     izpiše izbrani album (vir, ime, leto) in zapiše `ovitek.json` z alternativami. Izbira daje prednost izvirnemu
+     albumu pred kompilacijami in koncerti ter najstarejši izdaji.
+   - Preveri izbiro: to mora biti album (ali singel), na katerem je skladba prvič izšla, **ne** remiks singel,
+     bootleg, kompilacija ali karaoke (napake iz 2026-12-15: Tom Petty "Dockside", Happy Xmas "Imagine
+     out-takes", Čolić "Najljepše ljubavne pjesme"). Pozor na priredbe in na drugo zasedbo z istim imenom
+     skladbe: lahko je prav ona izvirnik (Zarjavele trobente je z albuma skupine Kongres). Če je izbira
+     napačna, v `ovitek.json` nastavi `url`/`album` iz alternativ ali s Spotify iskanja albuma.
+   - Zapiši: `fill-song-themes.mjs --id <id> --write --from <scratchpad>/ovitek.json` (sliko naloži v
+     `song-images/themes/`).
+   - Če pravega ovitka ni (domače skladbe, ki jih ni na Spotifyju ali iTunes), ga ne izmišljaj in ne vzemi
+     približka: v poročilu napiši, da tema manjka, in uporabnika prosi za sliko (lahko tudi fotografijo izvajalca
+     ali prizor iz filma, kot pri "Vsak po svoje").
 1. `song.mjs dump <id> --audio a.json` še enkrat: brez LRC vrstic brez para, vsaka vrstica z besedilom je `pair` (ima akorde), deli z akordi na pravem videu,
    shranjeni časi naraščajo, oznake delov oštevilčene.
 2. Poročaj za vsako skladbo (kratko, slovensko):
@@ -289,6 +305,7 @@ tu ne spreminjaj sam — samo poročaj.
    - natapkani deli (ime, čas od–do, število akordov) in negotova mesta;
    - popravljeni časi vrstic in zamik;
    - ujemanje akordov/tonalitete s posnetkom;
+   - tema skladbe: kateri ovitek (album, leto) ali da manjka in potrebuješ sliko;
    - kaj ostane uporabniku: glavni pregled v aplikaciji (Pregled in odobritev → skladba → Sam Špili in navadni
      pogled ob predvajanju) ter "Akordi preverjeni" in "Predvajalnik preverjen".
 3. Vse prejšnje stanje je v `backups/spedenaj/` — povej, da se da vrniti.
