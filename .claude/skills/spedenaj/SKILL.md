@@ -154,15 +154,17 @@ ustrezajo končnemu besedilu.
    - vstavi `[Intro]` + vrstico akordov na začetek telesa (pred prvo oznako, za opisom).
 3. **Taktnice v vseh instrumentalnih delih** (uporabnikova odločitev 2026-12-13, prvič Zadnja večerja — Lačni
    Franz): intro, solo, interludij, outro in vsaka druga vrstica samih akordov se piše s črtami, ena celica = en
-   takt, celice enako široke (poravnane v stolpce čez vse vrstice dela):
+   takt. **Črte `|` so vedno natanko ena nad drugo** (uporabnikova odločitev 2026-12-15, Pražen krompir):
+   v vseh vrsticah istega dela je k-ta celica enako široka, širina stolpca = najširša celica v tem stolpcu
+   (tudi celica z dvema akordoma) + presledek; ožje celice dopolni s presledki desno od akorda:
    ```
-   | G      | D      | Em     | Hm     |
-   | F#m Hm | Em     | C      | G   D  | G      |
+   | A#m   | D#m   | G#    | C#  F7 |
+   | A#m   | D#m   | F7    | A#m    |
    ```
-   Dva akorda, ki **skupaj trajata en takt** (po časih iz `a.json` ali natapkanih), gresta v isto celico, ki je
-   le toliko široka, kot je treba — ne dopolnjuj je s presledki na širino drugih celic (`| G  D#5 |`, ne
-   `| G  D#5          |`; uporabnikova odločitev 2026-12-13, Boulevard of Broken Dreams). Akorda, ki trajata
-   vsak svoj takt, ostaneta v dveh celicah. Akord čez več taktov se ponovi v vsaki celici
+   Dva akorda, ki **skupaj trajata en takt** (po časih iz `a.json` ali natapkanih), gresta v isto celico, med
+   njima 2 presledka; ta celica razširi samo svoj stolpec, ne drugih. Akorda, ki trajata
+   vsak svoj takt, ostaneta v dveh celicah. Preden zapišeš, preveri v osnutku, da so `|` v vseh vrsticah dela
+   na istih stolpcih. Akord čez več taktov se ponovi v vsaki celici
    (`| C      | C      |` — vsak takt je svoj akord, da se natapka). Ne `%` in ne prazne celice. Velja tudi za
    obstoječe instrumentalne dele iz UG/zabrenkaj taba: prepiši jih v to obliko po taktih iz `a.json` (ali iz
    uporabnikovih natapkanih časov, če že obstajajo). Vrstice samih akordov v zapetih delih (npr. "rep" za
