@@ -318,14 +318,17 @@ const CHORD_COLORS = [
 
 // Stili zgornjih vrstic pregledovalnika (⚙ → Tema → Stil orodne vrstice); CSS v
 // globals.css ([data-tb-style] in .tb-glass-*). Indeks je shranjen, zato nove dodaj na konec.
-const TOOLBAR_STYLE_KEY = "komadi:chords:toolbarStyle";
+// toolbarStyle2: 2026-12-19 so trdni stili (plošča #161618) zamenjali steklene (prej toolbarStyle).
+const TOOLBAR_STYLE_KEY = "komadi:chords:toolbarStyle2";
 const TOOLBAR_STYLES = [
   { id: "klasicna", label: "Klasična" },
-  { id: "jasno", label: "Jasno steklo" },
-  { id: "mlecno", label: "Mlečno steklo" },
-  { id: "kapsula", label: "Kapsula" },
-  { id: "jantar", label: "Jantarno steklo" },
-  { id: "otoki", label: "Stekleni otoki" },
+  { id: "plosca", label: "Enotna plošča" },
+  { id: "segmenti", label: "Segmentirane skupine" },
+  { id: "kapsula", label: "Plavajoča kapsula" },
+  { id: "locila", label: "Plošča z ločili" },
+  { id: "segkapsula", label: "Segmenti v kapsuli" },
+  { id: "obrobljeni", label: "Obrobljeni pladnji" },
+  { id: "dvekapsuli", label: "Dve kapsuli" },
 ] as const;
 
 // Predefinirane teme (⚙ → Tema → Predefinirane teme): en dotik nastavi ozadje,
@@ -880,7 +883,7 @@ export default function ChordsViewer({
   const [songThemeOpen, setSongThemeOpen] = useState(false);
   const [brightnessOpen, setBrightnessOpen] = useState(false);
   // Stil zgornjih vrstic (⚙ → Tema → Stil orodne vrstice): 0 = Klasična, nato
-  // stekleni stili (liquid glass, uporabnikova izbira 2026-12-19); na napravi, za vse skladbe.
+  // trdni stili (uporabnikova izbira 2026-12-19, prej stekleni); na napravi, za vse skladbe.
   const [toolbarStyleOpen, setToolbarStyleOpen] = useState(false);
   const [toolbarStyle, setToolbarStyleState] = useState(() => {
     try {
@@ -5026,7 +5029,7 @@ export default function ChordsViewer({
       >
       <div
         ref={barsItemRef}
-        className={`relative isolate min-h-0 overflow-hidden ${tbStyle === "kapsula" ? "pt-1.5 pb-1 lg:pt-2" : ""}`}
+        className={`relative isolate min-h-0 overflow-hidden ${tbStyle === "kapsula" || tbStyle === "segkapsula" ? "pt-1.5 pb-1 lg:pt-2" : tbStyle === "dvekapsuli" ? "pb-1.5" : ""}`}
         data-tb-style={toolbarStyle ? tbStyle : undefined}
         // Brez transform: ta bi fixed sličico YouTube videa (znotraj vrstice) ujel v ta okvir.
         style={{ opacity: barsHidden ? 0 : 1, transition: `opacity ${BARS_TRANSITION}` }}
@@ -5161,6 +5164,7 @@ export default function ChordsViewer({
           roba (fitToolbar, največ 135 %); telefon: navaden tok gumbov. */}
       <div
         ref={toolbarRef}
+        data-tb-tools
         data-impro={improOpen ? "" : undefined}
         data-scale={improOpen ? (toolbarScale ?? undefined) : undefined}
         className={`${toolbarCollapsed ? "hidden" : "flex"} shrink-0 flex-wrap items-center justify-start gap-2 px-3 py-1.5 lg:items-end lg:gap-3 lg:px-12 xl:px-8 ${toolbarStyle ? "" : "border-b border-neutral-800 bg-neutral-900 max-lg:border-white/10 max-lg:bg-transparent"}`}>

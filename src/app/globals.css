@@ -276,77 +276,92 @@ textarea,
 }
 
 /* Pregledovalnik akordov: stil zgornjih vrstic (⚙ → Tema → Stil orodne vrstice).
-   Steklo je na ločenem sloju .tb-glass (backdrop-filter na vrsticah bi ujel fixed
-   sličico videa). Gumbi dobijo stekleno podlago v @layer base, zato aktivna stanja
-   (Tailwind utilities) ostanejo, kot so. */
-.tb-glass-jasno {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
-  backdrop-filter: blur(18px) saturate(170%);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+   Trdni stili, plošča #161618 (2026-12-19, zamenjali steklene). Podlaga je ločen sloj
+   .tb-glass-*; pravila za gumbe so namerno zunaj @layer, da povozijo Tailwindove obrobe
+   (oranžne/bele) — vklopljen gumb se zato prepozna po aria-pressed. */
+.tb-glass-plosca, .tb-glass-segmenti, .tb-glass-locila, .tb-glass-obrobljeni {
+  background: #161618;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.8);
 }
-.tb-glass-mlecno {
-  background: rgba(235, 230, 255, 0.13);
-  backdrop-filter: blur(34px) saturate(140%) brightness(1.05);
-  -webkit-backdrop-filter: blur(34px) saturate(140%) brightness(1.05);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.7);
-}
-.tb-glass-kapsula {
+.tb-glass-kapsula, .tb-glass-segkapsula {
   margin: 4px 8px 2px;
-  border-radius: 24px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 20px 50px -18px rgba(0, 0, 0, 0.75);
+  border-radius: 20px;
+  background: #161618;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 @media (min-width: 1024px) {
-  .tb-glass-kapsula { margin: 6px 16px 2px; border-radius: 28px; }
+  .tb-glass-kapsula, .tb-glass-segkapsula { margin: 6px 16px 2px; border-radius: 22px; }
 }
-.tb-glass-jantar {
-  background: linear-gradient(180deg, rgba(251, 146, 60, 0.2), rgba(251, 146, 60, 0.05));
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border-bottom: 1px solid rgba(253, 186, 116, 0.45);
-  box-shadow: inset 0 1px 0 rgba(255, 220, 180, 0.35), 0 12px 36px -14px rgba(249, 115, 22, 0.45);
-}
-/* Otoki: telefon (skupine so tam "contents") = jasno steklo, računalnik = vsaka skupina svoj otok. */
-.tb-glass-otoki {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
-  backdrop-filter: blur(18px) saturate(170%);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+/* Dve kapsuli: brez skupne podlage, zgornja vrstica in orodja vsaka svoja kapsula. */
+.tb-glass-dvekapsuli { display: none; }
+[data-tb-style="dvekapsuli"] :is([data-tb-row], [data-tb-tools]) {
+  background: #161618;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  box-shadow: 0 14px 32px -16px rgba(0, 0, 0, 0.85);
+  margin: 6px 8px 0;
 }
 @media (min-width: 1024px) {
-  [data-tb-style="otoki"]:not(.tb-preview) > .tb-glass-otoki { display: none; }
-  [data-tb-style="otoki"] [data-tb-row],
-  [data-tb-style="otoki"] [data-tb-group] {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
-    backdrop-filter: blur(20px) saturate(170%);
-    -webkit-backdrop-filter: blur(20px) saturate(170%);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 14px 30px -14px rgba(0, 0, 0, 0.7);
+  [data-tb-style="dvekapsuli"] :is([data-tb-row], [data-tb-tools]) { margin: 8px 16px 0; }
+}
+
+/* Gumbi: brez obrob ("duhovi") v ploščah, polni temni v kapsulah. */
+[data-tb-style] :is([data-tb-row], [data-tb-tools]) .rounded-full.border {
+  border-color: transparent;
+  background-color: transparent;
+}
+[data-tb-style] :is([data-tb-row], [data-tb-tools]) :is(button, a).rounded-full.border:hover { background-color: rgba(255, 255, 255, 0.07); }
+[data-tb-style] :is([data-tb-row], [data-tb-tools]) .rounded-full.border[aria-pressed="true"] {
+  background-color: rgba(251, 146, 60, 0.14);
+  color: #fdba74;
+}
+:is([data-tb-style="kapsula"], [data-tb-style="dvekapsuli"]) :is([data-tb-row], [data-tb-tools]) .rounded-full.border { background-color: #26262a; }
+:is([data-tb-style="kapsula"], [data-tb-style="dvekapsuli"]) :is([data-tb-row], [data-tb-tools]) :is(button, a).rounded-full.border:hover { background-color: #303035; }
+:is([data-tb-style="kapsula"], [data-tb-style="dvekapsuli"]) :is([data-tb-row], [data-tb-tools]) .rounded-full.border[aria-pressed="true"] {
+  background-color: #fb923c;
+  color: #1c0a00;
+}
+:is([data-tb-style="kapsula"], [data-tb-style="dvekapsuli"]) .rounded-full.border[aria-pressed="true"] svg { color: #1c0a00; }
+[data-tb-style="locila"] .rounded-full.border[aria-pressed="true"] { background-color: rgba(251, 146, 60, 0.08); color: #fb923c; }
+
+/* Napisi skupin (Povezave, Prilagajanje …) sivi namesto oranžnih. */
+[data-tb-style] [data-tb-group] > span:first-child { color: #a1a1aa; }
+:is([data-tb-style="segmenti"], [data-tb-style="segkapsula"], [data-tb-style="obrobljeni"]) [data-tb-group] > span:first-child { color: #71717a; }
+
+@media (min-width: 1024px) {
+  /* Ločila: tanjša, mirnejša navpična črta med skupinami; drugje brez črt. */
+  [data-tb-style] [data-tb-group] { border-left-color: transparent; }
+  [data-tb-style="locila"] [data-tb-group] { border-left-color: rgba(255, 255, 255, 0.08); }
+  /* Pladnji skupin: polni (Segmenti, Segmenti v kapsuli) ali le obrobljeni. */
+  :is([data-tb-style="segmenti"], [data-tb-style="segkapsula"], [data-tb-style="obrobljeni"]) [data-tb-group] > div {
+    border-radius: 12px;
+    padding: 3px;
+    gap: 2px;
   }
-  [data-tb-style="otoki"] [data-tb-group] { border-radius: 18px; padding: 5px 10px 7px; }
-  [data-tb-style="otoki"] [data-tb-row] { border-radius: 22px; margin: 8px 16px 6px; }
-}
-@layer base {
-  [data-tb-style] :is(button, a).rounded-full.border {
-    background-color: rgba(255, 255, 255, 0.07);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  :is([data-tb-style="segmenti"], [data-tb-style="segkapsula"]) [data-tb-group] > div { background: #202024; }
+  [data-tb-style="segkapsula"] [data-tb-group] > div { background: #232327; }
+  [data-tb-style="obrobljeni"] [data-tb-group] > div { border: 1px solid rgba(255, 255, 255, 0.12); }
+  :is([data-tb-style="segmenti"], [data-tb-style="segkapsula"]) [data-tb-group] .rounded-full.border[aria-pressed="true"] {
+    background-color: #36363c;
+    color: #fdba74;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   }
-  [data-tb-style="mlecno"] :is(button, a).rounded-full.border { background-color: rgba(255, 255, 255, 0.1); box-shadow: none; }
-  [data-tb-style="jantar"] :is(button, a).rounded-full.border { background-color: rgba(255, 237, 213, 0.07); box-shadow: inset 0 1px 0 rgba(255, 220, 180, 0.25); }
+  [data-tb-style="obrobljeni"] [data-tb-group] .rounded-full.border[aria-pressed="true"] { background-color: rgba(251, 146, 60, 0.16); }
 }
-/* Predogled v izbirniku: vzorec kot ozadje, da se vidi steklo. */
-.tb-preview {
-  background:
-    repeating-linear-gradient(0deg, transparent 0 5px, rgba(196, 181, 253, 0.35) 5px 6px),
-    linear-gradient(135deg, #4c1d95, #120a24);
-}
-.tb-preview .tb-dot { width: 12px; height: 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.08); }
-.tb-preview .tb-dot-on { background: #fb923c; border-color: #fdba74; }
-.tb-preview[data-tb-style="klasicna"] .tb-glass { background: #171717; }
-.tb-preview[data-tb-style="kapsula"] .tb-glass { margin: 2px 4px 0; border-radius: 999px; }
+
+/* Predogled v izbirniku (⚙ → Tema → Stil orodne vrstice). */
+.tb-preview { background: repeating-linear-gradient(0deg, transparent 0 5px, rgba(163, 163, 163, 0.25) 5px 6px), #262626; }
+.tb-preview .tb-glass { display: flex; }
+.tb-preview[data-tb-style="klasicna"] .tb-glass { background: #171717; border-bottom: 1px solid #262626; }
+.tb-preview[data-tb-style="kapsula"] .tb-glass, .tb-preview[data-tb-style="segkapsula"] .tb-glass,
+.tb-preview[data-tb-style="dvekapsuli"] .tb-glass { margin: 3px 4px 0; border-radius: 999px; background: #161618; border: 1px solid rgba(255, 255, 255, 0.08); }
+.tb-preview .tb-dot { width: 12px; height: 12px; border-radius: 999px; background: transparent; border: 1px solid transparent; }
+.tb-preview[data-tb-style="klasicna"] .tb-dot { border-color: rgba(255, 255, 255, 0.35); }
+.tb-preview[data-tb-style="kapsula"] .tb-dot, .tb-preview[data-tb-style="dvekapsuli"] .tb-dot { background: #2c2c31; }
+.tb-preview[data-tb-style="plosca"] .tb-dot, .tb-preview[data-tb-style="locila"] .tb-dot { background: rgba(255, 255, 255, 0.12); }
+.tb-preview[data-tb-style="segmenti"] .tb-glass > span:first-child, .tb-preview[data-tb-style="segkapsula"] .tb-glass > span:first-child { box-shadow: 0 0 0 3px #232327; background: #232327; }
+.tb-preview[data-tb-style="segmenti"] .tb-dot, .tb-preview[data-tb-style="segkapsula"] .tb-dot { background: #2a2a2f; }
+.tb-preview[data-tb-style="obrobljeni"] .tb-dot { border-color: rgba(255, 255, 255, 0.25); }
+.tb-preview .tb-dot-on { background: #fb923c !important; border-color: #fdba74 !important; }
