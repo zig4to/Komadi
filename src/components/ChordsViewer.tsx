@@ -95,6 +95,8 @@ const SHAPES_OPEN_KEY = "komadi:chords:shapesOpen";
 const BG_KEY = "komadi:chords:bg2";
 // "Sam Špili" ima svoje ozadje (privzeto Akordni diagram), ločeno od navadnega pogleda.
 const SS_BG_KEY = "komadi:chords:ssBg";
+const SONG_THEME_VIS_KEY = "komadi:chords:songThemeVis";
+const SONG_THEME_VIS_MAX = 5;
 // "Tema aplikacije" (⚙ → Tema → Predefinirane teme): ozadje, vzorec, vidnost vzorca in
 // svetlost vzame iz nastavitev aplikacije (⋮ → Nastavitve → Tema), za vsak način posebej.
 const APP_THEME_KEY = "komadi:chords:appTheme";
@@ -761,6 +763,10 @@ export default function ChordsViewer({
   // Postavitev na napravi: 0 = sredina, 1 = desno (izgine proti besedilu), 2 = izklopljeno.
   const [songThemeLayout, setSongThemeLayout] = useState(() => readNumber(SONG_THEME_KEY, 0));
   useEffect(() => writeNumber(SONG_THEME_KEY, songThemeLayout), [songThemeLayout]);
+  // Vidnost slike (⚙ → Tema → Tema skladbe): množitelj svetlosti slike, na napravi, 1 = privzeto.
+  const [songThemeVis, setSongThemeVis] = useState(() => readNumber(SONG_THEME_VIS_KEY, 1));
+  useEffect(() => writeNumber(SONG_THEME_VIS_KEY, songThemeVis), [songThemeVis]);
+  const imgBright = (b: number) => `brightness(${Math.min(1, b * songThemeVis)})`;
   const songThemeImage = song.song_theme?.image && songThemeLayout !== 2 ? song.song_theme.image : null;
   const theme = useAppTheme
       ? appBackground
@@ -772,7 +778,7 @@ export default function ChordsViewer({
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url("${songThemeImage}")`, filter: "blur(3px) brightness(0.07)", transform: "scale(1.06)" }}
+        style={{ backgroundImage: `url("${songThemeImage}")`, filter: `blur(3px) ${imgBright(0.07)}`, transform: "scale(1.06)" }}
       />
       <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse at center, transparent 30%, ${theme.bg} 95%)` }} />
     </div>
@@ -795,11 +801,11 @@ export default function ChordsViewer({
               backgroundImage: `url("${songThemeImage}")`,
               backgroundSize: "cover",
               backgroundPosition: "center",
-              filter: "brightness(0.14)",
+              filter: imgBright(0.14),
               maskImage: "linear-gradient(90deg, transparent, #000 45%)",
               WebkitMaskImage: "linear-gradient(90deg, transparent, #000 45%)",
             }
-          : { backgroundImage: `url("${songThemeImage}")`, filter: "brightness(0.1)" }
+          : { backgroundImage: `url("${songThemeImage}")`, filter: imgBright(0.1) }
       }
     />
   );
@@ -995,6 +1001,35 @@ export default function ChordsViewer({
               </button>
             ))}
           </div>
+          {songThemeLayout !== 2 && (
+            <div className="mt-2">
+              <label htmlFor="cv-song-theme-vis" className="mb-1 flex items-center justify-between text-[11px] text-neutral-400">
+                <span>Vidnost slike</span>
+                <span className="tabular-nums text-neutral-200">{Math.round(songThemeVis * 100)} %</span>
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  id="cv-song-theme-vis"
+                  type="range"
+                  min={0}
+                  max={SONG_THEME_VIS_MAX}
+                  step={0.1}
+                  value={songThemeVis}
+                  onChange={(e) => setSongThemeVis(Number(e.target.value))}
+                  className="h-1.5 min-w-0 flex-1 cursor-pointer accent-orange-400"
+                />
+                {songThemeVis !== 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setSongThemeVis(1)}
+                    className="shrink-0 rounded-full border border-neutral-600 px-2 py-0.5 text-[10px] text-neutral-300 hover:border-orange-400 hover:text-orange-300"
+                  >
+                    Privzeto
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       )}
       <div>
