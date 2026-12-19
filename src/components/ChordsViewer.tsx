@@ -117,9 +117,8 @@ const SONG_THEME_VIS_MAX = 5;
 const APP_THEME_KEY = "komadi:chords:appTheme";
 const SS_APP_THEME_KEY = "komadi:chords:ssAppTheme";
 const APP_THEME_LABEL = "Tema aplikacije";
-// …2 (2026-12-19): na računalniku je privzeto "Desno" (1); stari ključ velja še na telefonu.
-const SONG_THEME_KEY = "komadi:chords:songTheme2";
-const OLD_SONG_THEME_KEY = "komadi:chords:songTheme";
+// …3 (2026-12-19): privzeto "Desno" (1) na vseh napravah.
+const SONG_THEME_KEY = "komadi:chords:songTheme3";
 // Računalnik (široko okno, miška): drugačne privzete vrednosti nekaterih nastavitev.
 const isDesktopDevice = () =>
   typeof window !== "undefined" && window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches;
@@ -811,9 +810,8 @@ export default function ChordsViewer({
   // ne opacity — barva ozadja je tako samo ob njej, slika ni obarvana); do 2026-12-19 je
   // vsilila črno ozadje (uporabnikova odločitev).
   // Postavitev na napravi: 0 = sredina, 1 = desno (izgine proti besedilu), 2 = izklopljeno.
-  const [songThemeLayout, setSongThemeLayout] = useState(() =>
-    readNumber(SONG_THEME_KEY, isDesktopDevice() ? 1 : readNumber(OLD_SONG_THEME_KEY, 0)),
-  );
+  // Privzeto "Desno" na vseh napravah (2026-12-19, ključ …3); začetni zaslon Sam Špili je vedno na sredini.
+  const [songThemeLayout, setSongThemeLayout] = useState(() => readNumber(SONG_THEME_KEY, 1));
   useEffect(() => writeNumber(SONG_THEME_KEY, songThemeLayout), [songThemeLayout]);
   // Vidnost slike (⚙ → Tema → Tema skladbe): množitelj svetlosti slike, na napravi, 1 = privzeto.
   const [songThemeVis, setSongThemeVis] = useState(() => readNumber(SONG_THEME_VIS_KEY, SONG_THEME_VIS_DEFAULT));
@@ -835,7 +833,10 @@ export default function ChordsViewer({
       : (BACKGROUNDS[bgIndex] ?? BACKGROUNDS[DEFAULT_BG]);
   // centered: začetni zaslon Sam Špili — tudi pokončno kvadrat na sredini (kot ležeče),
   // sicer "Sredina" na telefonu pokončno pokrije desno polovico.
-  const songThemeLayerFor = (centered: boolean) => songThemeImage && songThemeLayout === 3 ? (
+  const songThemeLayerFor = (centered: boolean) => {
+  // Začetni zaslon Sam Špili (centered): vedno Sredina.
+  const lay = centered ? 0 : songThemeLayout;
+  return songThemeImage && lay === 3 ? (
     // Čez celo ozadje: zamegljena, komaj vidna, z robovi, ki izginejo v črnino.
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       <div
@@ -850,14 +851,14 @@ export default function ChordsViewer({
       className={`pointer-events-none absolute inset-0 -z-10 bg-no-repeat ${
         // Sredina na telefonu pokončno: slika čez celo višino desne polovice zaslona,
         // z istim prehodom proti besedilu kot "Desno".
-        songThemeLayout === 1
+        lay === 1
           ? ""
           : centered
             ? "bg-center bg-[length:auto_78%] max-lg:portrait:bg-[length:88%_auto]"
             : "bg-center bg-[length:auto_78%] max-lg:portrait:left-1/2 max-lg:portrait:bg-cover max-lg:portrait:[mask-image:linear-gradient(90deg,transparent,#000_45%)] max-lg:portrait:[-webkit-mask-image:linear-gradient(90deg,transparent,#000_45%)]"
       }`}
       style={
-        songThemeLayout === 1
+        lay === 1
           ? {
               left: "48%",
               backgroundImage: `url("${songThemeImage}")`,
@@ -871,6 +872,7 @@ export default function ChordsViewer({
       }
     />
   );
+  };
   const songThemeLayer = songThemeLayerFor(false);
   const chordColor = CHORD_COLORS[chordColorIndex] ?? CHORD_COLORS[0];
   const textColorFor = (c: (typeof TEXT_COLORS)[number]) => (theme.light ? c.light : c.dark) ?? theme.text;
