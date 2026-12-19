@@ -203,6 +203,8 @@ const SS_WHEEL_GAIN = 1;
 const SMOOTH_SCROLL_TEST_TITLES = ["vojna idej"];
 // Test (2026-12-19): uradni video kot prosojno ozadje levo od besedila (samo računalnik).
 const BACKDROP_VIDEO_TEST_TITLES = ["lagano umirem (u tvome sjećanju)"];
+const BACKDROP_VIS_KEY = "komadi:chords:backdropVideoVis";
+const BACKDROP_VIS_DEFAULT = 0.5;
 const SS_SMOOTH_SEC = 8;
 const SS_SMOOTH_STEP = 0.1;
 // "Sam Špili": časovna konstanta glajenja pogleda proti cilju (ms).
@@ -802,6 +804,10 @@ export default function ChordsViewer({
   const [songThemeVis, setSongThemeVis] = useState(() => readNumber(SONG_THEME_VIS_KEY, 1));
   useEffect(() => writeNumber(SONG_THEME_VIS_KEY, songThemeVis), [songThemeVis]);
   const imgBright = (b: number) => `brightness(${Math.min(1, b * songThemeVis)})`;
+  // Test: uradni video kot prosojno ozadje (BACKDROP_VIDEO_TEST_TITLES); vidnost na napravi, 0–1.
+  const backdropVideo = !samSpili && BACKDROP_VIDEO_TEST_TITLES.includes(song.title.trim().toLowerCase());
+  const [backdropVis, setBackdropVis] = useState(() => readNumber(BACKDROP_VIS_KEY, BACKDROP_VIS_DEFAULT));
+  useEffect(() => writeNumber(BACKDROP_VIS_KEY, backdropVis), [backdropVis]);
   const songThemeImage = song.song_theme?.image && songThemeLayout !== 2 ? song.song_theme.image : null;
   const theme = useAppTheme
       ? appBackground
@@ -1076,6 +1082,35 @@ export default function ChordsViewer({
                   <button
                     type="button"
                     onClick={() => setSongThemeVis(1)}
+                    className="shrink-0 rounded-full border border-neutral-600 px-2 py-0.5 text-[10px] text-neutral-300 hover:border-orange-400 hover:text-orange-300"
+                  >
+                    Privzeto
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+          {backdropVideo && (
+            <div className="mt-2">
+              <label htmlFor="cv-backdrop-vis" className="mb-1 flex items-center justify-between text-[11px] text-neutral-400">
+                <span>Vidnost videa</span>
+                <span className="tabular-nums text-neutral-200">{Math.round(backdropVis * 100)} %</span>
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  id="cv-backdrop-vis"
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={backdropVis}
+                  onChange={(e) => setBackdropVis(Number(e.target.value))}
+                  className="h-1.5 min-w-0 flex-1 cursor-pointer accent-orange-400"
+                />
+                {backdropVis !== BACKDROP_VIS_DEFAULT && (
+                  <button
+                    type="button"
+                    onClick={() => setBackdropVis(BACKDROP_VIS_DEFAULT)}
                     className="shrink-0 rounded-full border border-neutral-600 px-2 py-0.5 text-[10px] text-neutral-300 hover:border-orange-400 hover:text-orange-300"
                   >
                     Privzeto
@@ -3583,7 +3618,6 @@ export default function ChordsViewer({
   });
   const smoothScroll = SMOOTH_SCROLL_TEST_TITLES.includes(song.title.trim().toLowerCase());
   // Test video v ozadju: njegov desni rob je levo od besedila (levi lahko gre čez rob zaslona).
-  const backdropVideo = !samSpili && BACKDROP_VIDEO_TEST_TITLES.includes(song.title.trim().toLowerCase());
   const bodyBlockRef = useRef<HTMLDivElement>(null);
   const [backdropRight, setBackdropRight] = useState<number | null>(null);
   useEffect(() => {
@@ -5154,6 +5188,7 @@ export default function ChordsViewer({
         <YouTubeMiniPlayer
             backdrop={backdropVideo}
             backdropRight={backdropRight}
+            backdropOpacity={backdropVis}
             videoIds={offsetLocked && lockedVideo ? [lockedVideo] : videoIds}
             lockedNote={
               offsetLocked && lockedVideo

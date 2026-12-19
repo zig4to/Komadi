@@ -153,7 +153,10 @@ export default function YouTubeMiniPlayer({
   afterRestart,
   backdrop = false,
   backdropRight = null,
+  backdropOpacity = 0.5,
 }: {
+  // Vidnost videa v ozadju med predvajanjem (0–1, ⚙ → Tema → Tema skladbe).
+  backdropOpacity?: number;
   // Levi rob besedila (px): video se konča 190 px levo od njega.
   backdropRight?: number | null;
   // Test (2026-12-19): na računalniku je video kot prosojno ozadje levo od besedila
@@ -876,7 +879,7 @@ export default function YouTubeMiniPlayer({
         data-playing={playing ? "true" : "false"}
         style={
           backdrop && !videoVisible
-            ? ({ "--bd-left": `calc(${(backdropRight ?? 600) - 190}px - 38vw)` } as React.CSSProperties)
+            ? ({ "--bd-left": `calc(${(backdropRight ?? 600) - 190}px - 38vw)`, "--bd-opacity": backdropOpacity } as React.CSSProperties)
             : undefined
         }
       />
