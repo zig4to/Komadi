@@ -783,6 +783,7 @@ export default function YouTubeMiniPlayer({
               }}
               disabled={loading}
               aria-pressed={smartOn}
+              data-smart-play=""
               aria-label={smartOn ? "Izklopi Smart play" : "Smart play: akordi sledijo petju"}
               title={smartOn ? "Izklopi Smart play" : "Smart play: akordi sledijo petju"}
               className={`flex h-9 w-9 shrink-0 lg:h-10 lg:w-10 items-center justify-center rounded-full border border-orange-400 dark:border-white/15 transition disabled:opacity-60 active:scale-95 ${

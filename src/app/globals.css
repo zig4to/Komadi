@@ -373,3 +373,13 @@ span[data-chord-name] {
 .tb-preview[data-tb-style="segmenti"] .tb-dot, .tb-preview[data-tb-style="segkapsula"] .tb-dot { background: #2a2a2f; }
 .tb-preview[data-tb-style="obrobljeni"] .tb-dot { border-color: rgba(255, 255, 255, 0.25); }
 .tb-preview .tb-dot-on { background: #fb923c !important; border-color: #fdba74 !important; }
+
+/* Smart play: vklopljen je inverzen (oranžno polnilo, temna ikona), okrogel in enako velik
+   kot izklopljen — v vseh stilih orodne vrstice (uporabnikova želja 2026-12-19). */
+[data-tb-style] [data-smart-play][aria-pressed="true"] {
+  background-color: #fb923c !important;
+  border-color: #fb923c !important;
+  border-radius: 9999px !important;
+  color: #171717 !important;
+}
+[data-tb-style] [data-smart-play][aria-pressed="true"] svg { color: #171717 !important; }
