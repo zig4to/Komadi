@@ -284,7 +284,7 @@ textarea,
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.8);
 }
-.tb-glass-kapsula, .tb-glass-segkapsula {
+.tb-glass-kapsula, .tb-glass-segkapsula, .tb-glass-kapsulalocila {
   margin: 4px 8px 2px;
   border-radius: 20px;
   background: #161618;
@@ -292,7 +292,7 @@ textarea,
   box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 @media (min-width: 1024px) {
-  .tb-glass-kapsula, .tb-glass-segkapsula { margin: 6px 16px 2px; border-radius: 22px; }
+  .tb-glass-kapsula, .tb-glass-segkapsula, .tb-glass-kapsulalocila { margin: 6px 16px 2px; border-radius: 22px; }
 }
 /* Dve kapsuli: brez skupne podlage, zgornja vrstica in orodja vsaka svoja kapsula. */
 .tb-glass-dvekapsuli { display: none; }
@@ -324,7 +324,8 @@ textarea,
   color: #1c0a00;
 }
 :is([data-tb-style="kapsula"], [data-tb-style="dvekapsuli"]) .rounded-full.border[aria-pressed="true"] svg { color: #1c0a00; }
-[data-tb-style="locila"] .rounded-full.border[aria-pressed="true"] { background-color: rgba(251, 146, 60, 0.08); color: #fb923c; }
+/* Kapsula z ločili = Plošča z ločili v plavajoči kapsuli. */
+:is([data-tb-style="locila"], [data-tb-style="kapsulalocila"]) .rounded-full.border[aria-pressed="true"] { background-color: rgba(251, 146, 60, 0.08); color: #fb923c; }
 
 /* Napisi skupin (Povezave, Prilagajanje …) sivi namesto oranžnih. */
 [data-tb-style] [data-tb-group] > span:first-child { color: #a1a1aa; }
@@ -333,7 +334,7 @@ textarea,
 @media (min-width: 1024px) {
   /* Ločila: tanjša, mirnejša navpična črta med skupinami; drugje brez črt. */
   [data-tb-style] [data-tb-group] { border-left-color: transparent; }
-  [data-tb-style="locila"] [data-tb-group] { border-left-color: rgba(255, 255, 255, 0.08); }
+  :is([data-tb-style="locila"], [data-tb-style="kapsulalocila"]) [data-tb-group] { border-left-color: rgba(255, 255, 255, 0.08); }
   /* Pladnji skupin: polni (Segmenti, Segmenti v kapsuli) ali le obrobljeni. */
   :is([data-tb-style="segmenti"], [data-tb-style="segkapsula"], [data-tb-style="obrobljeni"]) [data-tb-group] > div {
     border-radius: 12px;
@@ -356,11 +357,11 @@ textarea,
 .tb-preview .tb-glass { display: flex; }
 .tb-preview[data-tb-style="klasicna"] .tb-glass { background: #171717; border-bottom: 1px solid #262626; }
 .tb-preview[data-tb-style="kapsula"] .tb-glass, .tb-preview[data-tb-style="segkapsula"] .tb-glass,
-.tb-preview[data-tb-style="dvekapsuli"] .tb-glass { margin: 3px 4px 0; border-radius: 999px; background: #161618; border: 1px solid rgba(255, 255, 255, 0.08); }
+.tb-preview[data-tb-style="dvekapsuli"] .tb-glass, .tb-preview[data-tb-style="kapsulalocila"] .tb-glass { margin: 3px 4px 0; border-radius: 999px; background: #161618; border: 1px solid rgba(255, 255, 255, 0.08); }
 .tb-preview .tb-dot { width: 12px; height: 12px; border-radius: 999px; background: transparent; border: 1px solid transparent; }
 .tb-preview[data-tb-style="klasicna"] .tb-dot { border-color: rgba(255, 255, 255, 0.35); }
 .tb-preview[data-tb-style="kapsula"] .tb-dot, .tb-preview[data-tb-style="dvekapsuli"] .tb-dot { background: #2c2c31; }
-.tb-preview[data-tb-style="plosca"] .tb-dot, .tb-preview[data-tb-style="locila"] .tb-dot { background: rgba(255, 255, 255, 0.12); }
+.tb-preview[data-tb-style="plosca"] .tb-dot, .tb-preview[data-tb-style="locila"] .tb-dot, .tb-preview[data-tb-style="kapsulalocila"] .tb-dot { background: rgba(255, 255, 255, 0.12); }
 .tb-preview[data-tb-style="segmenti"] .tb-glass > span:first-child, .tb-preview[data-tb-style="segkapsula"] .tb-glass > span:first-child { box-shadow: 0 0 0 3px #232327; background: #232327; }
 .tb-preview[data-tb-style="segmenti"] .tb-dot, .tb-preview[data-tb-style="segkapsula"] .tb-dot { background: #2a2a2f; }
 .tb-preview[data-tb-style="obrobljeni"] .tb-dot { border-color: rgba(255, 255, 255, 0.25); }

@@ -329,6 +329,7 @@ const TOOLBAR_STYLES = [
   { id: "segkapsula", label: "Segmenti v kapsuli" },
   { id: "obrobljeni", label: "Obrobljeni pladnji" },
   { id: "dvekapsuli", label: "Dve kapsuli" },
+  { id: "kapsulalocila", label: "Kapsula z ločili" },
 ] as const;
 
 // Predefinirane teme (⚙ → Tema → Predefinirane teme): en dotik nastavi ozadje,
@@ -5029,7 +5030,7 @@ export default function ChordsViewer({
       >
       <div
         ref={barsItemRef}
-        className={`relative isolate min-h-0 overflow-hidden ${tbStyle === "kapsula" || tbStyle === "segkapsula" ? "pt-1.5 pb-1 lg:pt-2" : tbStyle === "dvekapsuli" ? "pb-1.5" : ""}`}
+        className={`relative isolate min-h-0 overflow-hidden ${tbStyle === "kapsula" || tbStyle === "segkapsula" || tbStyle === "kapsulalocila" ? "pt-1.5 pb-1 lg:pt-2" : tbStyle === "dvekapsuli" ? "pb-1.5" : ""}`}
         data-tb-style={toolbarStyle ? tbStyle : undefined}
         // Brez transform: ta bi fixed sličico YouTube videa (znotraj vrstice) ujel v ta okvir.
         style={{ opacity: barsHidden ? 0 : 1, transition: `opacity ${BARS_TRANSITION}` }}
