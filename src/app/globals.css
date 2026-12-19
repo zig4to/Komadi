@@ -394,8 +394,9 @@ span[data-chord-name] {
   [data-yt-backdrop] {
     left: var(--bd-left);
     top: 16vh;
-    width: 38vw;
-    aspect-ratio: 16 / 9;
+    /* Samo srednjih 40 % videa (levih in desnih 30 % odrezanih): okno 40 % od 38vw, višina videa. */
+    width: 15.2vw;
+    height: calc(38vw * 9 / 16);
     overflow: hidden;
     z-index: 5;
     transition: opacity 0.7s;
@@ -405,5 +406,5 @@ span[data-chord-name] {
     -webkit-mask-composite: source-in;
   }
   [data-yt-backdrop][data-playing="true"] { opacity: var(--bd-opacity, 0.05); }
-  [data-yt-backdrop] iframe { width: 100%; height: 100%; transform: scale(1.35); }
+  [data-yt-backdrop] iframe { position: absolute; left: -75%; top: 0; width: 250%; height: 100%; transform: scale(1.35); }
 }
