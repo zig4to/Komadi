@@ -1,7 +1,7 @@
 "use client";
 
 import { PATTERN_OPACITY_MAX, PatternSvg, scaledBackgroundColors } from "@/lib/backgroundPatterns";
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import AutoScrollControl from "@/components/AutoScrollControl";
 import ChordDiagram from "@/components/ChordDiagram";
@@ -877,6 +877,8 @@ export default function ChordsViewer({
   // Oba razdelka sta ob odprtju menija strnjena.
   const [bgPickerOpen, setBgPickerOpen] = useState(false);
   const [presetsOpen, setPresetsOpen] = useState(true);
+  const [songThemeOpen, setSongThemeOpen] = useState(false);
+  const [brightnessOpen, setBrightnessOpen] = useState(false);
   // Stil zgornjih vrstic (⚙ → Tema → Stil orodne vrstice): 0 = Klasična, nato
   // stekleni stili (liquid glass, uporabnikova izbira 2026-12-19); na napravi, za vse skladbe.
   const [toolbarStyleOpen, setToolbarStyleOpen] = useState(false);
@@ -948,13 +950,31 @@ export default function ChordsViewer({
       </svg>
     </button>
   );
+  const themeSection = (label: string, open: boolean, toggle: () => void, summary: ReactNode, body: ReactNode) => (
+    <div className={`overflow-hidden rounded-xl border transition-colors ${open ? "border-orange-400/35 bg-white/[0.045]" : "border-white/10 bg-white/[0.02] hover:border-white/20"}`}>
+      <button type="button" onClick={toggle} aria-expanded={open} className="flex w-full items-center gap-2 px-3 py-2.5 text-left">
+        <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-neutral-100">{label}</span>
+        {summary != null && summary !== "" && (
+          <span className="flex min-w-0 max-w-[50%] shrink items-center gap-1.5 text-[11px] text-neutral-400">{summary}</span>
+        )}
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={`h-3.5 w-3.5 shrink-0 text-amber-400 transition ${open ? "rotate-180" : ""}`}>
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      {open && <div className="border-t border-white/[0.07] px-3 pb-3 pt-3">{body}</div>}
+    </div>
+  );
+  // Povzetek izbire v glavi razdelka: krogec barve + ime.
+  const swatchSummary = (color: string, label: string, text?: string) => (
+    <>
+      <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full border border-white/20" style={{ backgroundColor: color, color: text }} />
+      <span className="truncate">{label}</span>
+    </>
+  );
   const themePickers = (
     <>
-      {!samSpili && (
-        <div>
-          {pickerHeader("Stil orodne vrstice", toolbarStyleOpen, () => setToolbarStyleOpen((v) => !v))}
-          {toolbarStyleOpen && (
-            <div className="grid grid-cols-2 gap-2">
+      {!samSpili && themeSection("Stil orodne vrstice", toolbarStyleOpen, () => setToolbarStyleOpen((v) => !v), TOOLBAR_STYLES[toolbarStyle].label, (
+        <div className="grid grid-cols-2 gap-2">
               {TOOLBAR_STYLES.map((t, i) => (
                 <button
                   key={t.id}
@@ -977,12 +997,9 @@ export default function ChordsViewer({
                 </button>
               ))}
             </div>
-          )}
-        </div>
-      )}
-      {song.song_theme?.image && (
-        <div>
-          <p className="mb-1 text-[13px] font-medium text-neutral-400">Tema skladbe</p>
+      ))}
+      {song.song_theme?.image && themeSection("Tema skladbe", songThemeOpen, () => setSongThemeOpen((v) => !v), ({ 0: "Sredina", 1: "Desno", 2: "Izklopljeno", 3: "Čez celo" } as Record<number, string>)[songThemeLayout], (
+        <>
           <div className="flex gap-1.5">
             {/* Indeksi so shranjeni na napravi (0, 1, 2 obstajajo od prej), zato ima "Čez celo" 3. */}
             {([["Sredina", 0], ["Čez celo", 3], ["Desno", 1], ["Izklopljeno", 2]] as const).map(([label, i]) => (
@@ -1030,20 +1047,15 @@ export default function ChordsViewer({
               </div>
             </div>
           )}
-        </div>
-      )}
-      <div>
-        <label htmlFor="cv-bg-brightness" className="mb-1 flex items-center justify-between text-[13px] font-medium text-neutral-400">
-          <span>Svetlost ozadja</span>
-          <span className="tabular-nums text-neutral-200">
-            {shownBrightness > 0 ? "+" : ""}
-            {Math.round(shownBrightness * 100)} %
-          </span>
-        </label>
-        {useAppTheme && <p className="-mt-0.5 mb-1 text-[10px] text-neutral-500">Tema aplikacije: svetlost, ozadje in vzorec spremeniš v ⋮ → Nastavitve → Tema.</p>}
+        </>
+      ))}
+      {themeSection("Svetlost ozadja", brightnessOpen, () => setBrightnessOpen((v) => !v), <span className="tabular-nums">{(shownBrightness > 0 ? "+" : "") + Math.round(shownBrightness * 100)} %</span>, (
+        <>
+        {useAppTheme && <p className="mb-2 text-[11px] text-neutral-500">Tema aplikacije: svetlost, ozadje in vzorec spremeniš v ⋮ → Nastavitve → Tema.</p>}
         <div className="flex items-center gap-2">
           <input
             id="cv-bg-brightness"
+            aria-label="Svetlost ozadja"
             type="range"
             min={BRIGHTNESS_MIN}
             max={BRIGHTNESS_MAX}
@@ -1063,11 +1075,10 @@ export default function ChordsViewer({
             </button>
           )}
         </div>
-      </div>
-      <div>
-        {pickerHeader("Predefinirane teme", presetsOpen, () => setPresetsOpen((v) => !v))}
-        {presetsOpen && (
-          <div className="grid grid-cols-3 gap-2">
+        </>
+      ))}
+      {themeSection("Predefinirane teme", presetsOpen, () => setPresetsOpen((v) => !v), <span className="truncate">{activePreset ?? "Po meri"}</span>, (
+        <div className="grid grid-cols-3 gap-2">
             {THEME_PRESETS.map((p) => {
               const b = p.appTheme ? appBackground : (BACKGROUNDS.find((x) => x.label === (samSpili && p.ssBg ? p.ssBg : p.bg)) ?? BACKGROUNDS[DEFAULT_BG]);
               const c = CHORD_COLORS.find((x) => x.label === p.chord) ?? CHORD_COLORS[0];
@@ -1093,11 +1104,9 @@ export default function ChordsViewer({
               );
             })}
           </div>
-        )}
-      </div>
-      <div>
-        {pickerHeader("Barva ozadja", bgPickerOpen, () => setBgPickerOpen((v) => !v))}
-        {bgPickerOpen && (
+      ))}
+      {themeSection("Barva ozadja", bgPickerOpen, () => setBgPickerOpen((v) => !v), swatchSummary(theme.bg, useAppTheme ? APP_THEME_LABEL : theme.label), (
+        <>
         <div className="grid grid-cols-5 justify-items-center gap-y-2">
           {BACKGROUND_ORDER.map((i) => {
             const b = BACKGROUNDS[i];
@@ -1123,10 +1132,7 @@ export default function ChordsViewer({
             );
           })}
         </div>
-        )}
-        {bgPickerOpen && (
-          // Vidnost vzorca (samo ozadja z vzorcem): 0 … 600 %, privzeto 105 % (Sam Špili 350 %).
-          <div className="mt-3">
+          <div className="mt-3 border-t border-white/[0.07] pt-3">          <div>
             <label htmlFor="cv-pattern-opacity" className="mb-1 flex items-center justify-between text-[11px] text-neutral-400">
               <span>Vidnost vzorca</span>
               <span className="tabular-nums text-neutral-200">{Math.round(patternOpacity * 100)} %</span>
@@ -1154,12 +1160,10 @@ export default function ChordsViewer({
               )}
             </div>
             {!theme.pattern && <p className="mt-1 text-[10px] text-neutral-500">Izberi ozadje z vzorcem (Plastnice, Vrat kitare, Zvočnik, Akordni diagram).</p>}
-          </div>
-        )}
-      </div>
-      <div>
-        {pickerHeader("Barva besedila", textPickerOpen, () => setTextPickerOpen((v) => !v))}
-        {textPickerOpen && (
+          </div></div>
+        </>
+      ))}
+      {themeSection("Barva besedila", textPickerOpen, () => setTextPickerOpen((v) => !v), swatchSummary(textColor, (TEXT_COLORS[textColorIndex] ?? TEXT_COLORS[0]).label), (
         <div className="grid grid-cols-5 justify-items-center gap-y-2">
           {TEXT_COLORS.map((c, i) => (
             <button
@@ -1181,11 +1185,8 @@ export default function ChordsViewer({
             </button>
           ))}
         </div>
-        )}
-      </div>
-      <div>
-        {pickerHeader("Barva akordov", chordPickerOpen, () => setChordPickerOpen((v) => !v))}
-        {chordPickerOpen && (
+      ))}
+      {themeSection("Barva akordov", chordPickerOpen, () => setChordPickerOpen((v) => !v), swatchSummary(shownChordColor, chordColor.label), (
         <div className="grid grid-cols-5 justify-items-center gap-y-2">
           {CHORD_COLORS.map((c, i) => (
             <button
@@ -1200,13 +1201,9 @@ export default function ChordsViewer({
             />
           ))}
         </div>
-        )}
-      </div>
-      <div>
-        {pickerHeader("Premikajoče oznake", markPickerOpen, () => setMarkPickerOpen((v) => !v))}
-        {markPickerOpen && (
-          // Črta levo: vse spodaj sodi v "Premikajoče oznake".
-          <div className="ml-1 space-y-2.5 border-l border-orange-400/40 pl-3">
+      ))}
+      {themeSection("Premikajoče oznake", markPickerOpen, () => setMarkPickerOpen((v) => !v), <span className="truncate">{(MARK_SHAPES[markShapeIndex] ?? MARK_SHAPES[DEFAULT_MARK_SHAPE]).label}</span>, (
+        <div className="space-y-2.5">
             {/* Predogled oznake na trenutnem ozadju. */}
             <div style={{ backgroundColor: theme.bg }} className="flex justify-center gap-4 rounded-lg border border-neutral-700 py-2 font-mono text-sm font-bold">
               <span style={{ color: shownChordColor }}>G</span>
@@ -1289,11 +1286,8 @@ export default function ChordsViewer({
             </div>
             </div>
           </div>
-        )}
-      </div>
-      <div>
-        {pickerHeader("Barva pripisov", sectionPickerOpen, () => setSectionPickerOpen((v) => !v))}
-        {sectionPickerOpen && (
+      ))}
+      {themeSection("Barva pripisov", sectionPickerOpen, () => setSectionPickerOpen((v) => !v), swatchSummary(sectionColorFor(SECTION_COLORS[sectionColorIndex] ?? SECTION_COLORS[0]), (SECTION_COLORS[sectionColorIndex] ?? SECTION_COLORS[0]).label), (
         <div className="grid grid-cols-5 justify-items-center gap-y-2">
           {SECTION_COLORS.map((c, i) => (
             <button
@@ -1315,8 +1309,7 @@ export default function ChordsViewer({
             </button>
           ))}
         </div>
-        )}
-      </div>
+      ))}
     </>
   );
   // "Sam Špili": stranska vrstica z gumbi (skrita desno, odpre jo gumb Meni).
@@ -4633,14 +4626,14 @@ export default function ChordsViewer({
               <p className="px-1 text-[13px] font-medium text-neutral-400">Nastavitve</p>
               <div className="border-t border-neutral-700 px-1 pt-2">
                 {pickerHeader("Tema", ssSettingsThemeOpen, () => setSsSettingsThemeOpen((v) => !v))}
-                {ssSettingsThemeOpen && <div className="mt-3 space-y-3 pl-2">{themePickers}</div>}
+                {ssSettingsThemeOpen && <div className="mt-2.5 space-y-2">{themePickers}</div>}
               </div>
             </>
           ) : (
             // Vse nastavitve tem in barv v enem razprtem razdelku (telefon in računalnik).
             <div className="border-t border-neutral-700 px-1 pt-2">
               {pickerHeader("Tema", ssSettingsThemeOpen, () => setSsSettingsThemeOpen((v) => !v))}
-              {ssSettingsThemeOpen && <div className="mt-3 space-y-3 pl-2">{themePickers}</div>}
+              {ssSettingsThemeOpen && <div className="mt-2.5 space-y-2">{themePickers}</div>}
             </div>
           )}
           {/* Pametni predvajalnik: v glavnih nastavitvah (ne v naprednih). Računalnik:
