@@ -48,7 +48,7 @@ import type { ChordSection, Song, SyncedChords, SyncedLines } from "@/types/song
 import { anchorScrollTop, computeAnchor, getRemoteView, subscribeRemoteView, type LocalView, type RemoteViewEntry, type SamSpiliView } from "@/lib/sharedChordsView";
 import { BACKGROUNDS, BACKGROUND_ORDER } from "@/lib/backgrounds";
 import { GuitarIcon } from "@/components/ChordsButtons";
-import { BRIGHTNESS_MAX, BRIGHTNESS_MIN, darkVeilAlpha, lightVeilAlpha } from "@/lib/useTheme";
+import { BRIGHTNESS_MAX, BRIGHTNESS_MIN, darkVeilAlpha, lightVeilAlpha, useTheme } from "@/lib/useTheme";
 import { FOLLOWER_LEAD_MAX, FOLLOWER_LEAD_STEP, readFollowerLead, useFollowerLead } from "@/lib/followerLead";
 
 // Snemalni stolpec (računalnik): širina po vlečenju, najmanj REC_MIN_WIDTH, besedilu levo vsaj REC_MIN_TEXT.
@@ -95,6 +95,11 @@ const SHAPES_OPEN_KEY = "komadi:chords:shapesOpen";
 const BG_KEY = "komadi:chords:bg2";
 // "Sam Špili" ima svoje ozadje (privzeto Akordni diagram), ločeno od navadnega pogleda.
 const SS_BG_KEY = "komadi:chords:ssBg";
+// "Tema aplikacije" (⚙ → Tema → Predefinirane teme): ozadje, vzorec, vidnost vzorca in
+// svetlost vzame iz nastavitev aplikacije (⋮ → Nastavitve → Tema), za vsak način posebej.
+const APP_THEME_KEY = "komadi:chords:appTheme";
+const SS_APP_THEME_KEY = "komadi:chords:ssAppTheme";
+const APP_THEME_LABEL = "Tema aplikacije";
 const SONG_THEME_KEY = "komadi:chords:songTheme";
 // Vidnost vzorca ozadja (Plastnice, Vrat kitare …) v pregledovalniku in Sam Špili.
 // Nov ključ (…2), da privzetih 350 % velja za vse, tudi za že shranjene izbire.
@@ -331,6 +336,8 @@ type ThemePreset = {
   ssBg?: string;
   // Ponastavi vidnost vzorca na privzeto (Default).
   resetPattern?: boolean;
+  // Ozadje, vzorec in svetlost iz nastavitev aplikacije (bg se ne uporabi).
+  appTheme?: boolean;
   text: string;
   chord: string;
   section: string;
@@ -344,6 +351,7 @@ type ThemePreset = {
 const THEME_PRESETS: ThemePreset[] = [
   // Privzeti videz (kot ob prvem odprtju): navaden pogled Črna, Sam Špili Akordni diagram.
   { label: "Default", bg: "Akordni diagram", ssBg: "Akordni diagram", resetPattern: true, text: "Samodejna", chord: "Rumena", section: "Samodejna", markFill: "Oranžna", markBorder: "Kot ozadje", markShape: 1, markWidth: 1, line: "#fb923c", glow: false },
+  { label: APP_THEME_LABEL, bg: "", appTheme: true, text: "Samodejna", chord: "Rumena", section: "Samodejna", markFill: "Oranžna", markBorder: "Kot ozadje", markShape: 1, markWidth: 1, line: "#fb923c", glow: false },
   { label: "Globoka noč", bg: "Globoka noč", text: "Hladna", chord: "Ledeno modra", section: "Vijolična", markFill: "Brez", markBorder: "Modra", markShape: 3, markWidth: 0, line: "#7dd3fc", glow: true },
   { label: "Globoka noč zelena", bg: "Globoka noč zelena", text: "Samodejna", chord: "Smaragdna", section: "Zelena", markFill: "Brez", markBorder: "Zelena", markShape: 3, markWidth: 0, line: "#6ee7b7", glow: true },
   { label: "Globoka noč vijolična", bg: "Globoka noč vijolična", text: "Samodejna", chord: "Vijolična", section: "Vijolična", markFill: "Brez", markBorder: "Vijolična", markShape: 3, markWidth: 0, line: "#c4b5fd", glow: true },
@@ -677,7 +685,26 @@ export default function ChordsViewer({
   useEffect(() => writeNumber(SS_BG_KEY, ssBgIndex), [ssBgIndex]);
   // V Sam Špili velja (in se nastavlja) ozadje Sam Špili, sicer navadno.
   const bgIndex = samSpili ? ssBgIndex : normalBgIndex;
-  const setBgIndex = samSpili ? setSsBgIndex : setNormalBgIndex;
+  const setBgIndexRaw = samSpili ? setSsBgIndex : setNormalBgIndex;
+  const [normalAppTheme, setNormalAppTheme] = useState(() => readNumber(APP_THEME_KEY, 0) === 1);
+  const [ssAppTheme, setSsAppTheme] = useState(() => readNumber(SS_APP_THEME_KEY, 0) === 1);
+  useEffect(() => writeNumber(APP_THEME_KEY, normalAppTheme ? 1 : 0), [normalAppTheme]);
+  useEffect(() => writeNumber(SS_APP_THEME_KEY, ssAppTheme ? 1 : 0), [ssAppTheme]);
+  const useAppTheme = samSpili ? ssAppTheme : normalAppTheme;
+  const setUseAppTheme = samSpili ? setSsAppTheme : setNormalAppTheme;
+  // Ročna izbira ozadja izklopi "Tema aplikacije".
+  const setBgIndex = (i: number) => {
+    setBgIndexRaw(i);
+    setUseAppTheme(false);
+  };
+  const app = useTheme();
+  const appDark = app.theme === "dark" || (app.theme === "system" && typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const appBackground = {
+    ...((app.appBg !== null ? BACKGROUNDS[app.appBg] : undefined) ??
+      BACKGROUNDS.find((b) => b.label === (appDark ? "Antracit" : "Bela")) ??
+      BACKGROUNDS[DEFAULT_BG]),
+    pattern: app.pattern ?? undefined,
+  };
   const [ssPatternOpacity, setSsPatternOpacity] = useState(() => readNumber(PATTERN_OPACITY_KEY, DEFAULT_PATTERN_OPACITY));
   useEffect(() => writeNumber(PATTERN_OPACITY_KEY, ssPatternOpacity), [ssPatternOpacity]);
   const [normalPatternOpacity, setNormalPatternOpacity] = useState(() =>
@@ -685,14 +712,15 @@ export default function ChordsViewer({
   );
   useEffect(() => writeNumber(NORMAL_PATTERN_OPACITY_KEY, normalPatternOpacity), [normalPatternOpacity]);
   // Kot ozadje: v Sam Špili velja (in se nastavlja) vidnost Sam Špili, sicer navadna.
-  const patternOpacity = samSpili ? ssPatternOpacity : normalPatternOpacity;
+  const patternOpacity = useAppTheme ? app.patternOpacity : samSpili ? ssPatternOpacity : normalPatternOpacity;
   const setPatternOpacity = samSpili ? setSsPatternOpacity : setNormalPatternOpacity;
   const defaultPatternOpacity = samSpili ? DEFAULT_PATTERN_OPACITY : DEFAULT_NORMAL_PATTERN_OPACITY;
   const patternColors = scaledBackgroundColors(patternOpacity);
   const [bgBrightness, setBgBrightness] = useState(() => readNumber(BG_BRIGHTNESS_KEY, 0));
   useEffect(() => writeNumber(BG_BRIGHTNESS_KEY, bgBrightness), [bgBrightness]);
+  const shownBrightness = useAppTheme ? app.brightness : bgBrightness;
   const bgVeilColor =
-    bgBrightness < 0 ? `rgba(0,0,0,${darkVeilAlpha(bgBrightness)})` : bgBrightness > 0 ? `rgba(255,255,255,${lightVeilAlpha(bgBrightness)})` : null;
+    shownBrightness < 0 ? `rgba(0,0,0,${darkVeilAlpha(shownBrightness)})` : shownBrightness > 0 ? `rgba(255,255,255,${lightVeilAlpha(shownBrightness)})` : null;
   const bgVeil = bgVeilColor && (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ backgroundColor: bgVeilColor }} />
   );
@@ -734,7 +762,9 @@ export default function ChordsViewer({
   const songThemeImage = song.song_theme?.image && songThemeLayout !== 2 ? song.song_theme.image : null;
   const theme = songThemeImage
     ? (BACKGROUNDS.find((b) => b.label === "Črna") ?? BACKGROUNDS[DEFAULT_BG])
-    : (BACKGROUNDS[bgIndex] ?? BACKGROUNDS[DEFAULT_BG]);
+    : useAppTheme
+      ? appBackground
+      : (BACKGROUNDS[bgIndex] ?? BACKGROUNDS[DEFAULT_BG]);
   // centered: začetni zaslon Sam Špili — tudi pokončno kvadrat na sredini (kot ležeče),
   // sicer "Sredina" na telefonu pokončno pokrije desno polovico.
   const songThemeLayerFor = (centered: boolean) => songThemeImage && songThemeLayout === 3 ? (
@@ -816,7 +846,8 @@ export default function ChordsViewer({
       const i = list.findIndex((x) => x.label === label);
       return i >= 0 ? i : fallback;
     };
-    setBgIndex(idx(BACKGROUNDS, samSpili && p.ssBg ? p.ssBg : p.bg, samSpili ? DEFAULT_SS_BG : DEFAULT_BG));
+    if (p.appTheme) setUseAppTheme(true);
+    else setBgIndex(idx(BACKGROUNDS, samSpili && p.ssBg ? p.ssBg : p.bg, samSpili ? DEFAULT_SS_BG : DEFAULT_BG));
     if (p.resetPattern) setPatternOpacity(defaultPatternOpacity);
     setTextColorIndex(idx(TEXT_COLORS, p.text, 0));
     setChordColorIndex(idx(CHORD_COLORS, p.chord, 0));
@@ -830,7 +861,7 @@ export default function ChordsViewer({
   };
   const activePreset = THEME_PRESETS.find(
     (p) =>
-      BACKGROUNDS[bgIndex]?.label === (samSpili && p.ssBg ? p.ssBg : p.bg) &&
+      (useAppTheme ? !!p.appTheme : !p.appTheme && BACKGROUNDS[bgIndex]?.label === (samSpili && p.ssBg ? p.ssBg : p.bg)) &&
       CHORD_COLORS[chordColorIndex]?.label === p.chord &&
       MARK_FILLS[markFillIndex]?.label === p.markFill &&
       lineColor === p.line &&
@@ -970,10 +1001,11 @@ export default function ChordsViewer({
         <label htmlFor="cv-bg-brightness" className="mb-1 flex items-center justify-between text-[13px] font-medium text-neutral-400">
           <span>Svetlost ozadja</span>
           <span className="tabular-nums text-neutral-200">
-            {bgBrightness > 0 ? "+" : ""}
-            {Math.round(bgBrightness * 100)} %
+            {shownBrightness > 0 ? "+" : ""}
+            {Math.round(shownBrightness * 100)} %
           </span>
         </label>
+        {useAppTheme && <p className="-mt-0.5 mb-1 text-[10px] text-neutral-500">Tema aplikacije: svetlost, ozadje in vzorec spremeniš v ⋮ → Nastavitve → Tema.</p>}
         <div className="flex items-center gap-2">
           <input
             id="cv-bg-brightness"
@@ -981,11 +1013,12 @@ export default function ChordsViewer({
             min={BRIGHTNESS_MIN}
             max={BRIGHTNESS_MAX}
             step={0.05}
-            value={bgBrightness}
+            value={shownBrightness}
+            disabled={useAppTheme}
             onChange={(e) => setBgBrightness(Number(e.target.value))}
             className="h-1.5 min-w-0 flex-1 cursor-pointer accent-orange-400"
           />
-          {bgBrightness !== 0 && (
+          {bgBrightness !== 0 && !useAppTheme && (
             <button
               type="button"
               onClick={() => setBgBrightness(0)}
@@ -1001,7 +1034,7 @@ export default function ChordsViewer({
         {presetsOpen && (
           <div className="grid grid-cols-3 gap-2">
             {THEME_PRESETS.map((p) => {
-              const b = BACKGROUNDS.find((x) => x.label === (samSpili && p.ssBg ? p.ssBg : p.bg)) ?? BACKGROUNDS[DEFAULT_BG];
+              const b = p.appTheme ? appBackground : (BACKGROUNDS.find((x) => x.label === (samSpili && p.ssBg ? p.ssBg : p.bg)) ?? BACKGROUNDS[DEFAULT_BG]);
               const c = CHORD_COLORS.find((x) => x.label === p.chord) ?? CHORD_COLORS[0];
               const on = activePreset === p.label;
               return (
@@ -1071,11 +1104,11 @@ export default function ChordsViewer({
                 max={PATTERN_OPACITY_MAX}
                 step={0.05}
                 value={patternOpacity}
-                disabled={!theme.pattern}
+                disabled={!theme.pattern || useAppTheme}
                 onChange={(e) => setPatternOpacity(Number(e.target.value))}
                 className="h-1.5 min-w-0 flex-1 cursor-pointer accent-orange-400 disabled:cursor-default disabled:opacity-40"
               />
-              {patternOpacity !== defaultPatternOpacity && (
+              {patternOpacity !== defaultPatternOpacity && !useAppTheme && (
                 <button
                   type="button"
                   onClick={() => setPatternOpacity(defaultPatternOpacity)}
