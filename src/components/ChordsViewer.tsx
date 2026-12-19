@@ -4499,6 +4499,13 @@ export default function ChordsViewer({
     );
   };
 
+  // Stolpci taktnic v tablaturi (iz prve strune), če jih ima vsaj dve; sicer null.
+  const tabBars = (l: ChordsLine): number[] | null => {
+    if (l.kind !== "tab" || !l.lines.length) return null;
+    const cols = [...l.lines[0].matchAll(/\|/g)].map((m) => m.index);
+    return cols.length >= 2 ? cols : null;
+  };
+
   // Ena vrstica pesmi ali opisa (glej ChordsLine v src/lib/chords.ts).
   // inBody: v pesmi (tablature skrite za gumbom "Tab"), sicer v opisu (vse vidno).
   const renderLine = (line: ChordsLine, i: number, inBody: boolean) => {
@@ -4538,22 +4545,34 @@ export default function ChordsViewer({
         let b = i;
         while (b < body.length - 1 && (body[b + 1].kind === "tab" || tabGaps.has(b + 1))) b++;
         const colWidths: number[] = [];
+        let groupBars = false;
         for (let k = a; k <= b; k++) {
           const l = body[k];
-          if (l.kind === "tab") l.header?.forEach((c, j) => (colWidths[j] = Math.max(colWidths[j] ?? 0, display(c.name).length)));
+          if (l.kind !== "tab") continue;
+          l.header?.forEach((c, j) => (colWidths[j] = Math.max(colWidths[j] ?? 0, display(c.name).length)));
+          if (tabBars(l)) groupBars = true;
         }
+        // Taktnice iz strun (| v prvi struni) se pokažejo tudi pri skritih strunah:
+        // "| D    | F#7  | …" — črtica pred akordom, ki je za njo, in na koncu.
+        const bars = tabBars(line);
+        const header = line.header;
+        const barBefore = header.map((c, j) => !!bars && bars.some((x) => x > (j ? header[j - 1].col : -1) && x < c.col));
+        const barAfter = !!bars && bars.some((x) => x > header[header.length - 1].col);
+        const barSpan = (t: string) => <span className="font-normal text-(--cv-text) opacity-60">{t}</span>;
         return (
           <div key={i} className={afterTabHeading ? "mt-1.5" : undefined}>
             {orphanButton}
             <div className="flex flex-wrap font-bold text-(--cv-chord)">
-              {line.header.map((c, j) => {
+              {header.map((c, j) => {
                 const name = display(c.name);
                 return (
-                  <span key={j} className="whitespace-pre" style={{ minWidth: `${(colWidths[j] ?? name.length) + 3}ch` }}>
+                  <span key={j} className="whitespace-pre" style={{ minWidth: `${(colWidths[j] ?? name.length) + 3 + (groupBars ? 2 : 0)}ch` }}>
+                    {groupBars && barSpan(barBefore[j] ? "| " : "  ")}
                     {chordName(name, inBody ? { line: i, chord: j } : undefined)}
                   </span>
                 );
               })}
+              {barAfter && <span className="whitespace-pre">{barSpan("|")}</span>}
             </div>
           </div>
         );
