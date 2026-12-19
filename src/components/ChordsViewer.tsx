@@ -5134,7 +5134,8 @@ export default function ChordsViewer({
                   closeThemeMenu();
                   setToolbarCollapsed(!toolbarCollapsed);
                 }}
-                aria-pressed={toolbarCollapsed}
+                // aria-expanded, ne aria-pressed: zložena vrstica ni "vklopljen" gumb (brez oranžne obrobe in podlage).
+                aria-expanded={!toolbarCollapsed}
                 aria-label={toolbarCollapsed ? "Pokaži orodno vrstico" : "Zloži orodno vrstico"}
                 title={toolbarCollapsed ? "Pokaži orodno vrstico" : "Zloži orodno vrstico"}
                 className="flex h-8 shrink-0 items-center gap-1 rounded-full border border-orange-400 pl-2 pr-2.5 text-xs font-medium text-amber-400 transition hover:bg-orange-400/15 active:scale-95 dark:border-white/15"
