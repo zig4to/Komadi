@@ -302,7 +302,11 @@ export default function YouTubeMiniPlayer({
         videoId: idsRef.current[attemptRef.current],
         width: 200,
         height: 200,
-        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, autoplay: autoplay ? 1 : 0, origin: window.location.origin },
+        // Ozadje (backdrop): brez YouTubovih kontrol in oznak, samo slika.
+        playerVars: {
+          playsinline: 1, rel: 0, modestbranding: 1, autoplay: autoplay ? 1 : 0, origin: window.location.origin,
+          ...(backdrop ? { controls: 0, iv_load_policy: 3, disablekb: 1, fs: 0 } : {}),
+        },
         events: {
           onReady: (e) => {
             // e.target je pripravljen predvajalnik z vsemi metodami (objekt iz
@@ -861,7 +865,7 @@ export default function YouTubeMiniPlayer({
           videoVisible
             ? "fixed right-3 top-24 z-20 overflow-hidden rounded-lg shadow-xl ring-1 ring-white/10"
             : backdrop
-              ? "pointer-events-none fixed max-lg:-left-[9999px] max-lg:top-0 max-lg:opacity-0 lg:left-[2vw] lg:top-[20vh] lg:z-[5] lg:aspect-video lg:w-[31vw] lg:opacity-40 [&_iframe]:h-full [&_iframe]:w-full"
+              ? `pointer-events-none fixed max-lg:-left-[9999px] max-lg:top-0 max-lg:opacity-0 lg:left-[2vw] lg:top-[20vh] lg:z-[5] lg:aspect-video lg:w-[31vw] lg:overflow-hidden lg:transition-opacity lg:duration-700 [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:scale-[1.35] ${playing ? "lg:opacity-40" : "lg:opacity-0"}`
               : "pointer-events-none fixed -left-[9999px] top-0 opacity-0"
         }
         style={
