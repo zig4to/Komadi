@@ -755,8 +755,9 @@ export default function ChordsViewer({
   }, [lineColor]);
   const [chordGlow, setChordGlow] = useState(() => readNumber(CHORD_GLOW_KEY, 0) === 1);
   useEffect(() => writeNumber(CHORD_GLOW_KEY, chordGlow ? 1 : 0), [chordGlow]);
-  // Lastna tema skladbe (songs.song_theme): skoraj prozorna slika čez izbrano ozadje
-  // (do 2026-12-19 je vsilila črno; zdaj ostane uporabnikovo ozadje — uporabnikova odločitev).
+  // Lastna tema skladbe (songs.song_theme): slika je neprosojna, a zatemnjena (brightness,
+  // ne opacity — barva ozadja je tako samo ob njej, slika ni obarvana); do 2026-12-19 je
+  // vsilila črno ozadje (uporabnikova odločitev).
   // Postavitev na napravi: 0 = sredina, 1 = desno (izgine proti besedilu), 2 = izklopljeno.
   const [songThemeLayout, setSongThemeLayout] = useState(() => readNumber(SONG_THEME_KEY, 0));
   useEffect(() => writeNumber(SONG_THEME_KEY, songThemeLayout), [songThemeLayout]);
@@ -771,7 +772,7 @@ export default function ChordsViewer({
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url("${songThemeImage}")`, opacity: 0.07, filter: "blur(3px)", transform: "scale(1.06)" }}
+        style={{ backgroundImage: `url("${songThemeImage}")`, filter: "blur(3px) brightness(0.07)", transform: "scale(1.06)" }}
       />
       <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse at center, transparent 30%, ${theme.bg} 95%)` }} />
     </div>
@@ -794,11 +795,11 @@ export default function ChordsViewer({
               backgroundImage: `url("${songThemeImage}")`,
               backgroundSize: "cover",
               backgroundPosition: "center",
-              opacity: 0.14,
+              filter: "brightness(0.14)",
               maskImage: "linear-gradient(90deg, transparent, #000 45%)",
               WebkitMaskImage: "linear-gradient(90deg, transparent, #000 45%)",
             }
-          : { backgroundImage: `url("${songThemeImage}")`, opacity: 0.1 }
+          : { backgroundImage: `url("${songThemeImage}")`, filter: "brightness(0.1)" }
       }
     />
   );
