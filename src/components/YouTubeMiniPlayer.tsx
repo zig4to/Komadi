@@ -151,7 +151,11 @@ export default function YouTubeMiniPlayer({
   lockedNote,
   playbackRate = 1,
   afterRestart,
+  backdrop = false,
 }: {
+  // Test (2026-12-19): na računalniku je video kot prosojno ozadje levo od besedila
+  // (isti predvajalnik, zato je vedno usklajen z zvokom).
+  backdrop?: boolean;
   videoIds: string[];
   // Dodaten gumb desno od ⏮ (ChordsViewer: zloži / pokaži orodno vrstico); tudi ko noben posnetek ne gre.
   afterRestart?: React.ReactNode;
@@ -856,7 +860,14 @@ export default function YouTubeMiniPlayer({
         className={
           videoVisible
             ? "fixed right-3 top-24 z-20 overflow-hidden rounded-lg shadow-xl ring-1 ring-white/10"
-            : "pointer-events-none fixed -left-[9999px] top-0 opacity-0"
+            : backdrop
+              ? "pointer-events-none fixed max-lg:-left-[9999px] max-lg:top-0 max-lg:opacity-0 lg:left-[2vw] lg:top-[20vh] lg:z-[5] lg:aspect-video lg:w-[31vw] lg:opacity-40 [&_iframe]:h-full [&_iframe]:w-full"
+              : "pointer-events-none fixed -left-[9999px] top-0 opacity-0"
+        }
+        style={
+          backdrop && !videoVisible
+            ? { maskImage: "radial-gradient(ellipse at center, black 55%, transparent 100%)", WebkitMaskImage: "radial-gradient(ellipse at center, black 55%, transparent 100%)" }
+            : undefined
         }
       />
 

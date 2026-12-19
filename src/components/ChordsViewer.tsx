@@ -201,6 +201,8 @@ const SS_WHEEL_GAIN = 1;
 // drsečim povprečjem SS_SMOOTH_SEC s — brez ustavljanja po koncu petja in brez
 // pospeševanja med kratkimi/dolgimi vrsticami. Poudarek vrstice ostane enak.
 const SMOOTH_SCROLL_TEST_TITLES = ["vojna idej"];
+// Test (2026-12-19): uradni video kot prosojno ozadje levo od besedila (samo računalnik).
+const BACKDROP_VIDEO_TEST_TITLES = ["lagano umirem (u tvome sjećanju)"];
 const SS_SMOOTH_SEC = 8;
 const SS_SMOOTH_STEP = 0.1;
 // "Sam Špili": časovna konstanta glajenja pogleda proti cilju (ms).
@@ -5133,6 +5135,7 @@ export default function ChordsViewer({
         {ssTopButton && samSpiliButton("-mr-1 flex h-8 w-8 shrink-0 lg:hidden")}
         {/* Tudi brez kandidatov: v izbirniku posnetka lahko prilepiš povezavo. */}
         <YouTubeMiniPlayer
+            backdrop={!samSpili && BACKDROP_VIDEO_TEST_TITLES.includes(song.title.trim().toLowerCase())}
             videoIds={offsetLocked && lockedVideo ? [lockedVideo] : videoIds}
             lockedNote={
               offsetLocked && lockedVideo
