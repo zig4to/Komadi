@@ -203,8 +203,8 @@ const SS_WHEEL_GAIN = 1;
 const SMOOTH_SCROLL_TEST_TITLES = ["vojna idej"];
 // Test (2026-12-19): uradni video kot prosojno ozadje levo od besedila (samo računalnik).
 const BACKDROP_VIDEO_TEST_TITLES = ["lagano umirem (u tvome sjećanju)"];
-const BACKDROP_VIS_KEY = "komadi:chords:backdropVideoVis";
-const BACKDROP_VIS_DEFAULT = 0.5;
+const BACKDROP_VIS_KEY = "komadi:chords:backdropVideoVis2";
+const BACKDROP_VIS_DEFAULT = 0.05;
 const SS_SMOOTH_SEC = 8;
 const SS_SMOOTH_STEP = 0.1;
 // "Sam Špili": časovna konstanta glajenja pogleda proti cilju (ms).

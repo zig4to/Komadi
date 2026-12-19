@@ -153,7 +153,7 @@ export default function YouTubeMiniPlayer({
   afterRestart,
   backdrop = false,
   backdropRight = null,
-  backdropOpacity = 0.5,
+  backdropOpacity = 0.05,
 }: {
   // Vidnost videa v ozadju med predvajanjem (0–1, ⚙ → Tema → Tema skladbe).
   backdropOpacity?: number;
