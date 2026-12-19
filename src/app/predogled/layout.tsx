@@ -1,9 +1,9 @@
-import { Geist } from "next/font/google";
+import localFont from "next/font/local";
 import Backgrounds from "./Backgrounds";
 
 // Samo za predogled novega videza (branch prenova-videza) — pred merge na
 // main se mapa predogled/ izbriše.
-const geist = Geist({ subsets: ["latin", "latin-ext"] });
+const geist = localFont({ src: "../fonts/Geist-Variable.woff2", weight: "100 900", display: "swap" });
 
 export default function PredogledLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -1,20 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import RegisterServiceWorker from "@/components/RegisterServiceWorker";
 import ThemeProvider from "@/components/ThemeProvider";
 import "./globals.css";
 
-const geist = Geist({
+// Pisavi sta v projektu (src/app/fonts, iz npm paketa geist, OFL), ne z Google
+// Fonts: dev strežnik brez povezave ob prevajanju je tiho vzel nadomestno pisavo
+// (2026-12-19). Celoten nabor znakov, tudi š/č/ž — sicer pridejo iz nadomestne
+// pisave z drugačno širino in v ChordsViewer.tsx zamaknejo akorde nad besedilom.
+const geist = localFont({
+  src: "./fonts/Geist-Variable.woff2",
   variable: "--font-geist",
-  subsets: ["latin", "latin-ext"],
+  weight: "100 900",
+  display: "swap",
 });
 
-// latin-ext: š/č/ž, sicer pridejo iz nadomestne pisave z drugačno širino in
-// v ChordsViewer.tsx zamaknejo akorde nad besedilom.
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "./fonts/GeistMono-Variable.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin", "latin-ext"],
+  weight: "100 900",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
