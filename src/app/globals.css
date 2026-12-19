@@ -385,3 +385,25 @@ span[data-chord-name] {
 
 /* Smart play, ▶ in ⏮: squircle v vseh stanjih (tudi hover) in vseh stilih. */
 [data-player-btn] { border-radius: 32% !important; }
+
+/* Test (2026-12-19): YouTube video kot prosojno ozadje levo od besedila (YouTubeMiniPlayer
+   backdrop). Na telefonu skrit izven zaslona; na računalniku desni rob 32 px pred besedilom,
+   povečan za 35 % (odreže YouTubov naslov), mehki robovi, viden samo med predvajanjem. */
+[data-yt-backdrop] { position: fixed; left: -9999px; top: 0; opacity: 0; pointer-events: none; }
+@media (min-width: 1024px) {
+  [data-yt-backdrop] {
+    left: var(--bd-left);
+    top: 20vh;
+    width: 31vw;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    z-index: 5;
+    transition: opacity 0.7s;
+    mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
+      linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+    mask-composite: intersect;
+    -webkit-mask-composite: source-in;
+  }
+  [data-yt-backdrop][data-playing="true"] { opacity: 0.4; }
+  [data-yt-backdrop] iframe { width: 100%; height: 100%; transform: scale(1.35); }
+}

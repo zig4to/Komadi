@@ -868,17 +868,15 @@ export default function YouTubeMiniPlayer({
           videoVisible
             ? "fixed right-3 top-24 z-20 overflow-hidden rounded-lg shadow-xl ring-1 ring-white/10"
             : backdrop
-              ? `pointer-events-none fixed max-lg:-left-[9999px] max-lg:top-0 max-lg:opacity-0 lg:left-(--bd-left) lg:top-[20vh] lg:z-[5] lg:aspect-video lg:w-[31vw] lg:overflow-hidden lg:transition-opacity lg:duration-700 [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:scale-[1.35] ${playing ? "lg:opacity-40" : "lg:opacity-0"}`
+              ? undefined
               : "pointer-events-none fixed -left-[9999px] top-0 opacity-0"
         }
+        // Ozadje: postavitev v globals.css ([data-yt-backdrop]); levi rob iz besedila.
+        data-yt-backdrop={backdrop && !videoVisible ? "" : undefined}
+        data-playing={playing ? "true" : "false"}
         style={
           backdrop && !videoVisible
-            ? {
-                // Spremenljivka, ne left: na telefonu mora ostati -left-[9999px].
-                ["--bd-left" as string]: `calc(${(backdropRight ?? 600) - 32}px - 31vw)`,
-                maskImage: "radial-gradient(ellipse at center, black 55%, transparent 100%)",
-                WebkitMaskImage: "radial-gradient(ellipse at center, black 55%, transparent 100%)",
-              }
+            ? ({ "--bd-left": `calc(${(backdropRight ?? 600) - 32}px - 31vw)` } as React.CSSProperties)
             : undefined
         }
       />
