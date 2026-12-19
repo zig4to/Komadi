@@ -219,7 +219,7 @@ const BACKDROP_VIDEO_TESTS: Record<string, { videoId?: string; offset?: number }
 const BACKDROP_VIS_KEY = "komadi:chords:backdropVideoVis2";
 const BACKDROP_ON_KEY = "komadi:chords:backdropVideoOn";
 // Sam Špili, začetni zaslon s ploščo (⚙ → Tema → Plošča): ozadje in postavitev naslova.
-const VINYL_BG_KEY = "komadi:chords:vinylBg";
+const VINYL_BG_KEY = "komadi:chords:vinylBg2"; // …2: privzeto Zamegljena slika (1)
 const VINYL_BGS = ["Enobarvno", "Zamegljena slika", "Barve slike", "Ovitek", "Sij"] as const;
 const VINYL_TEXT_KEY = "komadi:chords:vinylText";
 const VINYL_TEXTS = ["Na sredini", "Nad ploščo"] as const;
@@ -839,7 +839,7 @@ export default function ChordsViewer({
   // centered: začetni zaslon Sam Špili — tudi pokončno kvadrat na sredini (kot ležeče),
   // sicer "Sredina" na telefonu pokončno pokrije desno polovico.
   // Slika teme kot vinilna plošča (začetni zaslon Sam Špili; Play je na njeni sredini).
-  const [vinylBg, setVinylBg] = useState(() => readNumber(VINYL_BG_KEY, 0));
+  const [vinylBg, setVinylBg] = useState(() => readNumber(VINYL_BG_KEY, 1));
   useEffect(() => writeNumber(VINYL_BG_KEY, vinylBg), [vinylBg]);
   const [vinylText, setVinylText] = useState(() => readNumber(VINYL_TEXT_KEY, 0));
   useEffect(() => writeNumber(VINYL_TEXT_KEY, vinylText), [vinylText]);
