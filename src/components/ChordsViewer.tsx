@@ -218,6 +218,7 @@ const BACKDROP_VIDEO_TESTS: Record<string, { videoId?: string; offset?: number }
   "state of mind": { videoId: "J-tGWhRSXcs", offset: 0 },
 };
 const BACKDROP_VIS_KEY = "komadi:chords:backdropVideoVis2";
+const BACKDROP_ON_KEY = "komadi:chords:backdropVideoOn";
 const BACKDROP_VIS_DEFAULT = 0.05;
 const SS_SMOOTH_SEC = 8;
 const SS_SMOOTH_STEP = 0.1;
@@ -820,6 +821,11 @@ export default function ChordsViewer({
   const imgBright = (b: number) => `brightness(${Math.min(1, b * songThemeVis)})`;
   // Test: uradni video kot prosojno ozadje (BACKDROP_VIDEO_TESTS); vidnost na napravi, 0–1.
   const backdropCfg = samSpili ? undefined : BACKDROP_VIDEO_TESTS[song.title.trim().toLowerCase()];
+  // Gumb desno od ⚙ (na napravi, za vse skladbe s testnim videom).
+  const [backdropOn, setBackdropOn] = useState(() => readNumber(BACKDROP_ON_KEY, 1) === 1);
+  useEffect(() => writeNumber(BACKDROP_ON_KEY, backdropOn ? 1 : 0), [backdropOn]);
+  // Ozadje iz glavnega predvajalnika ostane v portalu tudi izklopljeno (samo nevidno),
+  // sicer bi premik gostitelja uničil predvajalnik, ki igra zvok.
   const backdropVideo = !!backdropCfg;
   const [backdropVis, setBackdropVis] = useState(() => readNumber(BACKDROP_VIS_KEY, BACKDROP_VIS_DEFAULT));
   useEffect(() => writeNumber(BACKDROP_VIS_KEY, backdropVis), [backdropVis]);
@@ -5204,7 +5210,7 @@ export default function ChordsViewer({
         {/* Telefon: Sam Špili čisto levo zgoraj, pred Smart playem (2026-10-29). */}
         {ssTopButton && samSpiliButton("-mr-1 flex h-8 w-8 shrink-0 lg:hidden")}
         {/* Test: drug video kot ozadje — v tej vrstici (isti zoom kot ozadje iz predvajalnika). */}
-        {backdropCfg?.videoId && backdropHost &&
+        {backdropCfg?.videoId && backdropOn && backdropHost &&
           createPortal(
             <BackdropVideo videoId={backdropCfg.videoId} offset={backdropCfg.offset} opacity={backdropVis} right={backdropRight} clockRef={ssClockRef} />,
             backdropHost,
@@ -5213,7 +5219,7 @@ export default function ChordsViewer({
         <YouTubeMiniPlayer
             backdrop={backdropVideo && !backdropCfg?.videoId}
             backdropRight={backdropRight}
-            backdropOpacity={backdropVis}
+            backdropOpacity={backdropOn ? backdropVis : 0}
             backdropHost={backdropHost}
             videoIds={offsetLocked && lockedVideo ? [lockedVideo] : videoIds}
             lockedNote={
@@ -5846,6 +5852,25 @@ export default function ChordsViewer({
                 <circle cx="12" cy="12" r="3" />
               </svg>
             </button>
+            {/* Test video v ozadju: vklop / izklop (samo računalnik, samo skladbe s testnim videom). */}
+            {backdropCfg && (
+              <button
+                type="button"
+                onClick={() => setBackdropOn((v) => !v)}
+                aria-pressed={backdropOn}
+                aria-label={backdropOn ? "Skrij video v ozadju" : "Pokaži video v ozadju"}
+                title={backdropOn ? "Skrij video v ozadju" : "Pokaži video v ozadju"}
+                className={`hidden h-[26px] w-[26px] items-center justify-center rounded-full border border-orange-400 dark:border-white/15 transition active:scale-95 lg:flex ${
+                  backdropOn ? "bg-orange-400/15 text-amber-400" : "text-neutral-200 hover:text-white"
+                }`}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                  <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+                  <path d="m10 9.5 4.5 2.5-4.5 2.5z" fill="currentColor" stroke="none" />
+                  {!backdropOn && <path d="M3 3l18 18" />}
+                </svg>
+              </button>
+            )}
           </div>
         </div>
         <button
