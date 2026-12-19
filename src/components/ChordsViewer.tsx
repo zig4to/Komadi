@@ -7653,9 +7653,16 @@ export default function ChordsViewer({
                   </button>
                 )}
               </div>
-              <div style={vinylDisc && !follower && vinylText === 1 ? { marginBottom: "calc(min(28vh, 40vw) - 3.5rem)" } : undefined}>
-                <p className="text-5xl font-light leading-tight tracking-tight break-words sm:text-7xl lg:text-8xl max-lg:landscape:text-3xl!">{song.title}</p>
-                <p className="mt-3 text-2xl font-light text-(--cv-muted) sm:text-4xl lg:text-5xl max-lg:landscape:mt-0.5! max-lg:landscape:text-lg!">{song.author}</p>
+              {/* Naslov v bloku brez višine nad Play: Play (in plošča okrog njega) je točno na
+                  sredini zaslona. */}
+              <div className="relative h-0 w-full shrink-0">
+                <div
+                  className="absolute inset-x-0 bottom-0"
+                  style={{ paddingBottom: vinylDisc && !follower && vinylText === 1 ? "calc(min(28vh, 40vw) - 3.5rem)" : "1rem" }}
+                >
+                  <p className="text-5xl font-light leading-tight tracking-tight break-words sm:text-7xl lg:text-8xl max-lg:landscape:text-3xl!">{song.title}</p>
+                  <p className="mt-3 text-2xl font-light text-(--cv-muted) sm:text-4xl lg:text-5xl max-lg:landscape:mt-0.5! max-lg:landscape:text-lg!">{song.author}</p>
+                </div>
               </div>
               {follower ? (
                 <div className="flex flex-col items-center gap-4">
@@ -7729,160 +7736,166 @@ export default function ChordsViewer({
               )}
               </div>
               )}
-              {nav && !follower && (
-                <p className="-mt-2 text-center font-sans text-xs tabular-nums text-sky-300/80" title={nav.label}>
-                  {nav.index + 1}/{nav.count}
-                </p>
-              )}
-              {/* Izbira verzije akordov pod Play (songs.chord_versions); oko v vsaki verziji
-                  odpre predogled njenih akordov (brez izbire), gumb spodaj predogled izbrane. */}
-              {versions && !follower && (
-                <div className="mt-8 flex flex-col items-center gap-3 max-lg:landscape:mt-1 max-lg:landscape:gap-2">
-                <div className="flex flex-wrap justify-center gap-2" role="radiogroup" aria-label="Verzija akordov">
-                  {versions.map((v, i) => {
-                    const active = i === versionIdx;
+              {/* Vse pod Play (števec, verzije, capo, bližnjice …) je v bloku brez višine: naslov,
+                  Play in puščici so vedno na istem mestu, ne glede na to, kaj ima skladba. */}
+              <div className="relative h-0 w-full shrink-0">
+                <div className="absolute inset-x-0 top-0 flex flex-col items-center gap-6 max-lg:landscape:gap-2.5">
+                  {nav && !follower && (
+                    <p className="-mt-2 text-center font-sans text-xs tabular-nums text-sky-300/80" title={nav.label}>
+                      {nav.index + 1}/{nav.count}
+                    </p>
+                  )}
+                  {/* Izbira verzije akordov pod Play (songs.chord_versions); oko v vsaki verziji
+                      odpre predogled njenih akordov (brez izbire), gumb spodaj predogled izbrane. */}
+                  {versions && !follower && (
+                    <div className="mt-8 flex flex-col items-center gap-3 max-lg:landscape:mt-1 max-lg:landscape:gap-2">
+                    <div className="flex flex-wrap justify-center gap-2" role="radiogroup" aria-label="Verzija akordov">
+                      {versions.map((v, i) => {
+                        const active = i === versionIdx;
+                        return (
+                          <div
+                            key={i}
+                            className={`flex items-center rounded-full border text-sm backdrop-blur-md transition ${
+                              active
+                                ? "border-sky-400/60 bg-sky-400/15 font-medium text-(--cv-text)"
+                                : "border-[color-mix(in_srgb,var(--cv-text)_16%,transparent)] bg-[color-mix(in_srgb,var(--cv-bg)_55%,transparent)] text-(--cv-muted)"
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              role="radio"
+                              aria-checked={active}
+                              title={v.source}
+                              onClick={() => pickVersion(i)}
+                              className="rounded-l-full py-2 pl-4 pr-2 transition hover:text-(--cv-text) active:scale-95"
+                            >
+                              {v.label}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setSsVersionPreview(i)}
+                              aria-label={`Predogled akordov: ${v.label}`}
+                              title="Predogled akordov"
+                              className="mr-1 flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-[color-mix(in_srgb,var(--cv-text)_10%,transparent)] hover:text-(--cv-text) active:scale-95"
+                            >
+                              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                                <circle cx="12" cy="12" r="3" />
+                              </svg>
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSsVersionPreview(versionIdx)}
+                      className="flex items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--cv-text)_16%,transparent)] bg-[color-mix(in_srgb,var(--cv-bg)_55%,transparent)] px-4 py-2 text-sm text-(--cv-muted) backdrop-blur-md transition hover:text-(--cv-text) active:scale-95"
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                      Predogled akordov
+                    </button>
+                    </div>
+                  )}
+                  {ssVersionPreview !== null && versions?.[ssVersionPreview] && (() => {
+                    const pv = versions[ssVersionPreview];
+                    const parsed = splitDescription(parseChords(pv.main || !pv.chords_text ? chordsText : pv.chords_text));
+                    const pvCapo = findCapo(parsed.description);
+                    const allChords: string[] = [];
+                    // Po delih: oznaka + akordi vsake vrstice (brez besedila).
+                    const parts: { label: string; rows: string[] }[] = [];
+                    for (const line of parsed.body) {
+                      if (line.kind === "section") {
+                        parts.push({ label: line.label, rows: [] });
+                        continue;
+                      }
+                      const names = (
+                        line.kind === "chords" ? line.chords.map((c) => c.name)
+                        : line.kind === "pair" ? line.chunks.map((c) => c.chord)
+                        : line.kind === "text" ? line.segments.map((s) => ("chord" in s ? s.chord : null))
+                        : line.kind === "tab" ? (line.header ?? []).map((c) => c.name)
+                        : []
+                      ).filter((n): n is string => !!n).map(display);
+                      if (!names.length) continue;
+                      names.forEach((n) => {
+                        if (!allChords.includes(n)) allChords.push(n);
+                      });
+                      if (!parts.length) parts.push({ label: "", rows: [] });
+                      parts[parts.length - 1].rows.push(names.join("  "));
+                    }
                     return (
                       <div
-                        key={i}
-                        className={`flex items-center rounded-full border text-sm backdrop-blur-md transition ${
-                          active
-                            ? "border-sky-400/60 bg-sky-400/15 font-medium text-(--cv-text)"
-                            : "border-[color-mix(in_srgb,var(--cv-text)_16%,transparent)] bg-[color-mix(in_srgb,var(--cv-bg)_55%,transparent)] text-(--cv-muted)"
-                        }`}
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+                        onClick={(e) => e.target === e.currentTarget && setSsVersionPreview(null)}
                       >
-                        <button
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          title={v.source}
-                          onClick={() => pickVersion(i)}
-                          className="rounded-l-full py-2 pl-4 pr-2 transition hover:text-(--cv-text) active:scale-95"
-                        >
-                          {v.label}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setSsVersionPreview(i)}
-                          aria-label={`Predogled akordov: ${v.label}`}
-                          title="Predogled akordov"
-                          className="mr-1 flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-[color-mix(in_srgb,var(--cv-text)_10%,transparent)] hover:text-(--cv-text) active:scale-95"
-                        >
-                          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
-                            <circle cx="12" cy="12" r="3" />
-                          </svg>
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSsVersionPreview(versionIdx)}
-                  className="flex items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--cv-text)_16%,transparent)] bg-[color-mix(in_srgb,var(--cv-bg)_55%,transparent)] px-4 py-2 text-sm text-(--cv-muted) backdrop-blur-md transition hover:text-(--cv-text) active:scale-95"
-                >
-                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                  Predogled akordov
-                </button>
-                </div>
-              )}
-              {ssVersionPreview !== null && versions?.[ssVersionPreview] && (() => {
-                const pv = versions[ssVersionPreview];
-                const parsed = splitDescription(parseChords(pv.main || !pv.chords_text ? chordsText : pv.chords_text));
-                const pvCapo = findCapo(parsed.description);
-                const allChords: string[] = [];
-                // Po delih: oznaka + akordi vsake vrstice (brez besedila).
-                const parts: { label: string; rows: string[] }[] = [];
-                for (const line of parsed.body) {
-                  if (line.kind === "section") {
-                    parts.push({ label: line.label, rows: [] });
-                    continue;
-                  }
-                  const names = (
-                    line.kind === "chords" ? line.chords.map((c) => c.name)
-                    : line.kind === "pair" ? line.chunks.map((c) => c.chord)
-                    : line.kind === "text" ? line.segments.map((s) => ("chord" in s ? s.chord : null))
-                    : line.kind === "tab" ? (line.header ?? []).map((c) => c.name)
-                    : []
-                  ).filter((n): n is string => !!n).map(display);
-                  if (!names.length) continue;
-                  names.forEach((n) => {
-                    if (!allChords.includes(n)) allChords.push(n);
-                  });
-                  if (!parts.length) parts.push({ label: "", rows: [] });
-                  parts[parts.length - 1].rows.push(names.join("  "));
-                }
-                return (
-                  <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-                    onClick={(e) => e.target === e.currentTarget && setSsVersionPreview(null)}
-                  >
-                    <div className="flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-white/10 bg-neutral-900/95 text-left text-neutral-200 shadow-2xl">
-                      <div className="flex items-center gap-3 border-b border-white/10 px-5 py-3">
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[11px] font-semibold uppercase tracking-wide text-sky-400">Predogled akordov</p>
-                          <p className="truncate text-sm font-medium text-white">{pv.label}</p>
-                        </div>
-                        <button type="button" onClick={() => setSsVersionPreview(null)} aria-label="Zapri" className="p-1 text-neutral-400 hover:text-white">
-                          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
-                            <path d="M18 6 6 18M6 6l12 12" />
-                          </svg>
-                        </button>
-                      </div>
-                      <div className="overflow-y-auto px-5 py-4">
-                        {pvCapo !== null && <p className="mb-3 text-sm font-semibold text-orange-400">Capo: {pvCapo}. prag</p>}
-                        <div className="mb-4 flex flex-wrap gap-1.5">
-                          {allChords.map((c) => (
-                            <span key={c} className="rounded-lg bg-white/[0.06] px-2 py-0.5 font-mono text-sm text-(--cv-chord)">{c}</span>
-                          ))}
-                        </div>
-                        {parts
-                          .filter((p) => p.rows.length)
-                          .map((p, i) => (
-                            <div key={i} className="mb-3">
-                              {/* Oznaka dela v svoji (nebesno modri) barvi, da se loči od akordov. */}
-                              {p.label && (
-                                <p className="mb-1 inline-block rounded-md bg-sky-500/15 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-sky-300 ring-1 ring-sky-400/30">
-                                  {p.label}
-                                </p>
-                              )}
-                              {p.rows.map((r, j) => (
-                                <p key={j} className="font-mono text-sm leading-relaxed text-(--cv-chord) whitespace-pre-wrap">{r}</p>
+                        <div className="flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-white/10 bg-neutral-900/95 text-left text-neutral-200 shadow-2xl">
+                          <div className="flex items-center gap-3 border-b border-white/10 px-5 py-3">
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[11px] font-semibold uppercase tracking-wide text-sky-400">Predogled akordov</p>
+                              <p className="truncate text-sm font-medium text-white">{pv.label}</p>
+                            </div>
+                            <button type="button" onClick={() => setSsVersionPreview(null)} aria-label="Zapri" className="p-1 text-neutral-400 hover:text-white">
+                              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+                                <path d="M18 6 6 18M6 6l12 12" />
+                              </svg>
+                            </button>
+                          </div>
+                          <div className="overflow-y-auto px-5 py-4">
+                            {pvCapo !== null && <p className="mb-3 text-sm font-semibold text-orange-400">Capo: {pvCapo}. prag</p>}
+                            <div className="mb-4 flex flex-wrap gap-1.5">
+                              {allChords.map((c) => (
+                                <span key={c} className="rounded-lg bg-white/[0.06] px-2 py-0.5 font-mono text-sm text-(--cv-chord)">{c}</span>
                               ))}
                             </div>
-                          ))}
+                            {parts
+                              .filter((p) => p.rows.length)
+                              .map((p, i) => (
+                                <div key={i} className="mb-3">
+                                  {/* Oznaka dela v svoji (nebesno modri) barvi, da se loči od akordov. */}
+                                  {p.label && (
+                                    <p className="mb-1 inline-block rounded-md bg-sky-500/15 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-sky-300 ring-1 ring-sky-400/30">
+                                      {p.label}
+                                    </p>
+                                  )}
+                                  {p.rows.map((r, j) => (
+                                    <p key={j} className="font-mono text-sm leading-relaxed text-(--cv-chord) whitespace-pre-wrap">{r}</p>
+                                  ))}
+                                </div>
+                              ))}
+                          </div>
+                        </div>
                       </div>
+                    );
+                  })()}
+                  {/* Capo pred začetkom (nad bližnjicami), da ga ne spregledaš. Pri skladbah z
+                      verzijami vrstica vedno zasede prostor (nevidna brez capa), da se ob
+                      menjavi verzije nič ne premakne. */}
+                  {(capo !== null || (versions && !follower)) && (
+                    <p
+                      aria-hidden={capo === null}
+                      className={`mt-6 text-xl font-semibold text-orange-400 sm:text-2xl max-lg:landscape:mt-0! max-lg:landscape:text-base! ${capo === null ? "invisible" : ""}`}
+                    >
+                      {capo === null ? "Capo" : capoShift ? `Brez capa (izvirno capo ${capo}, akordi +${capo})` : `Capo: ${capo}. prag`}
+                    </p>
+                  )}
+                  {/* Bližnjice na tipkovnici pod Play — samo računalnik (miška, ≥ lg), ne za sledilca. */}
+                  {!follower && (
+                    <div className={`${capo !== null || versions ? "mt-2" : "mt-10"} hidden lg:pointer-fine:block`}>
+                      <SamSpiliHotkeys
+                        label="Bližnjice na tipkovnici"
+                        buttonClassName="flex items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--cv-text)_16%,transparent)] px-4 py-2 text-sm text-(--cv-muted) backdrop-blur-md transition active:scale-95 bg-[color-mix(in_srgb,var(--cv-bg)_55%,transparent)] hover:bg-[color-mix(in_srgb,var(--cv-text)_10%,transparent)] hover:text-(--cv-text)"
+                      />
                     </div>
-                  </div>
-                );
-              })()}
-              {/* Capo pred začetkom (nad bližnjicami), da ga ne spregledaš. Pri skladbah z
-                  verzijami vrstica vedno zasede prostor (nevidna brez capa), da se ob
-                  menjavi verzije nič ne premakne. */}
-              {(capo !== null || (versions && !follower)) && (
-                <p
-                  aria-hidden={capo === null}
-                  className={`mt-6 text-xl font-semibold text-orange-400 sm:text-2xl max-lg:landscape:mt-0! max-lg:landscape:text-base! ${capo === null ? "invisible" : ""}`}
-                >
-                  {capo === null ? "Capo" : capoShift ? `Brez capa (izvirno capo ${capo}, akordi +${capo})` : `Capo: ${capo}. prag`}
-                </p>
-              )}
-              {/* Bližnjice na tipkovnici pod Play — samo računalnik (miška, ≥ lg), ne za sledilca. */}
-              {!follower && (
-                <div className={`${capo !== null || versions ? "mt-2" : "mt-10"} hidden lg:pointer-fine:block`}>
-                  <SamSpiliHotkeys
-                    label="Bližnjice na tipkovnici"
-                    buttonClassName="flex items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--cv-text)_16%,transparent)] px-4 py-2 text-sm text-(--cv-muted) backdrop-blur-md transition active:scale-95 bg-[color-mix(in_srgb,var(--cv-bg)_55%,transparent)] hover:bg-[color-mix(in_srgb,var(--cv-text)_10%,transparent)] hover:text-(--cv-text)"
-                  />
+                  )}
+                  {!smartAvailable && (
+                    <p className="text-sm text-(--cv-muted)">Za to skladbo še ni besedila s časi — Smart play ne bo sledil petju.</p>
+                  )}
+                  <p className="hidden text-sm text-(--cv-muted) portrait:block">Za večje vrstice obrni telefon v ležeči položaj.</p>
                 </div>
-              )}
-              {!smartAvailable && (
-                <p className="text-sm text-(--cv-muted)">Za to skladbo še ni besedila s časi — Smart play ne bo sledil petju.</p>
-              )}
-              <p className="hidden text-sm text-(--cv-muted) portrait:block">Za večje vrstice obrni telefon v ležeči položaj.</p>
+              </div>
             </div>
           )}
         </div>
