@@ -3582,6 +3582,23 @@ export default function ChordsViewer({
     ssDurationRef.current = videoDuration;
   });
   const smoothScroll = SMOOTH_SCROLL_TEST_TITLES.includes(song.title.trim().toLowerCase());
+  // Test video v ozadju: njegov desni rob je levo od besedila (levi lahko gre čez rob zaslona).
+  const backdropVideo = !samSpili && BACKDROP_VIDEO_TEST_TITLES.includes(song.title.trim().toLowerCase());
+  const bodyBlockRef = useRef<HTMLDivElement>(null);
+  const [backdropRight, setBackdropRight] = useState<number | null>(null);
+  useEffect(() => {
+    const el = bodyBlockRef.current;
+    if (!backdropVideo || !el) return;
+    const measure = () => setBackdropRight(el.getBoundingClientRect().left);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [backdropVideo, centerText]);
   // Skupni Jam: vodja v Sam Špili pošilja položaj iz zanke pomikanja (zadnji je
   // v ssLastRef, da ga pošlje tudi reportView); sledilec ga bere iz
   // ssRemoteRef (+ trenutek prejema) namesto lastnega časa posnetka.
@@ -5135,7 +5152,8 @@ export default function ChordsViewer({
         {ssTopButton && samSpiliButton("-mr-1 flex h-8 w-8 shrink-0 lg:hidden")}
         {/* Tudi brez kandidatov: v izbirniku posnetka lahko prilepiš povezavo. */}
         <YouTubeMiniPlayer
-            backdrop={!samSpili && BACKDROP_VIDEO_TEST_TITLES.includes(song.title.trim().toLowerCase())}
+            backdrop={backdropVideo}
+            backdropRight={backdropRight}
             videoIds={offsetLocked && lockedVideo ? [lockedVideo] : videoIds}
             lockedNote={
               offsetLocked && lockedVideo
@@ -6203,7 +6221,7 @@ export default function ChordsViewer({
               </div>
             )}
             {/* "Sredina": blok širok kot najdaljša vrstica, na sredini; vrstice v njem levo. */}
-            <div className={centerText ? "mx-auto w-fit max-w-full" : undefined}>
+            <div ref={bodyBlockRef} className={centerText ? "mx-auto w-fit max-w-full" : undefined}>
             {body.map((l, i) => (
               // data-line: cilj "Pametnega predvajalnika"; trenutna vrstica poudarjena.
               <div

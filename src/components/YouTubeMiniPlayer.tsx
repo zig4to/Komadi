@@ -152,7 +152,10 @@ export default function YouTubeMiniPlayer({
   playbackRate = 1,
   afterRestart,
   backdrop = false,
+  backdropRight = null,
 }: {
+  // Levi rob besedila (px): video se konča 32 px levo od njega.
+  backdropRight?: number | null;
   // Test (2026-12-19): na računalniku je video kot prosojno ozadje levo od besedila
   // (isti predvajalnik, zato je vedno usklajen z zvokom).
   backdrop?: boolean;
@@ -865,12 +868,17 @@ export default function YouTubeMiniPlayer({
           videoVisible
             ? "fixed right-3 top-24 z-20 overflow-hidden rounded-lg shadow-xl ring-1 ring-white/10"
             : backdrop
-              ? `pointer-events-none fixed max-lg:-left-[9999px] max-lg:top-0 max-lg:opacity-0 lg:left-[2vw] lg:top-[20vh] lg:z-[5] lg:aspect-video lg:w-[31vw] lg:overflow-hidden lg:transition-opacity lg:duration-700 [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:scale-[1.35] ${playing ? "lg:opacity-40" : "lg:opacity-0"}`
+              ? `pointer-events-none fixed max-lg:-left-[9999px] max-lg:top-0 max-lg:opacity-0 lg:left-(--bd-left) lg:top-[20vh] lg:z-[5] lg:aspect-video lg:w-[31vw] lg:overflow-hidden lg:transition-opacity lg:duration-700 [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:scale-[1.35] ${playing ? "lg:opacity-40" : "lg:opacity-0"}`
               : "pointer-events-none fixed -left-[9999px] top-0 opacity-0"
         }
         style={
           backdrop && !videoVisible
-            ? { maskImage: "radial-gradient(ellipse at center, black 55%, transparent 100%)", WebkitMaskImage: "radial-gradient(ellipse at center, black 55%, transparent 100%)" }
+            ? {
+                // Spremenljivka, ne left: na telefonu mora ostati -left-[9999px].
+                ["--bd-left" as string]: `calc(${(backdropRight ?? 600) - 32}px - 31vw)`,
+                maskImage: "radial-gradient(ellipse at center, black 55%, transparent 100%)",
+                WebkitMaskImage: "radial-gradient(ellipse at center, black 55%, transparent 100%)",
+              }
             : undefined
         }
       />
