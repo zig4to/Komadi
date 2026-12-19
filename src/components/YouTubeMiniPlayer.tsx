@@ -154,7 +154,7 @@ export default function YouTubeMiniPlayer({
   backdrop = false,
   backdropRight = null,
 }: {
-  // Levi rob besedila (px): video se konča 32 px levo od njega.
+  // Levi rob besedila (px): video se konča 140 px levo od njega.
   backdropRight?: number | null;
   // Test (2026-12-19): na računalniku je video kot prosojno ozadje levo od besedila
   // (isti predvajalnik, zato je vedno usklajen z zvokom).
@@ -876,7 +876,7 @@ export default function YouTubeMiniPlayer({
         data-playing={playing ? "true" : "false"}
         style={
           backdrop && !videoVisible
-            ? ({ "--bd-left": `calc(${(backdropRight ?? 600) - 32}px - 31vw)` } as React.CSSProperties)
+            ? ({ "--bd-left": `calc(${(backdropRight ?? 600) - 140}px - 31vw)` } as React.CSSProperties)
             : undefined
         }
       />
