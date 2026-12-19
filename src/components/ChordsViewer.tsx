@@ -1672,6 +1672,24 @@ export default function ChordsViewer({
   const setSliderHost = useCallback((el: HTMLDivElement | null) => setSliderHostEl(el), []);
   // Naprej/nazaj med skladbami: celozaslonski način prejšnjega pregledovalnika ostane.
   const [isFullscreen, setIsFullscreen] = useState(() => !samSpili && peekCarryFullscreen());
+  // Ob prehodu naprej/nazaj brskalnik celozaslonski način lahko zapusti (stari pregledovalnik ob
+  // odstranitvi pospravi svoje vnose v zgodovini — history.back()). Klik na puščico je še svež
+  // (prehodna aktivacija traja nekaj sekund), zato ga novi pregledovalnik takoj vklopi nazaj.
+  const [carriedBrowserFs] = useState(() => peekCarryFullscreen() && typeof document !== "undefined" && !!document.fullscreenElement);
+  useEffect(() => {
+    if (!carriedBrowserFs) return;
+    const restore = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    };
+    document.addEventListener("fullscreenchange", restore);
+    const t = window.setTimeout(restore, 300);
+    const stop = window.setTimeout(() => document.removeEventListener("fullscreenchange", restore), 1500);
+    return () => {
+      window.clearTimeout(t);
+      window.clearTimeout(stop);
+      document.removeEventListener("fullscreenchange", restore);
+    };
+  }, [carriedBrowserFs]);
   useEffect(() => {
     // Stari pregledovalnik je ob odstranitvi zastavico že videl (pospravljanje teče
     // pred efekti novega), zato jo tu pobrišemo.
