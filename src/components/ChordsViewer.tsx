@@ -6879,17 +6879,37 @@ export default function ChordsViewer({
               </button>
               </div>
               </div>
-              {/* Velikost besedila: + nad − spodaj desno (fino nastavljanje med predvajanjem);
+              {/* Velikost besedila: + nad − spodaj desno (fino nastavljanje med predvajanjem),
+                  nad njima "Sredina" (isti komadi:chords:centerText kot v navadnem pogledu);
                   skrita, ko je odprt meni (njegov ⚙ je na istem mestu) ali drsnik.
                   Na telefonu je ni (2026-10-23) — tam velikost spremeni pinch. */}
               {ssShowLines && !ssSeekOpen && !ssSidebarOpen && (
                 <div
-                  className="absolute z-20 flex flex-col items-center gap-2 font-sans max-lg:hidden"
+                  className="absolute z-20 flex flex-col items-center gap-2.5 font-sans max-lg:hidden"
                   style={{
                     bottom: "max(0.75rem, env(safe-area-inset-bottom))",
                     right: "max(0.75rem, env(safe-area-inset-right))",
                   }}
                 >
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setCenterText((v) => !v);
+                    }}
+                    aria-pressed={centerText}
+                    aria-label="Besedilo na sredino"
+                    title={centerText ? "Besedilo nazaj na levo" : "Besedilo na sredino zaslona"}
+                    className={`flex h-12 w-12 items-center justify-center rounded-full border shadow-[0_8px_24px_-12px_rgba(0,0,0,0.55)] backdrop-blur-md transition active:scale-95 ${
+                      centerText
+                        ? "border-orange-400/70 bg-orange-400/15 text-amber-400"
+                        : "border-[color-mix(in_srgb,var(--cv-text)_16%,transparent)] bg-[color-mix(in_srgb,var(--cv-bg)_55%,transparent)] text-(--cv-text) hover:bg-[color-mix(in_srgb,var(--cv-text)_10%,transparent)]"
+                    }`}
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+                      <path d="M3 4v16M21 4v16M8 8h8M8 12h5M8 16h7" />
+                    </svg>
+                  </button>
                   {([
                     [SS_SCALE_STEP, "+", "Večje besedilo", ssScale >= SS_SCALE_MAX],
                     [-SS_SCALE_STEP, "−", "Manjše besedilo", ssScale <= SS_SCALE_MIN],
@@ -6904,7 +6924,7 @@ export default function ChordsViewer({
                       disabled={off}
                       aria-label={label}
                       title={`${label} (${Math.round(ssScale * 100)} %)`}
-                      className="flex h-9 w-9 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--cv-text)_16%,transparent)] text-(--cv-text) shadow-[0_8px_24px_-12px_rgba(0,0,0,0.55)] backdrop-blur-md transition active:scale-95 bg-[color-mix(in_srgb,var(--cv-bg)_55%,transparent)] hover:bg-[color-mix(in_srgb,var(--cv-text)_10%,transparent)] text-lg leading-none disabled:opacity-30"
+                      className="flex h-12 w-12 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--cv-text)_16%,transparent)] text-(--cv-text) shadow-[0_8px_24px_-12px_rgba(0,0,0,0.55)] backdrop-blur-md transition active:scale-95 bg-[color-mix(in_srgb,var(--cv-bg)_55%,transparent)] hover:bg-[color-mix(in_srgb,var(--cv-text)_10%,transparent)] text-3xl leading-none disabled:opacity-30"
                     >
                       {sign}
                     </button>
@@ -6994,7 +7014,7 @@ export default function ChordsViewer({
               >
                 {/* relative: offsetTop vrstic je glede na ta blok; spodnji odmik, da se tudi
                     zadnje vrstice lahko pomaknejo v 2. vrstico. */}
-                <div ref={ssLinesRef} className="relative w-max font-mono leading-snug will-change-transform" style={{ fontSize: 20 }}>
+                <div ref={ssLinesRef} className={`relative w-max font-mono leading-snug will-change-transform ${centerText ? "mx-auto" : ""}`} style={{ fontSize: 20 }}>
                   {ssLines.map(({ l, i, label }) => (
                     <div key={i}>
                     {label && (
