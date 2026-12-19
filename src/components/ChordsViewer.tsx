@@ -839,7 +839,7 @@ export default function ChordsViewer({
         {/* Slika v krogu. */}
         <div
           className="absolute inset-0 rounded-full bg-cover bg-center"
-          style={{ backgroundImage: `url("${songThemeImage}")`, filter: imgBright(0.22) }}
+          style={{ backgroundImage: `url("${songThemeImage}")`, filter: imgBright(0.35) }}
         />
         {/* Brazde plošče, temen rob in odsev svetlobe. */}
         <div
