@@ -836,7 +836,8 @@ export default function YouTubeMiniPlayer({
         onClick={() => setVideoVisible((v) => !v)}
         aria-pressed={videoVisible}
         title={videoVisible ? "Skrij video" : "Pokaži video"}
-        className={`shrink-0 rounded p-1 hover:text-white ${videoVisible ? "text-amber-400" : "text-neutral-400"}`}
+        // Telefon: brez gumba za sličico videa (uporabnikova odločitev 2026-12-19).
+        className={`shrink-0 rounded p-1 hover:text-white max-lg:hidden ${videoVisible ? "text-amber-400" : "text-neutral-400"}`}
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
           <rect x="2" y="5" width="15" height="14" rx="2" />
