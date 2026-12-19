@@ -755,14 +755,13 @@ export default function ChordsViewer({
   }, [lineColor]);
   const [chordGlow, setChordGlow] = useState(() => readNumber(CHORD_GLOW_KEY, 0) === 1);
   useEffect(() => writeNumber(CHORD_GLOW_KEY, chordGlow ? 1 : 0), [chordGlow]);
-  // Lastna tema skladbe (songs.song_theme): črna podlaga + skoraj prozorna slika.
+  // Lastna tema skladbe (songs.song_theme): skoraj prozorna slika čez izbrano ozadje
+  // (do 2026-12-19 je vsilila črno; zdaj ostane uporabnikovo ozadje — uporabnikova odločitev).
   // Postavitev na napravi: 0 = sredina, 1 = desno (izgine proti besedilu), 2 = izklopljeno.
   const [songThemeLayout, setSongThemeLayout] = useState(() => readNumber(SONG_THEME_KEY, 0));
   useEffect(() => writeNumber(SONG_THEME_KEY, songThemeLayout), [songThemeLayout]);
   const songThemeImage = song.song_theme?.image && songThemeLayout !== 2 ? song.song_theme.image : null;
-  const theme = songThemeImage
-    ? (BACKGROUNDS.find((b) => b.label === "Črna") ?? BACKGROUNDS[DEFAULT_BG])
-    : useAppTheme
+  const theme = useAppTheme
       ? appBackground
       : (BACKGROUNDS[bgIndex] ?? BACKGROUNDS[DEFAULT_BG]);
   // centered: začetni zaslon Sam Špili — tudi pokončno kvadrat na sredini (kot ležeče),
