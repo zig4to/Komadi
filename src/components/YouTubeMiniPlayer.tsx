@@ -658,15 +658,15 @@ export default function YouTubeMiniPlayer({
     setCurrent(0);
   };
   const playIcon = loading ? (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="h-4 w-4 animate-spin">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="h-5 w-5 animate-spin">
       <path d="M12 3a9 9 0 1 0 9 9" strokeLinecap="round" />
     </svg>
   ) : playing ? (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
       <path d="M7 5h3v14H7zM14 5h3v14h-3z" />
     </svg>
   ) : (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
       <path d="M8 5v14l11-7-11-7z" />
     </svg>
   );
@@ -785,12 +785,12 @@ export default function YouTubeMiniPlayer({
               aria-pressed={smartOn}
               aria-label={smartOn ? "Izklopi Smart play" : "Smart play: akordi sledijo petju"}
               title={smartOn ? "Izklopi Smart play" : "Smart play: akordi sledijo petju"}
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-orange-400 dark:border-white/15 transition disabled:opacity-60 active:scale-95 ${
+              className={`flex h-9 w-9 shrink-0 lg:h-10 lg:w-10 items-center justify-center rounded-full border border-orange-400 dark:border-white/15 transition disabled:opacity-60 active:scale-95 ${
                 smartOn ? "bg-orange-400 text-neutral-900" : "text-amber-400 hover:bg-orange-400/15"
               }`}
             >
               {/* Predvajaj + vrstice besedila. */}
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
                 <path d="M3 5.5v7l5.5-3.5L3 5.5z" fill="currentColor" stroke="none" />
                 <path d="M12 7h9M12 12h9M3 17h18" />
               </svg>
@@ -802,7 +802,7 @@ export default function YouTubeMiniPlayer({
             disabled={loading}
             aria-label={playing ? "Premor" : "Predvajaj"}
             title={playing ? "Premor" : "Predvajaj skladbo"}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-orange-400 dark:border-white/15 text-amber-400 transition hover:bg-orange-400/15 disabled:opacity-60 active:scale-95"
+            className="flex h-9 w-9 shrink-0 lg:h-10 lg:w-10 items-center justify-center rounded-full border border-orange-400 dark:border-white/15 text-amber-400 transition hover:bg-orange-400/15 disabled:opacity-60 active:scale-95"
           >
             {playIcon}
           </button>
@@ -812,9 +812,9 @@ export default function YouTubeMiniPlayer({
             disabled={!ready}
             aria-label="Na začetek skladbe"
             title="Na začetek skladbe"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-orange-400 dark:border-white/15 text-amber-400 transition hover:bg-orange-400/15 disabled:opacity-40 active:scale-95"
+            className="flex h-9 w-9 shrink-0 lg:h-10 lg:w-10 items-center justify-center rounded-full border border-orange-400 dark:border-white/15 text-amber-400 transition hover:bg-orange-400/15 disabled:opacity-40 active:scale-95"
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
               <path d="M6 5h2.5v14H6zM20 5v14L9 12l11-7z" />
             </svg>
           </button>
