@@ -20,6 +20,8 @@ type YTPlayer = {
   setVolume(volume: number): void;
   getVolume(): number;
   unMute(): void;
+  mute(): void;
+  getPlayerState(): number;
   setPlaybackRate(rate: number): void;
 };
 type YTNamespace = {
@@ -61,6 +63,81 @@ function loadYouTubeApi(): Promise<YTNamespace> {
     });
   }
   return apiPromise;
+}
+
+// Test (2026-12-19): drug, utišan video kot prosojno ozadje levo od besedila (npr. uradni
+// video, ko je zaklenjen lyric video). Sledi uri glavnega predvajalnika (clockRef =
+// ssClockRef iz ChordsViewer): ob predvajanju skoči na čas + offset, ob pavzi se ustavi,
+// ob odmiku > 0,6 s se poravna. Postavitev kot [data-yt-backdrop] v globals.css.
+export function BackdropVideo({
+  videoId,
+  offset = 0,
+  opacity,
+  right,
+  clockRef,
+}: {
+  videoId: string;
+  offset?: number;
+  opacity: number;
+  right: number | null;
+  clockRef: React.RefObject<{ t: number; at: number; playing: boolean; rate: number }>;
+}) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    let player: YTPlayer | null = null;
+    let ready = false;
+    let cancelled = false;
+    // Samo računalnik (na telefonu je ozadje skrito — brez nepotrebnega drugega predvajalnika).
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
+    loadYouTubeApi().then((YT) => {
+      if (cancelled || !hostRef.current) return;
+      const el = document.createElement("div");
+      hostRef.current.appendChild(el);
+      player = new YT.Player(el, {
+        videoId,
+        width: 200,
+        height: 200,
+        playerVars: { playsinline: 1, rel: 0, controls: 0, iv_load_policy: 3, disablekb: 1, fs: 0, mute: 1, origin: window.location.origin },
+        events: {
+          onReady: (e) => {
+            e.target.mute();
+            ready = true;
+          },
+          onStateChange: (e) => setPlaying(e.data === 1),
+        },
+      });
+    });
+    const tick = window.setInterval(() => {
+      const c = clockRef.current;
+      if (!player || !ready || !c) return;
+      const main = c.t + (c.playing ? ((performance.now() - c.at) / 1000) * c.rate : 0);
+      const want = main + offset;
+      const state = player.getPlayerState();
+      if (!c.playing || want < 0) {
+        if (state === 1 || state === 3) player.pauseVideo();
+        return;
+      }
+      if (state !== 1 && state !== 3) {
+        player.seekTo(want, true);
+        player.playVideo();
+      } else if (Math.abs(player.getCurrentTime() - want) > 0.6) player.seekTo(want, true);
+    }, 400);
+    return () => {
+      cancelled = true;
+      window.clearInterval(tick);
+      player?.destroy();
+    };
+  }, [videoId, offset, clockRef]);
+  return (
+    <div
+      ref={hostRef}
+      aria-hidden
+      data-yt-backdrop=""
+      data-playing={playing ? "true" : "false"}
+      style={{ "--bd-left": `calc(${(right ?? 600) - 190}px - 38vw)`, "--bd-opacity": opacity } as React.CSSProperties}
+    />
+  );
 }
 
 // ID videa iz youtube.com/watch?v=…, music.youtube.com/watch?v=…, youtu.be/…, /shorts/…

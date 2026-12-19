@@ -5,7 +5,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, use
 import { createPortal } from "react-dom";
 import AutoScrollControl from "@/components/AutoScrollControl";
 import ChordDiagram from "@/components/ChordDiagram";
-import YouTubeMiniPlayer, { youTubeVideoId, type PlayerController, VOLUME_KEY, readVolume } from "@/components/YouTubeMiniPlayer";
+import YouTubeMiniPlayer, { BackdropVideo, youTubeVideoId, type PlayerController, VOLUME_KEY, readVolume } from "@/components/YouTubeMiniPlayer";
 import { enterLandscapeFullscreen, canBrowserFullscreen, hasSamSpili, isAppFullscreen, openChordsViewer, peekCarryFullscreen, setCarryFullscreen } from "@/lib/openChords";
 import {
   applyEditedText,
@@ -204,7 +204,13 @@ const SS_WHEEL_GAIN = 1;
 // pospeševanja med kratkimi/dolgimi vrsticami. Poudarek vrstice ostane enak.
 const SMOOTH_SCROLL_TEST_TITLES = ["vojna idej"];
 // Test (2026-12-19): uradni video kot prosojno ozadje levo od besedila (samo računalnik).
-const BACKDROP_VIDEO_TEST_TITLES = ["lagano umirem (u tvome sjećanju)"];
+// Brez videoId: isti predvajalnik kot zvok (zaklenjen video je že uradni); z videoId: drug,
+// utišan video, ki sledi času skladbe (+ offset s).
+const BACKDROP_VIDEO_TESTS: Record<string, { videoId?: string; offset?: number }> = {
+  "lagano umirem (u tvome sjećanju)": {},
+  // Zaklenjen je lyric video; ozadje = izvirni video iz 1980 (uradnega na YouTubu ni).
+  "drivin' my life away": { videoId: "Pu82VMf8enI", offset: 0 },
+};
 const BACKDROP_VIS_KEY = "komadi:chords:backdropVideoVis2";
 const BACKDROP_VIS_DEFAULT = 0.05;
 const SS_SMOOTH_SEC = 8;
@@ -806,8 +812,9 @@ export default function ChordsViewer({
   const [songThemeVis, setSongThemeVis] = useState(() => readNumber(SONG_THEME_VIS_KEY, SONG_THEME_VIS_DEFAULT));
   useEffect(() => writeNumber(SONG_THEME_VIS_KEY, songThemeVis), [songThemeVis]);
   const imgBright = (b: number) => `brightness(${Math.min(1, b * songThemeVis)})`;
-  // Test: uradni video kot prosojno ozadje (BACKDROP_VIDEO_TEST_TITLES); vidnost na napravi, 0–1.
-  const backdropVideo = !samSpili && BACKDROP_VIDEO_TEST_TITLES.includes(song.title.trim().toLowerCase());
+  // Test: uradni video kot prosojno ozadje (BACKDROP_VIDEO_TESTS); vidnost na napravi, 0–1.
+  const backdropCfg = samSpili ? undefined : BACKDROP_VIDEO_TESTS[song.title.trim().toLowerCase()];
+  const backdropVideo = !!backdropCfg;
   const [backdropVis, setBackdropVis] = useState(() => readNumber(BACKDROP_VIS_KEY, BACKDROP_VIS_DEFAULT));
   useEffect(() => writeNumber(BACKDROP_VIS_KEY, backdropVis), [backdropVis]);
   const songThemeImage = song.song_theme?.image && songThemeLayout !== 2 ? song.song_theme.image : null;
@@ -5186,9 +5193,13 @@ export default function ChordsViewer({
       <div ref={playerRowRef} data-tb-row className={`flex shrink-0 items-center justify-between gap-3 px-4 py-2 lg:px-12 lg:[zoom:1.35] ${toolbarStyle ? "" : "bg-neutral-900 max-lg:bg-transparent"}`}>
         {/* Telefon: Sam Špili čisto levo zgoraj, pred Smart playem (2026-10-29). */}
         {ssTopButton && samSpiliButton("-mr-1 flex h-8 w-8 shrink-0 lg:hidden")}
+        {/* Test: drug video kot ozadje — v tej vrstici (isti zoom kot ozadje iz predvajalnika). */}
+        {backdropCfg?.videoId && (
+          <BackdropVideo videoId={backdropCfg.videoId} offset={backdropCfg.offset} opacity={backdropVis} right={backdropRight} clockRef={ssClockRef} />
+        )}
         {/* Tudi brez kandidatov: v izbirniku posnetka lahko prilepiš povezavo. */}
         <YouTubeMiniPlayer
-            backdrop={backdropVideo}
+            backdrop={backdropVideo && !backdropCfg?.videoId}
             backdropRight={backdropRight}
             backdropOpacity={backdropVis}
             videoIds={offsetLocked && lockedVideo ? [lockedVideo] : videoIds}
