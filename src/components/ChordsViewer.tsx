@@ -86,7 +86,9 @@ const TOOLBAR_COLLAPSED_KEY = "komadi:chords:toolbarCollapsed";
 const SIMPLIFY_KEY = "komadi:chords:simplify";
 // "Pokaži akorde": sheme vseh akordov skladbe desno od naslova (kot na UG).
 const SHOW_SHAPES_KEY = "komadi:chords:showShapes";
-const CENTER_TEXT_KEY = "komadi:chords:centerText";
+// …2 (2026-12-19): na računalniku je privzeto vklopljeno; stari ključ velja še na telefonu.
+const CENTER_TEXT_KEY = "komadi:chords:centerText2";
+const OLD_CENTER_TEXT_KEY = "komadi:chords:centerText";
 // "No capo": skladbe s capom prikaže v akordih brez capa (prijemi + N poltonov). Globalno.
 const NO_CAPO_KEY = "komadi:chords:noCapo";
 // Okvir s prijemi (Posebni akordi / Akordi v skladbi) razprt (1) ali zložen (0) — globalno.
@@ -113,7 +115,12 @@ const SONG_THEME_VIS_MAX = 5;
 const APP_THEME_KEY = "komadi:chords:appTheme";
 const SS_APP_THEME_KEY = "komadi:chords:ssAppTheme";
 const APP_THEME_LABEL = "Tema aplikacije";
-const SONG_THEME_KEY = "komadi:chords:songTheme";
+// …2 (2026-12-19): na računalniku je privzeto "Desno" (1); stari ključ velja še na telefonu.
+const SONG_THEME_KEY = "komadi:chords:songTheme2";
+const OLD_SONG_THEME_KEY = "komadi:chords:songTheme";
+// Računalnik (široko okno, miška): drugačne privzete vrednosti nekaterih nastavitev.
+const isDesktopDevice = () =>
+  typeof window !== "undefined" && window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches;
 // Vidnost vzorca ozadja (Plastnice, Vrat kitare …) v pregledovalniku in Sam Špili.
 // Nov ključ (…2), da privzetih 350 % velja za vse, tudi za že shranjene izbire.
 const PATTERN_OPACITY_KEY = "komadi:chords:patternOpacity2";
@@ -623,7 +630,9 @@ export default function ChordsViewer({
   // "Sredina" — besedilo kot celota na sredini zaslona (vrstice ostanejo poravnane
   // levo; najbolj levi in najbolj desni del besedila določita njegovo sredino);
   // ena nastavitev za vse skladbe.
-  const [centerText, setCenterText] = useState(() => readNumber(CENTER_TEXT_KEY, 0) === 1);
+  const [centerText, setCenterText] = useState(
+    () => readNumber(CENTER_TEXT_KEY, isDesktopDevice() ? 1 : readNumber(OLD_CENTER_TEXT_KEY, 0)) === 1,
+  );
   useEffect(() => writeNumber(CENTER_TEXT_KEY, centerText ? 1 : 0), [centerText]);
   // "Nasvet" (ponavljajoča se zaporedja akordov) — razprt ali strnjen, na tej napravi.
   const [tipsOpen, setTipsOpen] = useState(() => readNumber("komadi:chords:tipsOpen", 0) === 1);
@@ -782,7 +791,9 @@ export default function ChordsViewer({
   // ne opacity — barva ozadja je tako samo ob njej, slika ni obarvana); do 2026-12-19 je
   // vsilila črno ozadje (uporabnikova odločitev).
   // Postavitev na napravi: 0 = sredina, 1 = desno (izgine proti besedilu), 2 = izklopljeno.
-  const [songThemeLayout, setSongThemeLayout] = useState(() => readNumber(SONG_THEME_KEY, 0));
+  const [songThemeLayout, setSongThemeLayout] = useState(() =>
+    readNumber(SONG_THEME_KEY, isDesktopDevice() ? 1 : readNumber(OLD_SONG_THEME_KEY, 0)),
+  );
   useEffect(() => writeNumber(SONG_THEME_KEY, songThemeLayout), [songThemeLayout]);
   // Vidnost slike (⚙ → Tema → Tema skladbe): množitelj svetlosti slike, na napravi, 1 = privzeto.
   const [songThemeVis, setSongThemeVis] = useState(() => readNumber(SONG_THEME_VIS_KEY, 1));
