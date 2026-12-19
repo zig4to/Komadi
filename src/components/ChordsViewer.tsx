@@ -210,6 +210,9 @@ const BACKDROP_VIDEO_TESTS: Record<string, { videoId?: string; offset?: number }
   "lagano umirem (u tvome sjećanju)": {},
   // Zaklenjen je lyric video; ozadje = izvirni video iz 1980 (uradnega na YouTubu ni).
   "drivin' my life away": { videoId: "Pu82VMf8enI", offset: 0 },
+  // Zaklenjen je lyric video (4:21); uradni video (4:48) ima uvodni prizor pred glasbo —
+  // zamik je ocena iz razlike dolžin (popravi, če slika prehiteva/zamuja).
+  "boulevard of broken dreams": { videoId: "Soa3gO7tL-c", offset: 27 },
 };
 const BACKDROP_VIS_KEY = "komadi:chords:backdropVideoVis2";
 const BACKDROP_VIS_DEFAULT = 0.05;
