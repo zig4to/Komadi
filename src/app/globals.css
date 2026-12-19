@@ -409,3 +409,8 @@ span[data-chord-name] {
   [data-yt-backdrop][data-playing="true"] { opacity: var(--bd-opacity, 0.05); }
   [data-yt-backdrop] iframe { position: absolute; left: -75%; top: 0; width: 250%; height: 100%; transform: scale(1.35); }
 }
+
+/* Sam Špili, plošča: "Sij" okrog plošče rahlo diha. */
+@keyframes vinyl-breathe {
+  50% { opacity: 0.55; transform: scale(1.06); }
+}

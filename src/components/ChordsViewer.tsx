@@ -218,6 +218,11 @@ const BACKDROP_VIDEO_TESTS: Record<string, { videoId?: string; offset?: number }
 };
 const BACKDROP_VIS_KEY = "komadi:chords:backdropVideoVis2";
 const BACKDROP_ON_KEY = "komadi:chords:backdropVideoOn";
+// Sam Špili, začetni zaslon s ploščo (⚙ → Tema → Plošča): ozadje in postavitev naslova.
+const VINYL_BG_KEY = "komadi:chords:vinylBg";
+const VINYL_BGS = ["Enobarvno", "Zamegljena slika", "Barve slike", "Ovitek", "Sij"] as const;
+const VINYL_TEXT_KEY = "komadi:chords:vinylText";
+const VINYL_TEXTS = ["Na sredini", "Nad ploščo"] as const;
 const BACKDROP_VIS_DEFAULT = 0.05;
 const SS_SMOOTH_SEC = 8;
 const SS_SMOOTH_STEP = 0.1;
@@ -834,29 +839,80 @@ export default function ChordsViewer({
   // centered: začetni zaslon Sam Špili — tudi pokončno kvadrat na sredini (kot ležeče),
   // sicer "Sredina" na telefonu pokončno pokrije desno polovico.
   // Slika teme kot vinilna plošča (začetni zaslon Sam Špili; Play je na njeni sredini).
+  const [vinylBg, setVinylBg] = useState(() => readNumber(VINYL_BG_KEY, 0));
+  useEffect(() => writeNumber(VINYL_BG_KEY, vinylBg), [vinylBg]);
+  const [vinylText, setVinylText] = useState(() => readNumber(VINYL_TEXT_KEY, 0));
+  useEffect(() => writeNumber(VINYL_TEXT_KEY, vinylText), [vinylText]);
+  const [vinylOpen, setVinylOpen] = useState(false);
+  // Dve prevladujoči barvi slike (zgoraj levo, spodaj desno) za "Barve slike" in "Sij".
+  const [vinylColors, setVinylColors] = useState<{ img: string; a: string; b: string } | null>(null);
+  useEffect(() => {
+    if (!songThemeImage || !samSpili) return;
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = () => {
+      try {
+        const c = document.createElement("canvas");
+        c.width = c.height = 8;
+        const x = c.getContext("2d");
+        if (!x) return;
+        x.drawImage(im, 0, 0, 8, 8);
+        const d = x.getImageData(0, 0, 8, 8).data;
+        const avg = (x0: number, y0: number) => {
+          let r = 0, g = 0, bl = 0;
+          for (let yy = y0; yy < y0 + 4; yy++)
+            for (let xx = x0; xx < x0 + 4; xx++) {
+              const k = (yy * 8 + xx) * 4;
+              r += d[k]; g += d[k + 1]; bl += d[k + 2];
+            }
+          return `${Math.round(r / 16)}, ${Math.round(g / 16)}, ${Math.round(bl / 16)}`;
+        };
+        setVinylColors({ img: songThemeImage, a: avg(0, 0), b: avg(4, 4) });
+      } catch {}
+    };
+    im.src = songThemeImage;
+  }, [songThemeImage, samSpili]);
+  const vColors = vinylColors && vinylColors.img === songThemeImage ? vinylColors : { a: "120, 80, 50", b: "40, 80, 110" };
+  const vinylSize = vinylText === 1 ? "min(56vh, 80vw)" : "min(78vh, 88vw)";
+  // Slika teme kot vinilna plošča (začetni zaslon Sam Špili; Play je na njeni sredini).
   const vinylDisc = songThemeImage && (
-      <div className="relative aspect-square animate-[spin_40s_linear_infinite] motion-reduce:animate-none" style={{ width: "min(78vh, 88vw)" }}>
-        {/* Slika v krogu. */}
+    <div className="relative aspect-square" style={{ width: vinylSize }}>
+      {vinylBg === 4 && (
         <div
-          className="absolute inset-0 rounded-full bg-cover bg-center"
-          style={{ backgroundImage: `url("${songThemeImage}")`, filter: imgBright(0.35) }}
+          className="absolute -inset-[18%] animate-[vinyl-breathe_4s_ease-in-out_infinite] rounded-full blur-2xl motion-reduce:animate-none"
+          style={{ background: `radial-gradient(circle, rgba(${vColors.a}, 0.55), rgba(${vColors.b}, 0.3) 50%, transparent 70%)` }}
         />
-        {/* Brazde plošče, temen rob in odsev svetlobe. */}
-        <div
-          className="absolute inset-0 rounded-full"
-          style={{
-            background:
-              "repeating-radial-gradient(circle at center, rgba(0,0,0,0) 0 3px, rgba(0,0,0,0.35) 3px 4px), radial-gradient(circle at center, transparent 60%, rgba(0,0,0,0.75) 97%, rgba(0,0,0,0.95) 100%)",
-          }}
-        />
-        <div
-          className="absolute inset-0 rounded-full opacity-25"
-          style={{ background: "conic-gradient(from 30deg, transparent 0 12%, rgba(255,255,255,0.35) 16%, transparent 22% 62%, rgba(255,255,255,0.25) 66%, transparent 72%)" }}
-        />
-        {/* Sredinska etiketa z luknjo. */}
-        <div className="absolute left-1/2 top-1/2 aspect-square w-[30%] -translate-x-1/2 -translate-y-1/2 rounded-full ring-1 ring-white/10" style={{ background: "radial-gradient(circle, transparent 0 0, rgba(0,0,0,0.15) 100%)" }} />
-        <div className="absolute left-1/2 top-1/2 aspect-square w-[3.5%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-black ring-1 ring-white/15" />
+      )}
+      <div className="absolute inset-0 animate-[spin_40s_linear_infinite] motion-reduce:animate-none">
+          {/* Slika v krogu. */}
+          <div
+            className="absolute inset-0 rounded-full bg-cover bg-center"
+            style={{ backgroundImage: `url("${songThemeImage}")`, filter: imgBright(0.35) }}
+          />
+          {/* Brazde plošče, temen rob in odsev svetlobe. */}
+          <div
+            className="absolute inset-0 rounded-full"
+            style={{
+              background:
+                "repeating-radial-gradient(circle at center, rgba(0,0,0,0) 0 3px, rgba(0,0,0,0.35) 3px 4px), radial-gradient(circle at center, transparent 60%, rgba(0,0,0,0.75) 97%, rgba(0,0,0,0.95) 100%)",
+            }}
+          />
+          <div
+            className="absolute inset-0 rounded-full opacity-25"
+            style={{ background: "conic-gradient(from 30deg, transparent 0 12%, rgba(255,255,255,0.35) 16%, transparent 22% 62%, rgba(255,255,255,0.25) 66%, transparent 72%)" }}
+          />
+          {/* Sredinska etiketa z luknjo. */}
+          <div className="absolute left-1/2 top-1/2 aspect-square w-[30%] -translate-x-1/2 -translate-y-1/2 rounded-full ring-1 ring-white/10" style={{ background: "radial-gradient(circle, transparent 0 0, rgba(0,0,0,0.15) 100%)" }} />
+          <div className="absolute left-1/2 top-1/2 aspect-square w-[3.5%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-black ring-1 ring-white/15" />
       </div>
+      {vinylBg === 3 && (
+        // Ovitek: plošča je napol izvlečena iz njega v desno.
+        <div
+          className="absolute top-0 aspect-square w-full rounded-[3px] bg-cover bg-center shadow-[0_24px_50px_-12px_rgba(0,0,0,0.9)]"
+          style={{ left: "-70%", backgroundImage: `url("${songThemeImage}")`, filter: imgBright(0.6) }}
+        />
+      )}
+    </div>
   );
   const songThemeLayerFor = (centered: boolean) => {
   // Začetni zaslon Sam Špili (centered): vedno Sredina, kot vinilna plošča (2026-12-19).
@@ -1095,6 +1151,42 @@ export default function ChordsViewer({
                 </button>
               ))}
             </div>
+      ))}
+      {samSpili && song.song_theme?.image && themeSection("Plošča (začetni zaslon)", vinylOpen, () => setVinylOpen((v) => !v), `${VINYL_BGS[vinylBg] ?? VINYL_BGS[0]} · ${VINYL_TEXTS[vinylText] ?? VINYL_TEXTS[0]}`, (
+        <>
+          <p className="mb-1 text-[11px] text-neutral-400">Ozadje</p>
+          <div className="grid grid-cols-3 gap-1.5">
+            {VINYL_BGS.map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={vinylBg === i}
+                onClick={() => setVinylBg(i)}
+                className={`whitespace-nowrap rounded-full border px-1.5 py-1 text-xs ${
+                  vinylBg === i ? "border-orange-400 bg-orange-400/15 text-orange-200" : "border-neutral-600 text-neutral-300 hover:border-orange-400"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="mb-1 mt-2.5 text-[11px] text-neutral-400">Naslov</p>
+          <div className="flex gap-1.5">
+            {VINYL_TEXTS.map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={vinylText === i}
+                onClick={() => setVinylText(i)}
+                className={`flex-1 whitespace-nowrap rounded-full border px-1.5 py-1 text-xs ${
+                  vinylText === i ? "border-orange-400 bg-orange-400/15 text-orange-200" : "border-neutral-600 text-neutral-300 hover:border-orange-400"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </>
       ))}
       {song.song_theme?.image && themeSection("Tema skladbe", songThemeOpen, () => setSongThemeOpen((v) => !v), ({ 0: "Sredina", 1: "Desno", 2: "Izklopljeno", 3: "Čez celo" } as Record<number, string>)[songThemeLayout], (
         <>
@@ -7142,6 +7234,18 @@ export default function ChordsViewer({
           )}
           {/* Začetni zaslon: plošča je okrog gumba Play (spodaj); sledilec (brez Play) jo ima na sredini. */}
           {(ssShowLines || follower || !vinylDisc) && songThemeLayerFor(!ssShowLines)}
+          {!ssShowLines && !follower && vinylDisc && vinylBg === 1 && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+              <div className="absolute inset-0 scale-125 bg-cover bg-center blur-[40px]" style={{ backgroundImage: `url("${songThemeImage}")`, filter: `blur(40px) ${imgBright(0.35)}` }} />
+            </div>
+          )}
+          {!ssShowLines && !follower && vinylDisc && vinylBg === 2 && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -z-10"
+              style={{ background: `linear-gradient(135deg, rgba(${vColors.a}, 0.45) 0%, rgba(${vColors.b}, 0.3) 55%, #0b0b0d 100%), #0b0b0d` }}
+            />
+          )}
           {bgVeil}
           {ssShowLines ? (
             <>
@@ -7529,7 +7633,7 @@ export default function ChordsViewer({
                   </button>
                 )}
               </div>
-              <div>
+              <div style={vinylDisc && !follower && vinylText === 1 ? { marginBottom: "calc(min(28vh, 40vw) - 3.5rem)" } : undefined}>
                 <p className="text-5xl font-light leading-tight tracking-tight break-words sm:text-7xl lg:text-8xl max-lg:landscape:text-3xl!">{song.title}</p>
                 <p className="mt-3 text-2xl font-light text-(--cv-muted) sm:text-4xl lg:text-5xl max-lg:landscape:mt-0.5! max-lg:landscape:text-lg!">{song.author}</p>
               </div>
