@@ -1692,8 +1692,10 @@ export default function ChordsViewer({
   }, [carriedBrowserFs]);
   useEffect(() => {
     // Stari pregledovalnik je ob odstranitvi zastavico že videl (pospravljanje teče
-    // pred efekti novega), zato jo tu pobrišemo.
-    setCarryFullscreen(false);
+    // pred efekti novega), zato jo tu pobrišemo — z zamikom: React (StrictMode v razvoju)
+    // efekte novega pregledovalnika za poskus pospravi in znova zažene, in ob tem
+    // pospravljanju Sam Špili ne sme zapustiti celozaslonskega načina.
+    window.setTimeout(() => setCarryFullscreen(false), 500);
     // Izhod iz celozaslonskega načina brskalnika (npr. Android Nazaj) vrne vrstici.
     const onChange = () => {
       if (!document.fullscreenElement) setIsFullscreen(false);
