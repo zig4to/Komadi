@@ -17,6 +17,20 @@ let listening = false;
 // zgodovina bi se zamaknila — sistemski Nazaj bi nato zaprl aplikacijo namesto
 // pogleda. Zato pushState počaka, da se vsi naši back() klici zaključijo.
 let pendingPushes: number[] = [];
+// Zapiranje in odpiranje v istem izrisu (npr. naprej/nazaj med skladbami: stari
+// pregledovalnik se odstrani, novi odpre iste pod-poglede) se izravna: back() se
+// odloži za en tik in nov vnos prevzame še neodstranjen zgodovinski vnos. Brez tega
+// history.back() med celozaslonskim načinom brskalnik vrže iz njega (zaslon utripne).
+let deferredBacks = 0;
+let backTimer: number | null = null;
+function flushDeferredBacks() {
+  backTimer = null;
+  while (deferredBacks > 0) {
+    deferredBacks--;
+    suppressNext++;
+    window.history.back();
+  }
+}
 
 function flushPendingPushes() {
   for (const id of pendingPushes) window.history.pushState({ komadiBackId: id }, "");
@@ -41,6 +55,11 @@ export function pushBackable(onClose: CloseFn): number {
   ensureListener();
   const id = nextId++;
   stack.push({ id, onClose });
+  if (deferredBacks > 0) {
+    // Prevzame vnos, ki bi ga odložen back() sicer odstranil.
+    deferredBacks--;
+    return id;
+  }
   if (suppressNext > 0) pendingPushes.push(id);
   else window.history.pushState({ komadiBackId: id }, "");
   return id;
@@ -55,6 +74,6 @@ export function popBackable(id: number) {
     pendingPushes = pendingPushes.filter((p) => p !== id);
     return;
   }
-  suppressNext++;
-  window.history.back();
+  deferredBacks++;
+  if (backTimer === null) backTimer = window.setTimeout(flushDeferredBacks, 0);
 }
