@@ -876,7 +876,7 @@ export default function YouTubeMiniPlayer({
         data-playing={playing ? "true" : "false"}
         style={
           backdrop && !videoVisible
-            ? ({ "--bd-left": `calc(${(backdropRight ?? 600) - 240}px - 31vw)` } as React.CSSProperties)
+            ? ({ "--bd-left": `calc(${(backdropRight ?? 600) - 240}px - 38vw)` } as React.CSSProperties)
             : undefined
         }
       />

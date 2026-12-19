@@ -393,8 +393,8 @@ span[data-chord-name] {
 @media (min-width: 1024px) {
   [data-yt-backdrop] {
     left: var(--bd-left);
-    top: 20vh;
-    width: 31vw;
+    top: 16vh;
+    width: 38vw;
     aspect-ratio: 16 / 9;
     overflow: hidden;
     z-index: 5;
