@@ -96,6 +96,17 @@ const BG_KEY = "komadi:chords:bg2";
 // "Sam Špili" ima svoje ozadje (privzeto Akordni diagram), ločeno od navadnega pogleda.
 const SS_BG_KEY = "komadi:chords:ssBg";
 const SONG_THEME_VIS_KEY = "komadi:chords:songThemeVis";
+// Debelina imen akordov (⚙ → Tema → Debelina akordov), za oba načina; privzeto 700 (krepko).
+const CHORD_WEIGHT_KEY = "komadi:chords:chordWeight";
+const CHORD_WEIGHTS = [
+  { w: 300, label: "Tanka" },
+  { w: 400, label: "Navadna" },
+  { w: 500, label: "Srednja" },
+  { w: 600, label: "Polkrepka" },
+  { w: 700, label: "Krepka" },
+  { w: 800, label: "Ekstra" },
+  { w: 900, label: "Črna" },
+] as const;
 const SONG_THEME_VIS_MAX = 5;
 // "Tema aplikacije" (⚙ → Tema → Predefinirane teme): ozadje, vzorec, vidnost vzorca in
 // svetlost vzame iz nastavitev aplikacije (⋮ → Nastavitve → Tema), za vsak način posebej.
@@ -736,6 +747,9 @@ export default function ChordsViewer({
   // Sam Špili na telefonu: vzorec malo manj viden (manjši zaslon, vzorec bolj moti besedilo).
   const ssPhonePatternColors = scaledBackgroundColors(patternOpacity * 0.75);
   const [chordColorIndex, setChordColorIndex] = useState(() => readNumber(CHORD_COLOR_KEY, 0));
+  const [chordWeight, setChordWeight] = useState(() => readNumber(CHORD_WEIGHT_KEY, 700));
+  useEffect(() => writeNumber(CHORD_WEIGHT_KEY, chordWeight), [chordWeight]);
+  const [chordWeightOpen, setChordWeightOpen] = useState(false);
   useEffect(() => writeNumber(BG_KEY, normalBgIndex), [normalBgIndex]);
   useEffect(() => writeNumber(CHORD_COLOR_KEY, chordColorIndex), [chordColorIndex]);
   const [textColorIndex, setTextColorIndex] = useState(() => readNumber(TEXT_COLOR_KEY, 0));
@@ -851,6 +865,7 @@ export default function ChordsViewer({
     "--cv-mark-width": markWidth,
     // Črta ob trenutni vrstici in (po želji) mehak sij akordov (globals.css: [data-chord-name]).
     "--cv-line": lineColor,
+    "--cv-chord-weight": chordWeight,
     "--cv-chord-glow": chordGlow ? `0 0 10px color-mix(in srgb, ${shownChordColor} 55%, transparent)` : "none",
   } as CSSProperties;
   // Uporabi predefinirano temo (ozadje velja za trenutni način: navaden pogled ali Sam Špili).
@@ -1206,6 +1221,28 @@ export default function ChordsViewer({
               style={{ backgroundColor: c.dark }}
               className={`h-7 w-7 rounded-full ${chordColorIndex === i ? "ring-2 ring-orange-400 ring-offset-2 ring-offset-neutral-900" : ""}`}
             />
+          ))}
+        </div>
+      ))}
+      {themeSection("Debelina akordov", chordWeightOpen, () => setChordWeightOpen((v) => !v), <span className="truncate">{CHORD_WEIGHTS.find((x) => x.w === chordWeight)?.label ?? chordWeight}</span>, (
+        <div className="grid grid-cols-4 gap-2">
+          {CHORD_WEIGHTS.map((x) => (
+            <button
+              key={x.w}
+              type="button"
+              onClick={() => setChordWeight(x.w)}
+              aria-pressed={chordWeight === x.w}
+              title={`${x.label} (${x.w})`}
+              className="flex min-w-0 flex-col items-center gap-1 text-[10px] leading-tight text-neutral-300"
+            >
+              <span
+                style={{ backgroundColor: theme.bg, color: shownChordColor, fontWeight: x.w }}
+                className={`flex h-9 w-full items-center justify-center rounded-lg border font-mono text-[15px] ${chordWeight === x.w ? "border-orange-400 ring-1 ring-orange-400" : "border-neutral-600"}`}
+              >
+                Am
+              </span>
+              <span className="w-full truncate text-center">{x.label}</span>
+            </button>
           ))}
         </div>
       ))}

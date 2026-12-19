@@ -185,6 +185,10 @@ textarea,
 [data-chord-name] {
   text-shadow: var(--cv-chord-glow, none);
 }
+/* Debelina imen akordov (⚙ → Tema → Debelina akordov); samo imena, ne okno s prijemom. */
+span[data-chord-name] {
+  font-weight: var(--cv-chord-weight, 700);
+}
 
 /* Naključno izbrana skladba (SongCard highlighted): rob rahlo utripa vijolično;
    delno naključno izbrana limetino in malo manj izrazito. */
