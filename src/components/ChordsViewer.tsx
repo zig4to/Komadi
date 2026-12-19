@@ -492,6 +492,9 @@ export default function ChordsViewer({
     onPrev: () => void;
     onNext: () => void;
     label: string;
+    // Računalnik: gumb s seznamom desno od puščic odpre plavajoči seznam vseh skladb.
+    songs?: Song[];
+    onGo?: (index: number) => void;
   };
 }) {
   const follower = shared?.role === "follower" ? shared : null;
@@ -1452,6 +1455,20 @@ export default function ChordsViewer({
     };
   }, []);
   // Modri gumb naprej/nazaj: novi pregledovalnik prevzame celozaslonski način.
+  // Plavajoči seznam skladb (gumb desno od puščic, samo računalnik).
+  const [navListOpen, setNavListOpen] = useState(false);
+  const [navQuery, setNavQuery] = useState("");
+  const navListRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!navListOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (!navListRef.current?.contains(e.target as Node)) setNavListOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    // Trenutna skladba na sredino seznama.
+    navListRef.current?.querySelector("[data-nav-current]")?.scrollIntoView({ block: "center" });
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [navListOpen]);
   const goNav = (go: () => void) => {
     setCarryFullscreen(isFullscreen || (samSpili && !!document.fullscreenElement));
     go();
@@ -6032,6 +6049,74 @@ export default function ChordsViewer({
                     <path d="m9 18 6-6-6-6" />
                   </svg>
                 </button>
+                {nav.songs && nav.onGo && (
+                  <div ref={navListRef} className="relative hidden lg:block">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNavQuery("");
+                        setNavListOpen((v) => !v);
+                      }}
+                      aria-expanded={navListOpen}
+                      title={`Seznam skladb (${nav.label})`}
+                      aria-label="Seznam skladb"
+                      className={`ml-0.5 flex h-6 w-6 items-center justify-center rounded-md text-sky-400 transition hover:bg-sky-400/15 ${navListOpen ? "bg-sky-400/15" : ""}`}
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                        <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                      </svg>
+                    </button>
+                    {navListOpen && (
+                      <div className="animate-chords-drop absolute right-0 top-full z-40 mt-2 flex max-h-[min(70vh,36rem)] w-80 flex-col overflow-hidden rounded-xl border border-sky-400/40 bg-neutral-900/95 font-sans shadow-2xl shadow-black/60 backdrop-blur-xl">
+                        <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-sky-400">{nav.label}</span>
+                          <span className="text-[11px] tabular-nums text-neutral-400">{nav.count}</span>
+                        </div>
+                        <input
+                          type="search"
+                          value={navQuery}
+                          onChange={(e) => setNavQuery(e.target.value)}
+                          onKeyDown={(e) => {
+                            e.stopPropagation();
+                            if (e.key === "Escape") setNavListOpen(false);
+                          }}
+                          placeholder="Išči skladbo ali izvajalca"
+                          aria-label="Išči v seznamu"
+                          className="mx-2 mt-2 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-sky-400/60 focus:outline-none"
+                        />
+                        <ul className="min-h-0 flex-1 overflow-y-auto p-1.5">
+                          {nav.songs.map((sg, k) => {
+                            const q = navQuery.trim().toLowerCase();
+                            if (q && !`${sg.title} ${sg.author}`.toLowerCase().includes(q)) return null;
+                            const current = k === nav.index;
+                            return (
+                              <li key={sg.id}>
+                                <button
+                                  type="button"
+                                  data-nav-current={current ? "" : undefined}
+                                  aria-current={current ? "true" : undefined}
+                                  onClick={() => {
+                                    setNavListOpen(false);
+                                    if (!current) goNav(() => nav.onGo?.(k));
+                                  }}
+                                  className={`flex w-full items-baseline gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition ${
+                                    current ? "bg-sky-400/15 text-sky-200" : "text-neutral-200 hover:bg-white/[0.06]"
+                                  }`}
+                                >
+                                  <span className="w-7 shrink-0 text-right text-[11px] tabular-nums text-neutral-500">{k + 1}</span>
+                                  <span className="min-w-0 flex-1 truncate">
+                                    {sg.title}
+                                    <span className="text-neutral-500"> · {sg.author}</span>
+                                  </span>
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
             </div>

@@ -5426,6 +5426,8 @@ export default function Dashboard({ user }: { user: User }) {
                     next: navSongs[(navIndex + 1) % navSongs.length],
                     onPrev: () => navTo((navIndex - 1 + navSongs.length) % navSongs.length),
                     onNext: () => navTo((navIndex + 1) % navSongs.length),
+                    songs: navSongs,
+                    onGo: navTo,
                     label: openChordsNav === "verified" || openChordsNav === "verified-page" ? "Preverjeno špila" : "Vse skladbe",
                   }
                 : undefined
