@@ -78,6 +78,13 @@ export function lockLandscape() {
   (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.("landscape").catch(() => {});
 }
 
+// Odprtje Sam Špili: na telefonu celozaslonsko + ležeče, na računalniku ne (2026-12-20,
+// uporabnikova odločitev) — tam se vklopi z gumbom ⛶ na začetnem zaslonu.
+export function enterSamSpiliFullscreen() {
+  if (window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches) return;
+  enterLandscapeFullscreen();
+}
+
 export function enterLandscapeFullscreen() {
   const el = document.documentElement;
   if (isAppFullscreen()) {

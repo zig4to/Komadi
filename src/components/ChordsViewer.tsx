@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import AutoScrollControl from "@/components/AutoScrollControl";
 import ChordDiagram from "@/components/ChordDiagram";
 import YouTubeMiniPlayer, { BackdropVideo, youTubeVideoId, type PlayerController, VOLUME_KEY, readVolume } from "@/components/YouTubeMiniPlayer";
-import { enterLandscapeFullscreen, canBrowserFullscreen, hasSamSpili, isAppFullscreen, openChordsViewer, peekCarryFullscreen, setCarryFullscreen } from "@/lib/openChords";
+import { enterLandscapeFullscreen, enterSamSpiliFullscreen, canBrowserFullscreen, hasSamSpili, isAppFullscreen, openChordsViewer, peekCarryFullscreen, setCarryFullscreen } from "@/lib/openChords";
 import {
   applyEditedText,
   findCapo,
@@ -4355,7 +4355,7 @@ export default function ChordsViewer({
       type="button"
       onClick={() => {
         closeThemeMenu();
-        enterLandscapeFullscreen();
+        enterSamSpiliFullscreen();
         openChordsViewer(song.id, "samspili");
       }}
       title="Sam Špili"

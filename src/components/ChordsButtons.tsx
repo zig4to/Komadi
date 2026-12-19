@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import JamTargetMenu from "@/components/JamTargetMenu";
 import ListenButton from "@/components/ListenButton";
 import PdfViewer from "@/components/PdfViewer";
-import { enterLandscapeFullscreen, hasSamSpili, openChordsViewer } from "@/lib/openChords";
+import { enterSamSpiliFullscreen, hasSamSpili, openChordsViewer } from "@/lib/openChords";
 
 import type { Song } from "@/types/song";
 
@@ -172,7 +172,7 @@ export default function ChordsButtons({
                   type="button"
                   onClick={() => {
                     setMenuOpen(false);
-                    enterLandscapeFullscreen();
+                    enterSamSpiliFullscreen();
                     openChordsViewer(song.id, "samspili", navListOf(cardRef.current));
                     onChordsClick?.(song);
                   }}
