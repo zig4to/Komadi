@@ -97,7 +97,9 @@ const SHAPES_OPEN_KEY = "komadi:chords:shapesOpen";
 const BG_KEY = "komadi:chords:bg2";
 // "Sam Špili" ima svoje ozadje (privzeto Akordni diagram), ločeno od navadnega pogleda.
 const SS_BG_KEY = "komadi:chords:ssBg";
-const SONG_THEME_VIS_KEY = "komadi:chords:songThemeVis";
+// …2 (2026-12-19): privzeto 80 % (prej 100 %), nov ključ, da velja za vse.
+const SONG_THEME_VIS_KEY = "komadi:chords:songThemeVis2";
+const SONG_THEME_VIS_DEFAULT = 0.8;
 // Debelina imen akordov (⚙ → Tema → Debelina akordov), za oba načina; privzeto 700 (krepko).
 const CHORD_WEIGHT_KEY = "komadi:chords:chordWeight";
 const CHORD_WEIGHTS = [
@@ -801,7 +803,7 @@ export default function ChordsViewer({
   );
   useEffect(() => writeNumber(SONG_THEME_KEY, songThemeLayout), [songThemeLayout]);
   // Vidnost slike (⚙ → Tema → Tema skladbe): množitelj svetlosti slike, na napravi, 1 = privzeto.
-  const [songThemeVis, setSongThemeVis] = useState(() => readNumber(SONG_THEME_VIS_KEY, 1));
+  const [songThemeVis, setSongThemeVis] = useState(() => readNumber(SONG_THEME_VIS_KEY, SONG_THEME_VIS_DEFAULT));
   useEffect(() => writeNumber(SONG_THEME_VIS_KEY, songThemeVis), [songThemeVis]);
   const imgBright = (b: number) => `brightness(${Math.min(1, b * songThemeVis)})`;
   // Test: uradni video kot prosojno ozadje (BACKDROP_VIDEO_TEST_TITLES); vidnost na napravi, 0–1.
@@ -1078,10 +1080,10 @@ export default function ChordsViewer({
                   onChange={(e) => setSongThemeVis(Number(e.target.value))}
                   className="h-1.5 min-w-0 flex-1 cursor-pointer accent-orange-400"
                 />
-                {songThemeVis !== 1 && (
+                {songThemeVis !== SONG_THEME_VIS_DEFAULT && (
                   <button
                     type="button"
-                    onClick={() => setSongThemeVis(1)}
+                    onClick={() => setSongThemeVis(SONG_THEME_VIS_DEFAULT)}
                     className="shrink-0 rounded-full border border-neutral-600 px-2 py-0.5 text-[10px] text-neutral-300 hover:border-orange-400 hover:text-orange-300"
                   >
                     Privzeto
