@@ -321,8 +321,9 @@ span[data-chord-name] {
   background-color: rgba(251, 146, 60, 0.14);
   color: #fdba74;
 }
-/* Vklopljen gumb je v vseh stilih oranžno obrobljen (uporabnikova želja 2026-12-19). */
-[data-tb-style] :is([data-tb-row], [data-tb-tools]) .rounded-full.border[aria-pressed="true"] { border-color: #fb923c; }
+/* Vklopljen gumb je v vseh stilih oranžno obrobljen, v obliki zaobljenega kvadrata
+   (uporabnikova želja 2026-12-19). */
+[data-tb-style] :is([data-tb-row], [data-tb-tools]) .rounded-full.border[aria-pressed="true"] { border-color: #fb923c; border-radius: 10px; }
 :is([data-tb-style="kapsula"], [data-tb-style="dvekapsuli"]) :is([data-tb-row], [data-tb-tools]) .rounded-full.border { background-color: #26262a; }
 :is([data-tb-style="kapsula"], [data-tb-style="dvekapsuli"]) :is([data-tb-row], [data-tb-tools]) :is(button, a).rounded-full.border:hover { background-color: #303035; }
 :is([data-tb-style="kapsula"], [data-tb-style="dvekapsuli"]) :is([data-tb-row], [data-tb-tools]) .rounded-full.border[aria-pressed="true"] {
