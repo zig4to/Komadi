@@ -833,9 +833,41 @@ export default function ChordsViewer({
       : (BACKGROUNDS[bgIndex] ?? BACKGROUNDS[DEFAULT_BG]);
   // centered: začetni zaslon Sam Špili — tudi pokončno kvadrat na sredini (kot ležeče),
   // sicer "Sredina" na telefonu pokončno pokrije desno polovico.
+  // Slika teme kot vinilna plošča (začetni zaslon Sam Špili; Play je na njeni sredini).
+  const vinylDisc = songThemeImage && (
+      <div className="relative aspect-square animate-[spin_40s_linear_infinite] motion-reduce:animate-none" style={{ width: "min(78vh, 88vw)" }}>
+        {/* Slika v krogu. */}
+        <div
+          className="absolute inset-0 rounded-full bg-cover bg-center"
+          style={{ backgroundImage: `url("${songThemeImage}")`, filter: imgBright(0.1) }}
+        />
+        {/* Brazde plošče, temen rob in odsev svetlobe. */}
+        <div
+          className="absolute inset-0 rounded-full"
+          style={{
+            background:
+              "repeating-radial-gradient(circle at center, rgba(0,0,0,0) 0 3px, rgba(0,0,0,0.35) 3px 4px), radial-gradient(circle at center, transparent 60%, rgba(0,0,0,0.75) 97%, rgba(0,0,0,0.95) 100%)",
+          }}
+        />
+        <div
+          className="absolute inset-0 rounded-full opacity-25"
+          style={{ background: "conic-gradient(from 30deg, transparent 0 12%, rgba(255,255,255,0.35) 16%, transparent 22% 62%, rgba(255,255,255,0.25) 66%, transparent 72%)" }}
+        />
+        {/* Sredinska etiketa z luknjo. */}
+        <div className="absolute left-1/2 top-1/2 aspect-square w-[30%] -translate-x-1/2 -translate-y-1/2 rounded-full ring-1 ring-white/10" style={{ background: "radial-gradient(circle, transparent 0 0, rgba(0,0,0,0.15) 100%)" }} />
+        <div className="absolute left-1/2 top-1/2 aspect-square w-[3.5%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-black ring-1 ring-white/15" />
+      </div>
+  );
   const songThemeLayerFor = (centered: boolean) => {
-  // Začetni zaslon Sam Špili (centered): vedno Sredina.
+  // Začetni zaslon Sam Špili (centered): vedno Sredina, kot vinilna plošča (2026-12-19).
   const lay = centered ? 0 : songThemeLayout;
+  if (songThemeImage && centered) {
+    return (
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center overflow-hidden">
+        {vinylDisc}
+      </div>
+    );
+  }
   return songThemeImage && lay === 3 ? (
     // Čez celo ozadje: zamegljena, komaj vidna, z robovi, ki izginejo v črnino.
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -7108,7 +7140,8 @@ export default function ChordsViewer({
               <PatternSvg id={theme.pattern} colors={isPhone ? ssPhonePatternColors : patternColors} className="h-full w-full" />
             </div>
           )}
-          {songThemeLayerFor(!ssShowLines)}
+          {/* Začetni zaslon: plošča je okrog gumba Play (spodaj); sledilec (brez Play) jo ima na sredini. */}
+          {(ssShowLines || follower || !vinylDisc) && songThemeLayerFor(!ssShowLines)}
           {bgVeil}
           {ssShowLines ? (
             <>
@@ -7517,6 +7550,12 @@ export default function ChordsViewer({
                   )}
                 </div>
               ) : (
+              <div className="relative flex items-center justify-center">
+              {vinylDisc && (
+                <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -z-10 -translate-x-1/2 -translate-y-1/2">
+                  {vinylDisc}
+                </div>
+              )}
               <button
                 type="button"
                 onClick={ssPlay}
@@ -7535,6 +7574,7 @@ export default function ChordsViewer({
                   </svg>
                 )}
               </button>
+              </div>
               )}
               {/* Izbira verzije akordov pod Play (songs.chord_versions); oko v vsaki verziji
                   odpre predogled njenih akordov (brez izbire), gumb spodaj predogled izbrane. */}
