@@ -379,7 +379,9 @@ span[data-chord-name] {
 [data-tb-style] [data-smart-play][aria-pressed="true"] {
   background-color: #fb923c !important;
   border-color: #fb923c !important;
-  border-radius: 32% / 32% !important;
   color: #171717 !important;
 }
 [data-tb-style] [data-smart-play][aria-pressed="true"] svg { color: #171717 !important; }
+
+/* Smart play, ▶ in ⏮: squircle v vseh stanjih (tudi hover) in vseh stilih. */
+[data-player-btn] { border-radius: 32% !important; }

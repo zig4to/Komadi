@@ -784,9 +784,10 @@ export default function YouTubeMiniPlayer({
               disabled={loading}
               aria-pressed={smartOn}
               data-smart-play=""
+              data-player-btn=""
               aria-label={smartOn ? "Izklopi Smart play" : "Smart play: akordi sledijo petju"}
               title={smartOn ? "Izklopi Smart play" : "Smart play: akordi sledijo petju"}
-              className={`flex h-9 w-9 shrink-0 lg:h-10 lg:w-10 items-center justify-center rounded-full border border-orange-400 dark:border-white/15 transition disabled:opacity-60 active:scale-95 ${
+              className={`flex h-8 w-8 shrink-0 lg:h-9 lg:w-9 items-center justify-center rounded-full border border-orange-400 dark:border-white/15 transition disabled:opacity-60 active:scale-95 ${
                 smartOn ? "bg-orange-400 text-neutral-900" : "text-amber-400 hover:bg-orange-400/15"
               }`}
             >
@@ -801,9 +802,10 @@ export default function YouTubeMiniPlayer({
             type="button"
             onClick={playClick}
             disabled={loading}
+            data-player-btn=""
             aria-label={playing ? "Premor" : "Predvajaj"}
             title={playing ? "Premor" : "Predvajaj skladbo"}
-            className="flex h-9 w-9 shrink-0 lg:h-10 lg:w-10 items-center justify-center rounded-full border border-orange-400 dark:border-white/15 text-amber-400 transition hover:bg-orange-400/15 disabled:opacity-60 active:scale-95"
+            className="flex h-8 w-8 shrink-0 lg:h-9 lg:w-9 items-center justify-center rounded-full border border-orange-400 dark:border-white/15 text-amber-400 transition hover:bg-orange-400/15 disabled:opacity-60 active:scale-95"
           >
             {playIcon}
           </button>
@@ -811,9 +813,10 @@ export default function YouTubeMiniPlayer({
             type="button"
             onClick={restart}
             disabled={!ready}
+            data-player-btn=""
             aria-label="Na začetek skladbe"
             title="Na začetek skladbe"
-            className="flex h-9 w-9 shrink-0 lg:h-10 lg:w-10 items-center justify-center rounded-full border border-orange-400 dark:border-white/15 text-amber-400 transition hover:bg-orange-400/15 disabled:opacity-40 active:scale-95"
+            className="flex h-8 w-8 shrink-0 lg:h-9 lg:w-9 items-center justify-center rounded-full border border-orange-400 dark:border-white/15 text-amber-400 transition hover:bg-orange-400/15 disabled:opacity-40 active:scale-95"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
               <path d="M6 5h2.5v14H6zM20 5v14L9 12l11-7z" />
