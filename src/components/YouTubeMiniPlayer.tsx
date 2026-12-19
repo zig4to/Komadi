@@ -231,7 +231,10 @@ export default function YouTubeMiniPlayer({
   backdrop = false,
   backdropRight = null,
   backdropOpacity = 0.05,
+  backdropHost = null,
 }: {
+  // Kam (portal) postaviti video ozadja — zunaj zgornjih vrstic, da je viden tudi v celozaslonskem načinu.
+  backdropHost?: HTMLElement | null;
   // Vidnost videa v ozadju med predvajanjem (0–1, ⚙ → Tema → Tema skladbe).
   backdropOpacity?: number;
   // Levi rob besedila (px): video se konča 190 px levo od njega.
@@ -845,6 +848,27 @@ export default function YouTubeMiniPlayer({
   const floatButton =
     "flex h-9 w-9 items-center justify-center rounded-full text-amber-400 transition hover:bg-orange-400/15 disabled:opacity-40 active:scale-95";
 
+  const hostEl = (
+        <div
+          ref={hostRef}
+          aria-hidden={!videoVisible}
+          className={
+            videoVisible
+              ? "fixed right-3 top-24 z-20 overflow-hidden rounded-lg shadow-xl ring-1 ring-white/10"
+              : backdrop
+                ? undefined
+                : "pointer-events-none fixed -left-[9999px] top-0 opacity-0"
+          }
+          // Ozadje: postavitev v globals.css ([data-yt-backdrop]); levi rob iz besedila.
+          data-yt-backdrop={backdrop && !videoVisible ? "" : undefined}
+          data-playing={playing ? "true" : "false"}
+          style={
+            backdrop && !videoVisible
+              ? ({ "--bd-left": `calc(${(backdropRight ?? 600) - 190}px - 20vw)`, "--bd-opacity": backdropOpacity } as React.CSSProperties)
+              : undefined
+          }
+        />
+  );
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2">
       {failedAll ? (
@@ -940,26 +964,9 @@ export default function YouTubeMiniPlayer({
         </svg>
       </button>
 
-      {/* Sam YouTube predvajalnik: skrit izven zaslona ali kot sličica spodaj desno pod vrstico. */}
-      <div
-        ref={hostRef}
-        aria-hidden={!videoVisible}
-        className={
-          videoVisible
-            ? "fixed right-3 top-24 z-20 overflow-hidden rounded-lg shadow-xl ring-1 ring-white/10"
-            : backdrop
-              ? undefined
-              : "pointer-events-none fixed -left-[9999px] top-0 opacity-0"
-        }
-        // Ozadje: postavitev v globals.css ([data-yt-backdrop]); levi rob iz besedila.
-        data-yt-backdrop={backdrop && !videoVisible ? "" : undefined}
-        data-playing={playing ? "true" : "false"}
-        style={
-          backdrop && !videoVisible
-            ? ({ "--bd-left": `calc(${(backdropRight ?? 600) - 190}px - 20vw)`, "--bd-opacity": backdropOpacity } as React.CSSProperties)
-            : undefined
-        }
-      />
+      {/* Sam YouTube predvajalnik: skrit izven zaslona ali kot sličica spodaj desno pod vrstico
+          (ozadje: v backdropHost prek portala). */}
+      {backdrop && backdropHost ? createPortal(hostEl, backdropHost) : hostEl}
 
       {sliderHost &&
         !failedAll &&

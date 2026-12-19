@@ -3629,6 +3629,7 @@ export default function ChordsViewer({
   // Test video v ozadju: njegov desni rob je levo od besedila (levi lahko gre čez rob zaslona).
   const bodyBlockRef = useRef<HTMLDivElement>(null);
   const [backdropRight, setBackdropRight] = useState<number | null>(null);
+  const [backdropHost, setBackdropHost] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = bodyBlockRef.current;
     if (!backdropVideo || !el) return;
@@ -5158,6 +5159,9 @@ export default function ChordsViewer({
         </div>
       )}
 
+      {/* Test video v ozadju: zunaj zgornjih vrstic (te v celozaslonskem načinu dobijo
+          opacity 0, kar bi skrilo tudi video); zoom kot vrstica predvajalnika. */}
+      {backdropVideo && <div ref={setBackdropHost} aria-hidden className="pointer-events-none absolute left-0 top-0 h-0 w-0 lg:[zoom:1.35]" />}
       {/* Besedilo in (računalnik) snemalnik časov kot stolpec desno. */}
       <div className={`flex min-h-0 flex-1 flex-col lg:flex-row ${editing ? "hidden" : ""}`}>
         <div ref={scrollRef} className={`min-h-0 flex-1 overflow-auto px-4 pb-32 [scrollbar-width:none] lg:px-16 [&::-webkit-scrollbar]:hidden ${editing ? "hidden" : ""}`}>
@@ -5194,14 +5198,17 @@ export default function ChordsViewer({
         {/* Telefon: Sam Špili čisto levo zgoraj, pred Smart playem (2026-10-29). */}
         {ssTopButton && samSpiliButton("-mr-1 flex h-8 w-8 shrink-0 lg:hidden")}
         {/* Test: drug video kot ozadje — v tej vrstici (isti zoom kot ozadje iz predvajalnika). */}
-        {backdropCfg?.videoId && (
-          <BackdropVideo videoId={backdropCfg.videoId} offset={backdropCfg.offset} opacity={backdropVis} right={backdropRight} clockRef={ssClockRef} />
-        )}
+        {backdropCfg?.videoId && backdropHost &&
+          createPortal(
+            <BackdropVideo videoId={backdropCfg.videoId} offset={backdropCfg.offset} opacity={backdropVis} right={backdropRight} clockRef={ssClockRef} />,
+            backdropHost,
+          )}
         {/* Tudi brez kandidatov: v izbirniku posnetka lahko prilepiš povezavo. */}
         <YouTubeMiniPlayer
             backdrop={backdropVideo && !backdropCfg?.videoId}
             backdropRight={backdropRight}
             backdropOpacity={backdropVis}
+            backdropHost={backdropHost}
             videoIds={offsetLocked && lockedVideo ? [lockedVideo] : videoIds}
             lockedNote={
               offsetLocked && lockedVideo

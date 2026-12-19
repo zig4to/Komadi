@@ -400,8 +400,9 @@ span[data-chord-name] {
     overflow: hidden;
     z-index: 5;
     transition: opacity 0.7s;
-    mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
-      linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+    /* Mehkejši robovi: prehod čez 35 % na vsaki strani. */
+    mask-image: linear-gradient(to right, transparent, #000 35%, #000 65%, transparent),
+      linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
     mask-composite: intersect;
     -webkit-mask-composite: source-in;
   }
