@@ -7660,6 +7660,21 @@ export default function ChordsViewer({
                   {vinylDisc}
                 </div>
               )}
+              {/* Naprej/nazaj po seznamu (kot v Akordih v aplikaciji), levo in desno od Play. */}
+              {nav && (
+                <button
+                  type="button"
+                  onClick={() => goNav(nav.onPrev)}
+                  disabled={!nav.prev}
+                  title={nav.prev ? `Prejšnja: ${nav.prev.title} – ${nav.prev.author}` : undefined}
+                  aria-label={nav.prev ? `Prejšnja skladba: ${nav.prev.title}` : "Prejšnja skladba"}
+                  className="mr-10 sm:mr-14 flex h-14 w-14 items-center justify-center rounded-full border border-sky-400/40 bg-[color-mix(in_srgb,var(--cv-bg)_55%,transparent)] text-sky-300 backdrop-blur-md transition hover:bg-sky-400/15 active:scale-95 disabled:opacity-30 max-lg:landscape:h-10! max-lg:landscape:w-10!"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={ssPlay}
@@ -7678,7 +7693,26 @@ export default function ChordsViewer({
                   </svg>
                 )}
               </button>
+              {nav && (
+                <button
+                  type="button"
+                  onClick={() => goNav(nav.onNext)}
+                  disabled={!nav.next}
+                  title={nav.next ? `Naslednja: ${nav.next.title} – ${nav.next.author}` : undefined}
+                  aria-label={nav.next ? `Naslednja skladba: ${nav.next.title}` : "Naslednja skladba"}
+                  className="ml-10 sm:ml-14 flex h-14 w-14 items-center justify-center rounded-full border border-sky-400/40 bg-[color-mix(in_srgb,var(--cv-bg)_55%,transparent)] text-sky-300 backdrop-blur-md transition hover:bg-sky-400/15 active:scale-95 disabled:opacity-30 max-lg:landscape:h-10! max-lg:landscape:w-10!"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+              )}
               </div>
+              )}
+              {nav && !follower && (
+                <p className="-mt-2 text-center font-sans text-xs tabular-nums text-sky-300/80" title={nav.label}>
+                  {nav.index + 1}/{nav.count}
+                </p>
               )}
               {/* Izbira verzije akordov pod Play (songs.chord_versions); oko v vsaki verziji
                   odpre predogled njenih akordov (brez izbire), gumb spodaj predogled izbrane. */}
