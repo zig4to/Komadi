@@ -135,7 +135,7 @@ export function BackdropVideo({
       aria-hidden
       data-yt-backdrop=""
       data-playing={playing ? "true" : "false"}
-      style={{ "--bd-left": `calc(${(right ?? 600) - 190}px - 20vw)`, "--bd-opacity": opacity } as React.CSSProperties}
+      style={{ "--bd-left": `calc(${(right ?? 600) - 130}px - 20vw)`, "--bd-opacity": opacity } as React.CSSProperties}
     />
   );
 }
@@ -237,7 +237,7 @@ export default function YouTubeMiniPlayer({
   backdropHost?: HTMLElement | null;
   // Vidnost videa v ozadju med predvajanjem (0–1, ⚙ → Tema → Tema skladbe).
   backdropOpacity?: number;
-  // Levi rob besedila (px): video se konča 190 px levo od njega.
+  // Levi rob besedila (px): video se konča 130 px levo od njega.
   backdropRight?: number | null;
   // Test (2026-12-19): na računalniku je video kot prosojno ozadje levo od besedila
   // (isti predvajalnik, zato je vedno usklajen z zvokom).
@@ -864,7 +864,7 @@ export default function YouTubeMiniPlayer({
           data-playing={playing ? "true" : "false"}
           style={
             backdrop && !videoVisible
-              ? ({ "--bd-left": `calc(${(backdropRight ?? 600) - 190}px - 20vw)`, "--bd-opacity": backdropOpacity } as React.CSSProperties)
+              ? ({ "--bd-left": `calc(${(backdropRight ?? 600) - 130}px - 20vw)`, "--bd-opacity": backdropOpacity } as React.CSSProperties)
               : undefined
           }
         />

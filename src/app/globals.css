@@ -387,7 +387,7 @@ span[data-chord-name] {
 [data-player-btn] { border-radius: 32% !important; }
 
 /* Test (2026-12-19): YouTube video kot prosojno ozadje levo od besedila (YouTubeMiniPlayer
-   backdrop). Na telefonu skrit izven zaslona; na računalniku desni rob 190 px pred besedilom,
+   backdrop). Na telefonu skrit izven zaslona; na računalniku desni rob 130 px pred besedilom,
    povečan za 35 % (odreže YouTubov naslov), mehki robovi, viden samo med predvajanjem. */
 [data-yt-backdrop] { position: fixed; left: -9999px; top: 0; opacity: 0; pointer-events: none; }
 @media (min-width: 1024px) {
