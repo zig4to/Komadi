@@ -349,6 +349,7 @@ const TOOLBAR_STYLES = [
   { id: "dvekapsuli", label: "Dve kapsuli" },
   { id: "kapsulalocila", label: "Kapsula z ločili" },
 ] as const;
+const DEFAULT_TOOLBAR_STYLE = TOOLBAR_STYLES.findIndex((t) => t.id === "obrobljeni");
 
 // Predefinirane teme (⚙ → Tema → Predefinirane teme): en dotik nastavi ozadje,
 // barvo besedila, akordov in pripisov, oznako igranega akorda, barvo črte
@@ -915,19 +916,20 @@ export default function ChordsViewer({
   // Stil zgornjih vrstic (⚙ → Tema → Stil orodne vrstice): 0 = Klasična, nato
   // trdni stili (uporabnikova izbira 2026-12-19, prej stekleni); na napravi, za vse skladbe.
   const [toolbarStyleOpen, setToolbarStyleOpen] = useState(false);
+  // Privzeto (brez shranjene izbire): Obrobljeni pladnji (uporabnikova odločitev 2026-12-19).
   const [toolbarStyle, setToolbarStyleState] = useState(() => {
     try {
-      const n = Number(window.localStorage.getItem(TOOLBAR_STYLE_KEY));
-      return Number.isInteger(n) && n > 0 && n < TOOLBAR_STYLES.length ? n : 0;
+      const v = window.localStorage.getItem(TOOLBAR_STYLE_KEY);
+      const n = Number(v);
+      return v !== null && Number.isInteger(n) && n >= 0 && n < TOOLBAR_STYLES.length ? n : DEFAULT_TOOLBAR_STYLE;
     } catch {
-      return 0;
+      return DEFAULT_TOOLBAR_STYLE;
     }
   });
   const setToolbarStyle = (n: number) => {
     setToolbarStyleState(n);
     try {
-      if (n) window.localStorage.setItem(TOOLBAR_STYLE_KEY, String(n));
-      else window.localStorage.removeItem(TOOLBAR_STYLE_KEY);
+      window.localStorage.setItem(TOOLBAR_STYLE_KEY, String(n));
     } catch {}
   };
   const tbStyle = TOOLBAR_STYLES[toolbarStyle].id;
