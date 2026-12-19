@@ -309,6 +309,18 @@ const CHORD_COLORS = [
   { label: "Breskev", dark: "#fdba74", light: "#c2410c" },
 ];
 
+// Stili zgornjih vrstic pregledovalnika (⚙ → Tema → Stil orodne vrstice); CSS v
+// globals.css ([data-tb-style] in .tb-glass-*). Indeks je shranjen, zato nove dodaj na konec.
+const TOOLBAR_STYLE_KEY = "komadi:chords:toolbarStyle";
+const TOOLBAR_STYLES = [
+  { id: "klasicna", label: "Klasična" },
+  { id: "jasno", label: "Jasno steklo" },
+  { id: "mlecno", label: "Mlečno steklo" },
+  { id: "kapsula", label: "Kapsula" },
+  { id: "jantar", label: "Jantarno steklo" },
+  { id: "otoki", label: "Stekleni otoki" },
+] as const;
+
 // Predefinirane teme (⚙ → Tema → Predefinirane teme): en dotik nastavi ozadje,
 // barvo besedila, akordov in pripisov, oznako igranega akorda, barvo črte
 // trenutne vrstice in sij akordov. Barve so po imenu (label) iz seznamov zgoraj.
@@ -828,6 +840,25 @@ export default function ChordsViewer({
   // Oba razdelka sta ob odprtju menija strnjena.
   const [bgPickerOpen, setBgPickerOpen] = useState(false);
   const [presetsOpen, setPresetsOpen] = useState(true);
+  // Stil zgornjih vrstic (⚙ → Tema → Stil orodne vrstice): 0 = Klasična, nato
+  // stekleni stili (liquid glass, uporabnikova izbira 2026-12-19); na napravi, za vse skladbe.
+  const [toolbarStyleOpen, setToolbarStyleOpen] = useState(false);
+  const [toolbarStyle, setToolbarStyleState] = useState(() => {
+    try {
+      const n = Number(window.localStorage.getItem(TOOLBAR_STYLE_KEY));
+      return Number.isInteger(n) && n > 0 && n < TOOLBAR_STYLES.length ? n : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const setToolbarStyle = (n: number) => {
+    setToolbarStyleState(n);
+    try {
+      if (n) window.localStorage.setItem(TOOLBAR_STYLE_KEY, String(n));
+      else window.localStorage.removeItem(TOOLBAR_STYLE_KEY);
+    } catch {}
+  };
+  const tbStyle = TOOLBAR_STYLES[toolbarStyle].id;
   const [chordPickerOpen, setChordPickerOpen] = useState(false);
   const [textPickerOpen, setTextPickerOpen] = useState(false);
   const [sectionPickerOpen, setSectionPickerOpen] = useState(false);
@@ -882,6 +913,36 @@ export default function ChordsViewer({
   );
   const themePickers = (
     <>
+      {!samSpili && (
+        <div>
+          {pickerHeader("Stil orodne vrstice", toolbarStyleOpen, () => setToolbarStyleOpen((v) => !v))}
+          {toolbarStyleOpen && (
+            <div className="grid grid-cols-2 gap-2">
+              {TOOLBAR_STYLES.map((t, i) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={toolbarStyle === i}
+                  onClick={() => setToolbarStyle(i)}
+                  className={`flex flex-col gap-1.5 rounded-xl border p-1.5 text-left text-xs ${
+                    toolbarStyle === i ? "border-orange-400 bg-orange-400/10 text-orange-200" : "border-neutral-700 text-neutral-300 hover:border-orange-400"
+                  }`}
+                >
+                  {/* Predogled: vrstica v tem stilu čez ozadje z vzorcem. */}
+                  <span aria-hidden="true" className="tb-preview relative block h-9 overflow-hidden rounded-lg" data-tb-style={t.id}>
+                    <span className={`tb-glass tb-glass-${t.id} absolute inset-x-0 top-0 flex h-6 items-center gap-1 px-1.5`}>
+                      <span className="tb-dot" />
+                      <span className="tb-dot tb-dot-on" />
+                      <span className="tb-dot" />
+                    </span>
+                  </span>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {song.song_theme?.image && (
         <div>
           <p className="mb-1 text-[13px] font-medium text-neutral-400">Tema skladbe</p>
@@ -4904,14 +4965,19 @@ export default function ChordsViewer({
       >
       <div
         ref={barsItemRef}
-        className="relative isolate min-h-0 overflow-hidden"
+        className={`relative isolate min-h-0 overflow-hidden ${tbStyle === "kapsula" ? "pt-1.5 pb-1 lg:pt-2" : ""}`}
+        data-tb-style={toolbarStyle ? tbStyle : undefined}
         // Brez transform: ta bi fixed sličico YouTube videa (znotraj vrstice) ujel v ta okvir.
         style={{ opacity: barsHidden ? 0 : 1, transition: `opacity ${BARS_TRANSITION}` }}
       >
       {/* Telefon: steklena podlaga obeh vrstic — zameglitev je na tem ločenem sloju,
           ne na vrsticah (backdrop-filter bi kot transform ujel fixed sličico videa). */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-neutral-900/55 backdrop-blur-xl backdrop-saturate-150 lg:hidden" />
-      <div ref={playerRowRef} className="flex shrink-0 items-center justify-between gap-3 bg-neutral-900 px-4 py-2 max-lg:bg-transparent lg:px-12 lg:[zoom:1.35]">
+      {toolbarStyle ? (
+        <div aria-hidden="true" className={`tb-glass tb-glass-${tbStyle} pointer-events-none absolute inset-0 -z-10`} />
+      ) : (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-neutral-900/55 backdrop-blur-xl backdrop-saturate-150 lg:hidden" />
+      )}
+      <div ref={playerRowRef} data-tb-row className={`flex shrink-0 items-center justify-between gap-3 px-4 py-2 lg:px-12 lg:[zoom:1.35] ${toolbarStyle ? "" : "bg-neutral-900 max-lg:bg-transparent"}`}>
         {/* Telefon: Sam Špili čisto levo zgoraj, pred Smart playem (2026-10-29). */}
         {ssTopButton && samSpiliButton("-mr-1 flex h-8 w-8 shrink-0 lg:hidden")}
         {/* Tudi brez kandidatov: v izbirniku posnetka lahko prilepiš povezavo. */}
@@ -5026,7 +5092,7 @@ export default function ChordsViewer({
       <div
         ref={setSliderHost}
         className={`flex shrink-0 items-center px-4 pb-2 empty:hidden ${
-          improOpen ? "lg:bg-neutral-900 lg:px-12 lg:pb-2.5 lg:pt-4 lg:[zoom:1.35]" : "lg:hidden"
+          improOpen ? `${toolbarStyle ? "" : "lg:bg-neutral-900"} lg:px-12 lg:pb-2.5 lg:pt-4 lg:[zoom:1.35]` : "lg:hidden"
         }`}
       />
 
@@ -5036,11 +5102,11 @@ export default function ChordsViewer({
         ref={toolbarRef}
         data-impro={improOpen ? "" : undefined}
         data-scale={improOpen ? (toolbarScale ?? undefined) : undefined}
-        className={`${toolbarCollapsed ? "hidden" : "flex"} shrink-0 flex-wrap items-center justify-start gap-2 border-b border-neutral-800 bg-neutral-900 px-3 py-1.5 max-lg:border-white/10 max-lg:bg-transparent lg:items-end lg:gap-3 lg:px-12 xl:px-8`}>
+        className={`${toolbarCollapsed ? "hidden" : "flex"} shrink-0 flex-wrap items-center justify-start gap-2 px-3 py-1.5 lg:items-end lg:gap-3 lg:px-12 xl:px-8 ${toolbarStyle ? "" : "border-b border-neutral-800 bg-neutral-900 max-lg:border-white/10 max-lg:bg-transparent"}`}>
         {/* Računalnik: skupine z napisom (Povezave, Prilagajanje, Urejanje, Funkcije,
             Nastavitve); telefon: "contents" + max-lg:order — en tok gumbov kot prej. */}
         {((hasSamSpili(song) && !recorder && !follower) || !!song.zabrenkaj_url || (!!song.chords_source_url && /ultimate-guitar.com/.test(song.chords_source_url))) && (
-            <div className="contents lg:flex lg:flex-col lg:gap-1">
+            <div data-tb-group className="contents lg:flex lg:flex-col lg:gap-1">
               <span className="hidden px-1 text-[9px] font-medium uppercase tracking-[0.08em] text-orange-400 lg:block">Povezave</span>
               <div className="contents lg:flex lg:items-center lg:gap-2">
                 {/* Neposredno v Sam Špili (iste skladbe kot v meniju Akordi, ne med snemanjem
@@ -5078,7 +5144,7 @@ export default function ChordsViewer({
               </div>
             </div>
         )}
-        <div className="contents lg:flex lg:flex-col lg:gap-1 lg:border-l lg:border-white/15 lg:pl-3 xl:pl-2 2xl:pl-3">
+        <div data-tb-group className="contents lg:flex lg:flex-col lg:gap-1 lg:border-l lg:border-white/15 lg:pl-3 xl:pl-2 2xl:pl-3">
           <span className="hidden px-1 text-[9px] font-medium uppercase tracking-[0.08em] text-orange-400 lg:block">Prilagajanje</span>
           <div className="contents lg:flex lg:items-center lg:gap-2">
             <div
@@ -5170,7 +5236,7 @@ export default function ChordsViewer({
             </button>
           </div>
         </div>
-        <div className="contents lg:flex lg:flex-col lg:gap-1 lg:border-l lg:border-white/15 lg:pl-3 xl:pl-2 2xl:pl-3">
+        <div data-tb-group className="contents lg:flex lg:flex-col lg:gap-1 lg:border-l lg:border-white/15 lg:pl-3 xl:pl-2 2xl:pl-3">
           <span className="hidden px-1 text-[9px] font-medium uppercase tracking-[0.08em] text-orange-400 lg:block">Urejanje</span>
           <div className="contents lg:flex lg:items-center lg:gap-2">
             {/* Računalnik: napredni urejevalnik besedila (isti kot na straneh Pregled
@@ -5317,7 +5383,7 @@ export default function ChordsViewer({
             )}
           </div>
         </div>
-        <div className="contents lg:flex lg:flex-col lg:gap-1 lg:border-l lg:border-white/15 lg:pl-3 xl:pl-2 2xl:pl-3">
+        <div data-tb-group className="contents lg:flex lg:flex-col lg:gap-1 lg:border-l lg:border-white/15 lg:pl-3 xl:pl-2 2xl:pl-3">
           <span className="hidden px-1 text-[9px] font-medium uppercase tracking-[0.08em] text-orange-400 lg:block">Funkcije</span>
           <div className="contents lg:flex lg:items-center lg:gap-2">
             <button
@@ -5526,7 +5592,7 @@ export default function ChordsViewer({
             )}
           </div>
         </div>
-        <div className="contents lg:flex lg:flex-col lg:gap-1 lg:border-l lg:border-white/15 lg:pl-3 xl:pl-2 2xl:pl-3">
+        <div data-tb-group className="contents lg:flex lg:flex-col lg:gap-1 lg:border-l lg:border-white/15 lg:pl-3 xl:pl-2 2xl:pl-3">
           <span className="hidden px-1 text-[9px] font-medium uppercase tracking-[0.08em] text-orange-400 lg:block">Nastavitve</span>
           <div className="contents lg:flex lg:items-center lg:gap-2">
             <button
