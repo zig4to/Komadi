@@ -268,7 +268,9 @@ const SS_SCALE_MAX = 1.4;
 const transposeKey = (id: string) => `komadi:chords:transpose:${id}`;
 const workingVideoKey = (id: string) => `komadi:chords:video:${id}`;
 const MIN_FONT = 10;
-const MAX_FONT = 28;
+// Največja pisava: računalnik 48 px, telefon 28 px (2026-12-20, uporabnikova odločitev).
+const maxFont = () =>
+  typeof window !== "undefined" && window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches ? 48 : 28;
 const FONT_STEP = 0.5;
 // Skrivanje/prikaz zgornjih vrstic ob samodejnem pomikanju: mehak ease-in-out.
 const BARS_TRANSITION = "550ms cubic-bezier(0.65, 0, 0.35, 1)";
@@ -1911,7 +1913,7 @@ export default function ChordsViewer({
       if (e.touches.length !== 2 || !startDist) return;
       e.preventDefault();
       const next = Math.round(((startFont * dist(e.touches)) / startDist) / FONT_STEP) * FONT_STEP;
-      setFontSize(Math.max(MIN_FONT, Math.min(MAX_FONT, next)));
+      setFontSize(Math.max(MIN_FONT, Math.min(maxFont(), next)));
     };
     const onEnd = (e: TouchEvent) => {
       if (e.touches.length < 2) startDist = 0;
@@ -1935,8 +1937,8 @@ export default function ChordsViewer({
     <div className="flex flex-col items-center gap-0.5 rounded-full border-2 border-amber-400 bg-neutral-900/90 px-1 py-1 text-neutral-200 shadow-lg">
       <button
         type="button"
-        onClick={() => setFontSize((f) => Math.min(MAX_FONT, f + FONT_STEP))}
-        disabled={fontSize >= MAX_FONT}
+        onClick={() => setFontSize((f) => Math.min(maxFont(), f + FONT_STEP))}
+        disabled={fontSize >= maxFont()}
         aria-label="Večja pisava"
         title="Večja pisava"
         className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-neutral-800 hover:text-white disabled:opacity-40 active:scale-95"
@@ -4441,7 +4443,7 @@ export default function ChordsViewer({
     ssVolumeKeysRef.current = ssChangeVolume;
     fontKeysRef.current = (dir) => {
       if (samSpili) changeSsScale(dir * SS_SCALE_STEP);
-      else setFontSize((f) => Math.min(MAX_FONT, Math.max(MIN_FONT, f + dir * FONT_STEP)));
+      else setFontSize((f) => Math.min(maxFont(), Math.max(MIN_FONT, f + dir * FONT_STEP)));
     };
   });
   useEffect(() => {
@@ -5649,8 +5651,8 @@ export default function ChordsViewer({
               </button>
               <button
                 type="button"
-                onClick={() => setFontSize((f) => Math.min(MAX_FONT, f + FONT_STEP))}
-                disabled={fontSize >= MAX_FONT}
+                onClick={() => setFontSize((f) => Math.min(maxFont(), f + FONT_STEP))}
+                disabled={fontSize >= maxFont()}
                 aria-label="Večja pisava"
                 title="Večja pisava"
                 className={`${toolbarTone} px-1.5 text-base`}
