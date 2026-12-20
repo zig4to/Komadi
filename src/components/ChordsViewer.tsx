@@ -646,6 +646,20 @@ export default function ChordsViewer({
 
   useEffect(() => writeNumber(transposeKey(song.id), semitones), [song.id, semitones]);
   useEffect(() => writeNumber(FONT_KEY, fontSize), [fontSize]);
+  // Ob spremembi pisave za trenutek pokaže velikost spodaj levo (neposredno v DOM,
+  // brez stanja — ob odprtju se ne pokaže).
+  const fontBadgeRef = useRef<HTMLDivElement>(null);
+  const fontBadgePrevRef = useRef(fontSize);
+  useEffect(() => {
+    if (fontBadgePrevRef.current === fontSize) return;
+    fontBadgePrevRef.current = fontSize;
+    const el = fontBadgeRef.current;
+    if (!el) return;
+    el.textContent = `Velikost besedila ${Math.round(fontSize * 10) / 10} px`;
+    el.style.opacity = "1";
+    const t = window.setTimeout(() => (el.style.opacity = "0"), 1300);
+    return () => window.clearTimeout(t);
+  }, [fontSize]);
 
   // "Poenostavi" (D7 → D, Am7 → Am …) — ena nastavitev za vse skladbe.
   const [simplify, setSimplify] = useState(() => readNumber(`${SIMPLIFY_KEY}:${song.id}`, 0) === 1);
@@ -5383,6 +5397,14 @@ export default function ChordsViewer({
 
       {/* Test video v ozadju: zunaj zgornjih vrstic (te v celozaslonskem načinu dobijo
           opacity 0, kar bi skrilo tudi video); zoom kot vrstica predvajalnika. */}
+      {!samSpili && (
+        <div
+          ref={fontBadgeRef}
+          aria-live="polite"
+          style={{ opacity: 0, left: "max(1rem, env(safe-area-inset-left))", bottom: "max(1rem, env(safe-area-inset-bottom))" }}
+          className="pointer-events-none fixed z-40 rounded-full border border-orange-400/60 bg-neutral-900/90 px-3 py-1.5 font-sans text-sm tabular-nums text-amber-300 shadow-lg backdrop-blur transition-opacity duration-300"
+        />
+      )}
       {backdropVideo && <div ref={setBackdropHost} aria-hidden className="pointer-events-none absolute left-0 top-0 h-0 w-0 lg:[zoom:1.35]" />}
       {/* Besedilo in (računalnik) snemalnik časov kot stolpec desno. */}
       <div className={`flex min-h-0 flex-1 flex-col lg:flex-row ${editing ? "hidden" : ""}`}>
