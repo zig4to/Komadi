@@ -418,6 +418,8 @@ span[data-chord-name] {
     -webkit-mask-composite: source-in;
   }
   [data-yt-backdrop][data-playing="true"] { opacity: var(--bd-opacity, 0.05); }
+  /* Lastna datoteka: enak izrez kot iframe spodaj (2 × CW široko, sredina vidna). */
+  [data-yt-backdrop] video { position: absolute; left: calc(var(--W) / 2 - var(--CW)); top: calc((var(--H) - var(--CW) * 1.125) / 2); width: calc(var(--CW) * 2); height: calc(var(--CW) * 1.125); object-fit: cover; }
   [data-yt-backdrop] iframe { position: absolute; left: calc((var(--W) - var(--CW) * 1.48) / 2); top: calc((var(--H) - var(--CW) / 1.2) / 2); width: calc(var(--CW) * 1.48); height: calc(var(--CW) / 1.2); transform: scale(1.35); }
 }
 

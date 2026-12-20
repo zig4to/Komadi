@@ -844,11 +844,12 @@ export default function ChordsViewer({
   // Uradni video kot prosojno ozadje: ročni testni zapisi (BACKDROP_VIDEO_TESTS) imajo
   // prednost, sicer songs.backdrop_video (scripts/fill-backdrop-videos.mjs). Če je to
   // zaklenjeni posnetek, se uporabi isti predvajalnik (brez videoId). Vidnost na napravi, 0–1.
-  const backdropCfg: { videoId?: string; offset?: number } | undefined = (() => {
+  const backdropCfg: { videoId?: string; src?: string; offset?: number } | undefined = (() => {
     if (samSpili) return undefined;
     const test = BACKDROP_VIDEO_TESTS[song.title.trim().toLowerCase()];
     if (test) return test;
     const bv = song.backdrop_video;
+    if (bv?.src) return { src: bv.src, offset: bv.offset };
     if (!bv?.videoId) return undefined;
     const locked = song.verified_player_at ? song.synced_lines?.videoId : null;
     return bv.videoId === locked ? {} : bv;
@@ -5445,14 +5446,14 @@ export default function ChordsViewer({
         {/* Telefon: Sam Špili čisto levo zgoraj, pred Smart playem (2026-10-29). */}
         {ssTopButton && samSpiliButton("-mr-1 flex h-8 w-8 shrink-0 lg:hidden")}
         {/* Test: drug video kot ozadje — v tej vrstici (isti zoom kot ozadje iz predvajalnika). */}
-        {backdropCfg?.videoId && backdropShown && backdropHost &&
+        {(backdropCfg?.videoId || backdropCfg?.src) && backdropShown && backdropHost &&
           createPortal(
-            <BackdropVideo videoId={backdropCfg.videoId} offset={backdropCfg.offset} opacity={backdropVis} right={backdropRight} clockRef={ssClockRef} layout={bdLayout} />,
+            <BackdropVideo videoId={backdropCfg.videoId} src={backdropCfg.src} offset={backdropCfg.offset} opacity={backdropVis} right={backdropRight} clockRef={ssClockRef} layout={bdLayout} />,
             backdropHost,
           )}
         {/* Tudi brez kandidatov: v izbirniku posnetka lahko prilepiš povezavo. */}
         <YouTubeMiniPlayer
-            backdrop={backdropVideo && !backdropCfg?.videoId}
+            backdrop={backdropVideo && !backdropCfg?.videoId && !backdropCfg?.src}
             backdropRight={backdropRight}
             backdropLayout={bdLayout}
             backdropOpacity={backdropShown ? backdropVis : 0}

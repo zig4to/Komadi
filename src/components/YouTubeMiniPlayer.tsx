@@ -83,6 +83,7 @@ export function backdropLayoutVars(l?: BackdropLayout | null): Record<string, st
 
 export function BackdropVideo({
   videoId,
+  src,
   offset = 0,
   opacity,
   right,
@@ -90,15 +91,39 @@ export function BackdropVideo({
   layout,
 }: {
   layout?: BackdropLayout | null;
-  videoId: string;
+  videoId?: string;
+  // Lastna video datoteka (ko YouTube videa ne pusti vgraditi) — ima prednost pred videoId.
+  src?: string;
   offset?: number;
   opacity: number;
   right: number | null;
   clockRef: React.RefObject<{ t: number; at: number; playing: boolean; rate: number }>;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  // Datoteka: <video> sledi isti uri kot YouTube spodaj.
   useEffect(() => {
+    const v = videoRef.current;
+    if (!src || !v) return;
+    const tick = window.setInterval(() => {
+      const c = clockRef.current;
+      if (!c || v.readyState < 1) return;
+      const main = c.t + (c.playing ? ((performance.now() - c.at) / 1000) * c.rate : 0);
+      const want = main + offset;
+      if (!c.playing || want < 0 || (v.duration && want >= v.duration)) {
+        if (!v.paused) v.pause();
+        return;
+      }
+      if (v.paused) {
+        v.currentTime = want;
+        v.play().catch(() => {});
+      } else if (Math.abs(v.currentTime - want) > 0.6) v.currentTime = want;
+    }, 400);
+    return () => window.clearInterval(tick);
+  }, [src, offset, clockRef]);
+  useEffect(() => {
+    if (src || !videoId) return;
     let player: YTPlayer | null = null;
     let ready = false;
     let cancelled = false;
@@ -142,7 +167,7 @@ export function BackdropVideo({
       window.clearInterval(tick);
       player?.destroy();
     };
-  }, [videoId, offset, clockRef]);
+  }, [src, videoId, offset, clockRef]);
   return (
     <div
       ref={hostRef}
@@ -150,7 +175,20 @@ export function BackdropVideo({
       data-yt-backdrop=""
       data-playing={playing ? "true" : "false"}
       style={{ "--bd-tx": `${right ?? 600}px`, "--bd-opacity": opacity, ...backdropLayoutVars(layout) } as React.CSSProperties}
-    />
+    >
+      {src && (
+        <video
+          ref={videoRef}
+          src={src}
+          muted
+          playsInline
+          preload="auto"
+          onPlaying={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onEnded={() => setPlaying(false)}
+        />
+      )}
+    </div>
   );
 }
 
