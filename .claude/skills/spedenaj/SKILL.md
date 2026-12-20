@@ -180,6 +180,23 @@ ustrezajo končnemu besedilu.
    obstoječe instrumentalne dele iz UG/zabrenkaj taba: prepiši jih v to obliko po taktih iz `a.json` (ali iz
    uporabnikovih natapkanih časov, če že obstajajo). Vrstice samih akordov v zapetih delih (npr. "rep" za
    vrstico) ostanejo brez črt.
+   **Kar se je uporabnik odločil pri taktnicah preverjenih skladb (2026-12-19/20, ~100 skladb):**
+   - **Privzeto en akord na celico**, ko so akordi dela enakomerno dolgi — tudi če `bpm` kaže dva akorda na takt
+     (`bpm` je pogosto pol ali dvojni tempo; 23, Svinja pijana, Drugače bom živel). V isto celico dva akorda le,
+     kadar sta v delu očitno krajša od ostalih (F+E v `| F  E |`, Daleč je za naju pomlad; `| G  A7 |` ob daljših
+     Hm/F#m, Ti si mi u krvi).
+   - **Akord, ki traja dvakrat dlje** od ostalih v delu: ali ponovi akord v dveh celicah in drugega natapkaj na
+     sredino (Vojna idej: `| Dm | G | G | C |`), ali raztegni celico čez dva stolpca vrstice nad njo (500 miles:
+     `| G           |` pod `| Em   | G    |`). Katero — vprašaj.
+   - **Tablature**: črte pokaže prva struna (`|` med akordi glave). Če takt tablature pokriva dva akorda, vstavi
+     `|` na sredino takta v vseh 6 strunah (ne med dve cifri), ne pred stolpec akorda (glava se s tablaturo ne
+     ujema natančno). Glavo z enim akordom na stolpcu 0 premakni za prvo `|` (stolpec 2), sicer se pokaže brez
+     črte pred akordom. Rifa, ki je en takt ponovljen ×4 (Jolene), ne razbijaj.
+   - Vrstico s 7–8 akordi enakih taktov lahko razdeliš na 2 × 4; dolgih vrstic s pravilnimi takti ne deli na silo.
+   - **Ko nisi prepričan, kako postaviti črte** (neenakomerni tapi, kromatični prehodi po ~0,4 s, sinkope, 3/4,
+     akordi nad besedilom "lajla"/"ooo"), **jih ne ugibaj**: del pusti brez črt in uporabnika **izrecno opozori**
+     v poročilu (pod svojim naslovom "Taktnice — negotovo"): kateri del, časi akordov in 2 možna zapisa. Posebej
+     pri Adiju Smolarju (uporabnik: "če nisi siguren, ne spreminjaj").
 
 ### 4. Oznake delov
 1. Vsak del telesa mora imeti oznako v svoji vrstici: `[Intro]`, `[Verse 1]`, `[Verse 2]`, `[Pre-Chorus 1]`,
@@ -216,7 +233,10 @@ piši čase iz mreže taktov kot doslej — `song.mjs write` vsem točkam in `en
    - vsak akord vrstice dobi čas začetka svojega takta — po vrsti, kot jih kromagram potrdi (za vsako polovico
      takta preveri, da ima akord iz taba visoko oceno; če taktov več kot akordov, je akord dolg več taktov);
    - več akordov v enem taktu (npr. `C C Dm C7/E`) → po udarcih (`bar/4`); to označi v poročilu kot negotovo;
-   - `end` = začetek naslednje zapete vrstice (LRC čas + zamik) ali konec instrumentalnega dela;
+   - `end` = začetek naslednje zapete vrstice (LRC čas + zamik) ali konec instrumentalnega dela — **vedno ga
+     nastavi**: brez njega ostane zadnji akord označen še 4 s v kitico (z `end` daleč naprej pa celo do tja in
+     Smart play obstane — Break my stride, 2026-12-20). En del = en strnjen instrumentalni odsek; dva odseka s
+     petjem vmes nista isti del (Fast Car);
    - `line`/`chord` = indeksi iz zadnjega `dump` (`j` pri vsakem akordu).
 3. Patch `{"chordSections": [ … ]}` → `write` (najprej brez `--write`).
 
@@ -310,6 +330,20 @@ tu ne spreminjaj sam — samo poročaj.
    - Če pravega ovitka ni (domače skladbe, ki jih ni na Spotifyju ali iTunes), ga ne izmišljaj in ne vzemi
      približka: v poročilu napiši, da tema manjka, in uporabnika prosi za sliko (lahko tudi fotografijo izvajalca
      ali prizor iz filma, kot pri "Vsak po svoje").
+0d. **Video v ozadju** — uporabnikova odločitev 2026-12-20, za vsako skladbo, ki še nima `backdrop_video`.
+   `songs.backdrop_video = { videoId, offset }`: uradni video (sicer live, nikoli lyric/audio) se na računalniku
+   predvaja prosojno levo od besedila (CLAUDE.md, "Video v ozadju"). Dovoljeno tudi pri preverjenih skladbah.
+   - `node --env-file=.env.local scripts/fill-backdrop-videos.mjs --id <id> --preview <scratchpad>/ozadje.json`
+     → izpiše izbrani video (naslov, kanal, `offset` = ocena iz razlike dolžin z zaklenjenim videom).
+   - Preveri izbiro: video mora biti ta skladba tega izvajalca (ne druga skladba z istim imenom — Vsak po svoje),
+     uradni spot ali koncert, ne lyric/audio/priredba. Preveri še, da se da vgraditi: starostno omejenih videov
+     YouTube nikoli ne predvaja vdelanih (Garbage, oba uradna) — `curl` strani
+     `https://www.youtube.com/embed/<id>` z refererjem in poišči `"status":"…"` (UNPLAYABLE / LOGIN_REQUIRED =
+     neuporaben). Napačno izbiro popravi v `ozadje.json` (`pick.id` iz `alts` ali drugega iskanja).
+   - Zapiši: `fill-backdrop-videos.mjs --write --from <scratchpad>/ozadje.json`.
+   - Če uporabnega videa ni (večina skladb Adija Smolarja; starostna omejitev), ga ne izmišljaj: v poročilu napiši,
+     da manjka. Uporabnik lahko da video datoteko (naloži jo v `song-images/backdrops/<id>.mp4` in nastavi
+     `backdrop_video.src`) ali drug video (npr. koncert, kot `QQnIcj-pdr0` za Adijeve skladbe).
 1. `song.mjs dump <id> --audio a.json` še enkrat: brez LRC vrstic brez para, vsaka vrstica z besedilom je `pair` (ima akorde), deli z akordi na pravem videu,
    shranjeni časi naraščajo, oznake delov oštevilčene.
 2. Poročaj za vsako skladbo (kratko, slovensko):
@@ -319,6 +353,9 @@ tu ne spreminjaj sam — samo poročaj.
    - popravljeni časi vrstic in zamik;
    - ujemanje akordov/tonalitete s posnetkom;
    - tema skladbe: kateri ovitek (album, leto) ali da manjka in potrebuješ sliko;
+   - video v ozadju: kateri video (naslov, kanal, zamik) ali da manjka;
+   - **taktnice**: v katerih delih so (en akord na celico / dva v celici) in posebej "Taktnice — negotovo": deli,
+     kjer črt nisi postavil, ker nisi prepričan — s časi akordov in predlogoma, da se uporabnik odloči;
    - kaj ostane uporabniku: glavni pregled v aplikaciji (Pregled in odobritev → skladba → Sam Špili in navadni
      pogled ob predvajanju) ter "Akordi preverjeni" in "Predvajalnik preverjen".
 3. Vse prejšnje stanje je v `backups/spedenaj/` — povej, da se da vrniti.
