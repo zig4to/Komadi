@@ -135,7 +135,7 @@ export function BackdropVideo({
       aria-hidden
       data-yt-backdrop=""
       data-playing={playing ? "true" : "false"}
-      style={{ "--bd-x": `${(right ?? 600) - 170}px`, "--bd-opacity": opacity } as React.CSSProperties}
+      style={{ "--bd-tx": `${right ?? 600}px`, "--bd-opacity": opacity } as React.CSSProperties}
     />
   );
 }
@@ -864,7 +864,7 @@ export default function YouTubeMiniPlayer({
           data-playing={playing ? "true" : "false"}
           style={
             backdrop && !videoVisible
-              ? ({ "--bd-x": `${(backdropRight ?? 600) - 170}px`, "--bd-opacity": backdropOpacity } as React.CSSProperties)
+              ? ({ "--bd-tx": `${backdropRight ?? 600}px`, "--bd-opacity": backdropOpacity } as React.CSSProperties)
               : undefined
           }
         />
