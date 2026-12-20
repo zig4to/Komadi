@@ -395,12 +395,17 @@ span[data-chord-name] {
     /* Sredina okna (in videa) je na sredini med levim robom zaslona in levim robom
        besedila (--bd-tx iz JS); okno največ 36vw in vsaj 20 px od obeh robov. */
     --bd-w: min(36vw, calc(var(--bd-tx, 600px) - 40px));
-    left: calc(var(--bd-tx, 600px) / 2 - var(--bd-w) / 2);
-    top: 9vh;
+    /* Ročna postavitev za skladbo (meni desno od ⚙): množitelja širine/višine, premik. */
+    --W: calc(var(--bd-w) * var(--bd-ws, 1));
+    --H: calc(var(--bd-w) / 1.2 * var(--bd-hs, 1));
+    /* Širina, pri kateri video (sredinskih 50 %) zapolni okno v obeh smereh. */
+    --CW: max(var(--W), calc(var(--H) * 1.2));
+    left: calc(var(--bd-tx, 600px) / 2 - var(--W) / 2 + var(--bd-dx, 0vw));
+    top: calc(9vh + var(--bd-dy, 0vh));
     /* Sredinskih 50 % videa: video (s povečavo 1,35 proti naslovu YouTuba) je širok
        2 × okno — levih in desnih 25 % odrezanih; višina = širina / 1,2. */
-    width: var(--bd-w);
-    height: calc(var(--bd-w) / 1.2);
+    width: var(--W);
+    height: var(--H);
     overflow: hidden;
     z-index: 5;
     transition: opacity 0.7s;
@@ -411,7 +416,7 @@ span[data-chord-name] {
     -webkit-mask-composite: source-in;
   }
   [data-yt-backdrop][data-playing="true"] { opacity: var(--bd-opacity, 0.05); }
-  [data-yt-backdrop] iframe { position: absolute; left: -24%; top: 0; width: 148%; height: 100%; transform: scale(1.35); }
+  [data-yt-backdrop] iframe { position: absolute; left: calc((var(--W) - var(--CW) * 1.48) / 2); top: calc((var(--H) - var(--CW) / 1.2) / 2); width: calc(var(--CW) * 1.48); height: calc(var(--CW) / 1.2); transform: scale(1.35); }
 }
 
 /* Sam Špili, plošča: "Sij" okrog plošče rahlo diha. */

@@ -69,13 +69,27 @@ function loadYouTubeApi(): Promise<YTNamespace> {
 // video, ko je zaklenjen lyric video). Sledi uri glavnega predvajalnika (clockRef =
 // ssClockRef iz ChordsViewer): ob predvajanju skoči na čas + offset, ob pavzi se ustavi,
 // ob odmiku > 0,6 s se poravna. Postavitev kot [data-yt-backdrop] v globals.css.
+// Postavitev videa v ozadju za skladbo (songs.backdrop_video.layout): ws/hs = množitelj
+// širine/višine okna, dx = premik v vw, dy = premik v vh (CSS v globals.css).
+export type BackdropLayout = { ws?: number; hs?: number; dx?: number; dy?: number };
+export function backdropLayoutVars(l?: BackdropLayout | null): Record<string, string> {
+  return {
+    "--bd-ws": String(l?.ws ?? 1),
+    "--bd-hs": String(l?.hs ?? 1),
+    "--bd-dx": `${l?.dx ?? 0}vw`,
+    "--bd-dy": `${l?.dy ?? 0}vh`,
+  };
+}
+
 export function BackdropVideo({
   videoId,
   offset = 0,
   opacity,
   right,
   clockRef,
+  layout,
 }: {
+  layout?: BackdropLayout | null;
   videoId: string;
   offset?: number;
   opacity: number;
@@ -135,7 +149,7 @@ export function BackdropVideo({
       aria-hidden
       data-yt-backdrop=""
       data-playing={playing ? "true" : "false"}
-      style={{ "--bd-tx": `${right ?? 600}px`, "--bd-opacity": opacity } as React.CSSProperties}
+      style={{ "--bd-tx": `${right ?? 600}px`, "--bd-opacity": opacity, ...backdropLayoutVars(layout) } as React.CSSProperties}
     />
   );
 }
@@ -232,7 +246,9 @@ export default function YouTubeMiniPlayer({
   backdropRight = null,
   backdropOpacity = 0.05,
   backdropHost = null,
+  backdropLayout = null,
 }: {
+  backdropLayout?: BackdropLayout | null;
   // Kam (portal) postaviti video ozadja — zunaj zgornjih vrstic, da je viden tudi v celozaslonskem načinu.
   backdropHost?: HTMLElement | null;
   // Vidnost videa v ozadju med predvajanjem (0–1, ⚙ → Tema → Tema skladbe).
@@ -864,7 +880,7 @@ export default function YouTubeMiniPlayer({
           data-playing={playing ? "true" : "false"}
           style={
             backdrop && !videoVisible
-              ? ({ "--bd-tx": `${backdropRight ?? 600}px`, "--bd-opacity": backdropOpacity } as React.CSSProperties)
+              ? ({ "--bd-tx": `${backdropRight ?? 600}px`, "--bd-opacity": backdropOpacity, ...backdropLayoutVars(backdropLayout) } as React.CSSProperties)
               : undefined
           }
         />

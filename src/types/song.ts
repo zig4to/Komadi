@@ -75,7 +75,8 @@ export interface Song {
   // Lastna tema skladbe: črna podlaga + skoraj prozorna slika v ozadju (0048_add_song_theme.sql).
   song_theme?: { image: string } | null;
   // Uradni video kot prosojno ozadje levo od besedila (0049_add_backdrop_video.sql).
-  backdrop_video?: { videoId: string; offset?: number } | null;
+  // layout: ročna postavitev okna (množitelja širine/višine, premik v vw/vh).
+  backdrop_video?: { videoId: string; offset?: number; layout?: { ws?: number; hs?: number; dx?: number; dy?: number } } | null;
   // Tempo za metronom (udarcev/min, scripts/fill-bpm.mjs iz zvoka, 0043_add_song_bpm.sql).
   bpm?: number | null;
   // Ročno preverjeno (0035_add_verification.sql): "Akordi v aplikaciji" so

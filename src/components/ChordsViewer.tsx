@@ -5,7 +5,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, use
 import { createPortal } from "react-dom";
 import AutoScrollControl from "@/components/AutoScrollControl";
 import ChordDiagram from "@/components/ChordDiagram";
-import YouTubeMiniPlayer, { BackdropVideo, youTubeVideoId, type PlayerController, VOLUME_KEY, readVolume } from "@/components/YouTubeMiniPlayer";
+import YouTubeMiniPlayer, { BackdropVideo, type BackdropLayout, youTubeVideoId, type PlayerController, VOLUME_KEY, readVolume } from "@/components/YouTubeMiniPlayer";
 import { enterLandscapeFullscreen, enterSamSpiliFullscreen, canBrowserFullscreen, hasSamSpili, isAppFullscreen, openChordsViewer, peekCarryFullscreen, setCarryFullscreen } from "@/lib/openChords";
 import {
   applyEditedText,
@@ -844,6 +844,45 @@ export default function ChordsViewer({
   // sicer bi premik gostitelja uničil predvajalnik, ki igra zvok.
   const backdropVideo = !!backdropCfg;
   const [backdropVis, setBackdropVis] = useState(() => readNumber(BACKDROP_VIS_KEY, BACKDROP_VIS_DEFAULT));
+  // Ročna postavitev okna videa za to skladbo (meni desno od ⚙), shranjena v
+  // songs.backdrop_video.layout — enaka za vse naprave.
+  const [bdLayout, setBdLayout] = useState<BackdropLayout>(() => song.backdrop_video?.layout ?? {});
+  // Meni je portal s fiksnim položajem (orodna vrstica ima overflow-hidden in zoom).
+  const [bdMenuPos, setBdMenuPos] = useState<{ top: number; right: number } | null>(null);
+  const bdMenuOpen = bdMenuPos !== null;
+  const setBdMenuOpen = (open: boolean) => {
+    if (!open) return setBdMenuPos(null);
+    const r = bdMenuRef.current?.getBoundingClientRect();
+    if (r) setBdMenuPos({ top: r.bottom + 8, right: Math.max(8, window.innerWidth - r.right) });
+  };
+  const bdMenuRef = useRef<HTMLDivElement>(null);
+  const bdPanelRef = useRef<HTMLDivElement>(null);
+  const bdSaveRef = useRef<number | null>(null);
+  const changeBdLayout = (patch: (l: BackdropLayout) => BackdropLayout) => {
+    setBdLayout((prev) => {
+      const next = patch(prev);
+      if (bdSaveRef.current) window.clearTimeout(bdSaveRef.current);
+      bdSaveRef.current = window.setTimeout(() => {
+        const bv = song.backdrop_video;
+        if (!bv) return;
+        supabase.from("songs").update({ backdrop_video: { ...bv, layout: next } }).eq("id", song.id).then(() => {});
+      }, 700);
+      return next;
+    });
+  };
+  const BD_SIZE_STEP = 0.1;
+  const BD_MOVE_STEP = 2;
+  const bdClamp = (v: number, lo: number, hi: number) => Math.round(Math.min(hi, Math.max(lo, v)) * 100) / 100;
+  useEffect(() => {
+    if (!bdMenuOpen) return;
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!bdMenuRef.current?.contains(t) && !bdPanelRef.current?.contains(t)) setBdPanelClosed();
+    };
+    const setBdPanelClosed = () => setBdMenuPos(null);
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [bdMenuOpen]);
   useEffect(() => writeNumber(BACKDROP_VIS_KEY, backdropVis), [backdropVis]);
   const songThemeImage = song.song_theme?.image && songThemeLayout !== 2 ? song.song_theme.image : null;
   const theme = useAppTheme
@@ -1634,6 +1673,7 @@ export default function ChordsViewer({
     setThemeMenuPos({ top: r.top, left: Math.max(8, r.left - 12 - 288), maxHeight: window.innerHeight - r.top - 8 });
   };
   useBackableOpen(themeMenuPos !== null, closeThemeMenu);
+  useBackableOpen(bdMenuOpen, () => setBdMenuOpen(false));
   useEffect(() => {
     if (!themeMenuPos) return;
     const onDown = (e: PointerEvent) => {
@@ -5380,13 +5420,14 @@ export default function ChordsViewer({
         {/* Test: drug video kot ozadje — v tej vrstici (isti zoom kot ozadje iz predvajalnika). */}
         {backdropCfg?.videoId && backdropShown && backdropHost &&
           createPortal(
-            <BackdropVideo videoId={backdropCfg.videoId} offset={backdropCfg.offset} opacity={backdropVis} right={backdropRight} clockRef={ssClockRef} />,
+            <BackdropVideo videoId={backdropCfg.videoId} offset={backdropCfg.offset} opacity={backdropVis} right={backdropRight} clockRef={ssClockRef} layout={bdLayout} />,
             backdropHost,
           )}
         {/* Tudi brez kandidatov: v izbirniku posnetka lahko prilepiš povezavo. */}
         <YouTubeMiniPlayer
             backdrop={backdropVideo && !backdropCfg?.videoId}
             backdropRight={backdropRight}
+            backdropLayout={bdLayout}
             backdropOpacity={backdropShown ? backdropVis : 0}
             backdropHost={backdropHost}
             videoIds={offsetLocked && lockedVideo ? [lockedVideo] : videoIds}
@@ -6038,6 +6079,68 @@ export default function ChordsViewer({
                   {!backdropOn && <path d="M3 3l18 18" />}
                 </svg>
               </button>
+            )}
+            {/* Postavitev videa v ozadju za to skladbo: velikost in položaj okna. */}
+            {backdropCfg && song.backdrop_video && (
+              <div ref={bdMenuRef} className="relative hidden lg:block">
+                <button
+                  type="button"
+                  onClick={() => setBdMenuOpen(!bdMenuOpen)}
+                  aria-expanded={bdMenuOpen}
+                  aria-label="Velikost in položaj videa"
+                  title="Velikost in položaj videa"
+                  className={`flex h-[26px] w-[26px] items-center justify-center rounded-full border border-orange-400 dark:border-white/15 transition active:scale-95 ${
+                    bdMenuOpen ? "bg-orange-400/15 text-amber-400" : "text-neutral-200 hover:text-white"
+                  }`}
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="M8 12h8M12 8v8M10 10l-2 2 2 2M14 10l2 2-2 2" />
+                  </svg>
+                </button>
+                {bdMenuOpen && (() => {
+                  const btn = "flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 text-neutral-100 transition hover:border-orange-400 hover:text-amber-300 active:scale-95";
+                  const arrow = (d: string) => (
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d={d} /></svg>
+                  );
+                  const L = "M15 6l-6 6 6 6", R = "M9 6l6 6-6 6", U = "M6 15l6-6 6 6", D = "M6 9l6 6 6-6";
+                  const pad = (items: [string, string, () => void][]) => (
+                    <div className="grid grid-cols-3 gap-1">
+                      <span />{(() => { const [d, t, f] = items[0]; return <button type="button" title={t} aria-label={t} onClick={f} className={btn}>{arrow(d)}</button>; })()}<span />
+                      {items.slice(1, 3).map(([d, t, f], k) => (
+                        <button key={t} type="button" title={t} aria-label={t} onClick={f} className={`${btn} ${k === 1 ? "col-start-3" : ""}`}>{arrow(d)}</button>
+                      ))}
+                      <span />{(() => { const [d, t, f] = items[3]; return <button type="button" title={t} aria-label={t} onClick={f} className={btn}>{arrow(d)}</button>; })()}<span />
+                    </div>
+                  );
+                  const size = (k: "ws" | "hs", dir: number) => () => changeBdLayout((l) => ({ ...l, [k]: bdClamp((l[k] ?? 1) + dir * BD_SIZE_STEP, 0.4, 2.5) }));
+                  const move = (k: "dx" | "dy", dir: number) => () => changeBdLayout((l) => ({ ...l, [k]: bdClamp((l[k] ?? 0) + dir * BD_MOVE_STEP, -60, 60) }));
+                  return (
+                    createPortal(<div ref={bdPanelRef} data-view-portal style={{ top: bdMenuPos!.top, right: bdMenuPos!.right }} className="animate-chords-drop fixed z-[300] w-max rounded-xl border border-white/15 bg-neutral-900/95 p-3 font-sans text-neutral-100 shadow-2xl shadow-black/60 backdrop-blur-xl">
+                      <div className="flex gap-5">
+                        <div className="flex flex-col items-center gap-2">
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-orange-400">Velikost</span>
+                          {pad([[U, "Višje okno", size("hs", 1)], [L, "Ožje okno", size("ws", -1)], [R, "Širše okno", size("ws", 1)], [D, "Nižje okno", size("hs", -1)]])}
+                          <span className="text-[11px] tabular-nums text-neutral-400">{Math.round((bdLayout.ws ?? 1) * 100)} × {Math.round((bdLayout.hs ?? 1) * 100)} %</span>
+                        </div>
+                        <div className="flex flex-col items-center gap-2">
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-orange-400">Položaj</span>
+                          {pad([[U, "Premakni gor", move("dy", -1)], [L, "Premakni levo", move("dx", -1)], [R, "Premakni desno", move("dx", 1)], [D, "Premakni dol", move("dy", 1)]])}
+                          <span className="text-[11px] tabular-nums text-neutral-400">{bdLayout.dx ?? 0} / {bdLayout.dy ?? 0}</span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => changeBdLayout(() => ({}))}
+                        className="mt-3 w-full rounded-lg border border-white/15 py-1.5 text-xs text-neutral-300 transition hover:border-orange-400 hover:text-amber-300"
+                      >
+                        Ponastavi
+                      </button>
+                      <p className="mt-2 max-w-56 text-[11px] text-neutral-500">Shrani se za to skladbo, na vseh napravah.</p>
+                    </div>, document.body)
+                  );
+                })()}
+              </div>
             )}
           </div>
         </div>
