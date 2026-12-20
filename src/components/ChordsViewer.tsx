@@ -74,7 +74,10 @@ export type SharedViewProp =
 // velikost pisave, samodejno pomikanje (AutoScrollControl). Dodatna možnost
 // ob obstoječih povezavah/PDF v ChordsButtons.tsx, ne nadomestilo.
 
-const FONT_KEY = "komadi:chords:font";
+// Računalnik ima od 2026-12-20 svoj ključ (privzeto 20 px), telefon ostane na starem (15 px).
+const isDesktopFont = () =>
+  typeof window !== "undefined" && window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches;
+const fontKey = () => (isDesktopFont() ? "komadi:chords:font2" : "komadi:chords:font");
 // Računalnik: ročna velikost orodne vrstice (zoom), samo ob odprtem Impro; brez
 // ključa = samodejno. Brez Impro je velikost vedno samodejna (fitToolbar).
 const TOOLBAR_SCALE_KEY = "komadi:chords:toolbarScaleImpro";
@@ -560,7 +563,7 @@ export default function ChordsViewer({
   const remote = follower ? remoteState : null;
   const scrollRef = useRef<HTMLDivElement>(null);
   const [semitones, setSemitones] = useState(() => readNumber(transposeKey(song.id), 0));
-  const [fontSize, setFontSize] = useState(() => readNumber(FONT_KEY, 15));
+  const [fontSize, setFontSize] = useState(() => readNumber(fontKey(), isDesktopFont() ? 20 : 15));
   // Zapis akordov; po shranjevanju iz urejevalnika ("Uredi") takoj nova
   // različica (globalni songs v Dashboard.tsx posodobi realtime).
   const [chordsText, setChordsText] = useState(song.chords_text ?? "");
@@ -645,7 +648,7 @@ export default function ChordsViewer({
   }, []);
 
   useEffect(() => writeNumber(transposeKey(song.id), semitones), [song.id, semitones]);
-  useEffect(() => writeNumber(FONT_KEY, fontSize), [fontSize]);
+  useEffect(() => writeNumber(fontKey(), fontSize), [fontSize]);
   // Ob spremembi pisave za trenutek pokaže velikost spodaj levo (neposredno v DOM,
   // brez stanja — ob odprtju se ne pokaže).
   const fontBadgeRef = useRef<HTMLDivElement>(null);

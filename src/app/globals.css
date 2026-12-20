@@ -400,8 +400,9 @@ span[data-chord-name] {
     --H: calc(var(--bd-w) / 1.2 * var(--bd-hs, 1));
     /* Širina, pri kateri video (sredinskih 50 %) zapolni okno v obeh smereh. */
     --CW: max(var(--W), calc(var(--H) * 1.2));
-    left: calc(var(--bd-tx, 600px) / 2 - var(--W) / 2 + var(--bd-dx, 0vw));
-    top: calc(9vh + var(--bd-dy, 0vh));
+    /* Privzeto 6vw levo in 9vh niže od sredine (povprečje ročnih premikov, 2026-12-20). */
+    left: calc(var(--bd-tx, 600px) / 2 - var(--W) / 2 - 6vw + var(--bd-dx, 0vw));
+    top: calc(18vh + var(--bd-dy, 0vh));
     /* Sredinskih 50 % videa: video (s povečavo 1,35 proti naslovu YouTuba) je širok
        2 × okno — levih in desnih 25 % odrezanih; višina = širina / 1,2. */
     width: var(--W);
