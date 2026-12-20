@@ -2808,36 +2808,36 @@
     "t": 0.3,
     "line": -1,
     "ahead": -1,
-    "chord": "1:0",
-    "chordPhone": "1:0"
+    "chord": "1:1",
+    "chordPhone": "1:1"
    },
    {
     "t": 2.2,
     "line": -1,
     "ahead": -1,
-    "chord": "1:1",
-    "chordPhone": "1:1"
+    "chord": "1:3",
+    "chordPhone": "1:3"
    },
    {
     "t": 4.1,
     "line": -1,
     "ahead": -1,
-    "chord": "1:2",
-    "chordPhone": "1:2"
+    "chord": "1:5",
+    "chordPhone": "1:5"
    },
    {
     "t": 6,
     "line": -1,
     "ahead": -1,
-    "chord": "1:3",
-    "chordPhone": "1:3"
+    "chord": "1:7",
+    "chordPhone": "1:7"
    },
    {
     "t": 7.3,
     "line": 4,
     "ahead": -1,
-    "chord": "1:3",
-    "chordPhone": "1:3"
+    "chord": "1:7",
+    "chordPhone": "1:7"
    },
    {
     "t": 8.3,
@@ -3060,43 +3060,43 @@
     "t": 82.8,
     "line": -1,
     "ahead": -1,
-    "chord": "45:0",
-    "chordPhone": "45:0"
+    "chord": "45:1",
+    "chordPhone": "45:1"
    },
    {
     "t": 84.7,
     "line": -1,
     "ahead": -1,
-    "chord": "45:1",
-    "chordPhone": "45:1"
+    "chord": "45:3",
+    "chordPhone": "45:3"
    },
    {
     "t": 85.7,
     "line": -1,
     "ahead": 48,
-    "chord": "45:1",
-    "chordPhone": "45:1"
+    "chord": "45:3",
+    "chordPhone": "45:3"
    },
    {
     "t": 86.6,
     "line": -1,
     "ahead": 48,
-    "chord": "45:2",
-    "chordPhone": "45:2"
+    "chord": "45:5",
+    "chordPhone": "45:5"
    },
    {
     "t": 88.5,
     "line": -1,
     "ahead": 48,
-    "chord": "45:3",
-    "chordPhone": "45:3"
+    "chord": "45:7",
+    "chordPhone": "45:7"
    },
    {
     "t": 89.8,
     "line": 48,
     "ahead": -1,
-    "chord": "45:3",
-    "chordPhone": "45:3"
+    "chord": "45:7",
+    "chordPhone": "45:7"
    },
    {
     "t": 90.8,
@@ -3396,15 +3396,15 @@
     "t": 204.7,
     "line": 105,
     "ahead": -1,
-    "chord": "108:0",
-    "chordPhone": "108:0"
+    "chord": "108:1",
+    "chordPhone": "108:1"
    },
    {
     "t": 205.2,
     "line": -1,
     "ahead": -1,
-    "chord": "108:0",
-    "chordPhone": "108:0"
+    "chord": "108:1",
+    "chordPhone": "108:1"
    },
    {
     "t": 211.5,
@@ -26227,14 +26227,14 @@
     "chordPhone": "1:0"
    },
    {
-    "t": 2.1,
+    "t": 1.8,
     "line": -1,
     "ahead": -1,
     "chord": "1:1",
     "chordPhone": "1:1"
    },
    {
-    "t": 2.8,
+    "t": 2.5,
     "line": -1,
     "ahead": -1,
     "chord": "1:2",
@@ -26244,18 +26244,11 @@
     "t": 3,
     "line": 4,
     "ahead": -1,
-    "chord": "1:2",
-    "chordPhone": "1:2"
-   },
-   {
-    "t": 3.2,
-    "line": 4,
-    "ahead": -1,
     "chord": "1:3",
     "chordPhone": "1:3"
    },
    {
-    "t": 3.6,
+    "t": 3.4,
     "line": 4,
     "ahead": -1,
     "chord": "1:4",
@@ -26269,7 +26262,7 @@
     "chordPhone": "1:4"
    },
    {
-    "t": 7.6,
+    "t": 7.4,
     "line": 5,
     "ahead": -1,
     "chord": "",
@@ -26566,99 +26559,99 @@
     "t": 131.8,
     "line": -1,
     "ahead": -1,
-    "chord": "60:0",
-    "chordPhone": "60:0"
-   },
-   {
-    "t": 133.3,
-    "line": -1,
-    "ahead": -1,
     "chord": "60:1",
     "chordPhone": "60:1"
    },
    {
-    "t": 134.8,
-    "line": -1,
-    "ahead": -1,
-    "chord": "60:2",
-    "chordPhone": "60:2"
-   },
-   {
-    "t": 136.3,
+    "t": 133.3,
     "line": -1,
     "ahead": -1,
     "chord": "60:3",
     "chordPhone": "60:3"
    },
    {
+    "t": 134.8,
+    "line": -1,
+    "ahead": -1,
+    "chord": "60:5",
+    "chordPhone": "60:5"
+   },
+   {
+    "t": 136.3,
+    "line": -1,
+    "ahead": -1,
+    "chord": "60:7",
+    "chordPhone": "60:7"
+   },
+   {
     "t": 137.9,
     "line": -1,
     "ahead": -1,
-    "chord": "61:0",
-    "chordPhone": "61:0"
+    "chord": "61:1",
+    "chordPhone": "61:1"
    },
    {
     "t": 139.4,
     "line": -1,
     "ahead": -1,
-    "chord": "61:1",
-    "chordPhone": "61:1"
+    "chord": "61:3",
+    "chordPhone": "61:3"
    },
    {
     "t": 140.1,
-    "line": -1,
-    "ahead": 65,
-    "chord": "61:1",
-    "chordPhone": "61:1"
-   },
-   {
-    "t": 140.9,
-    "line": -1,
-    "ahead": 65,
-    "chord": "61:2",
-    "chordPhone": "61:2"
-   },
-   {
-    "t": 142.4,
     "line": -1,
     "ahead": 65,
     "chord": "61:3",
     "chordPhone": "61:3"
    },
    {
-    "t": 143.9,
+    "t": 140.9,
     "line": -1,
     "ahead": 65,
-    "chord": "62:0",
-    "chordPhone": "62:0"
+    "chord": "61:5",
+    "chordPhone": "61:5"
    },
    {
-    "t": 145.5,
+    "t": 142.4,
+    "line": -1,
+    "ahead": 65,
+    "chord": "61:7",
+    "chordPhone": "61:7"
+   },
+   {
+    "t": 143.9,
     "line": -1,
     "ahead": 65,
     "chord": "62:1",
     "chordPhone": "62:1"
    },
    {
+    "t": 145.5,
+    "line": -1,
+    "ahead": 65,
+    "chord": "62:3",
+    "chordPhone": "62:3"
+   },
+   {
     "t": 147,
     "line": -1,
     "ahead": 65,
-    "chord": "62:2",
-    "chordPhone": "62:2"
+    "chord": "62:5",
+    "chordPhone": "62:5"
    },
    {
     "t": 148.5,
     "line": -1,
     "ahead": 65,
-    "chord": "62:3",
-    "chordPhone": "62:3"
+    "chord": "62:7",
+    "chordPhone": "62:7"
    },
    {
     "t": 150.2,
     "line": 65,
     "ahead": -1,
-    "chord": "62:3",
-    "chordPhone": "62:3"
+    "chord": "62:7",
+    "chordPhone": "62:7"
    },
    {
     "t": 150.4,
@@ -52856,36 +52849,36 @@
     "t": 0.2,
     "line": -1,
     "ahead": -1,
-    "chord": "1:0",
-    "chordPhone": "1:0"
+    "chord": "1:1",
+    "chordPhone": "1:1"
    },
    {
     "t": 4.2,
     "line": -1,
     "ahead": -1,
-    "chord": "1:1",
-    "chordPhone": "1:1"
+    "chord": "1:3",
+    "chordPhone": "1:3"
    },
    {
     "t": 7.6,
     "line": -1,
     "ahead": -1,
-    "chord": "1:2",
-    "chordPhone": "1:2"
+    "chord": "1:5",
+    "chordPhone": "1:5"
    },
    {
     "t": 11.2,
     "line": -1,
     "ahead": -1,
-    "chord": "1:3",
-    "chordPhone": "1:3"
+    "chord": "1:7",
+    "chordPhone": "1:7"
    },
    {
     "t": 13.8,
     "line": 4,
     "ahead": -1,
-    "chord": "1:3",
-    "chordPhone": "1:3"
+    "chord": "1:7",
+    "chordPhone": "1:7"
    },
    {
     "t": 14,
@@ -53171,71 +53164,71 @@
     "t": 74.8,
     "line": -1,
     "ahead": -1,
-    "chord": "23:0",
-    "chordPhone": "23:0"
+    "chord": "23:1",
+    "chordPhone": "23:1"
    },
    {
     "t": 78.4,
     "line": -1,
     "ahead": -1,
-    "chord": "23:1",
-    "chordPhone": "23:1"
+    "chord": "23:3",
+    "chordPhone": "23:3"
    },
    {
     "t": 82,
     "line": -1,
     "ahead": -1,
-    "chord": "23:2",
-    "chordPhone": "23:2"
+    "chord": "23:5",
+    "chordPhone": "23:5"
    },
    {
     "t": 85.5,
     "line": -1,
     "ahead": -1,
-    "chord": "23:3",
-    "chordPhone": "23:3"
+    "chord": "23:7",
+    "chordPhone": "23:7"
    },
    {
     "t": 87,
     "line": -1,
     "ahead": 27,
-    "chord": "23:3",
-    "chordPhone": "23:3"
+    "chord": "23:7",
+    "chordPhone": "23:7"
    },
    {
     "t": 89.1,
-    "line": -1,
-    "ahead": 27,
-    "chord": "24:0",
-    "chordPhone": "24:0"
-   },
-   {
-    "t": 92.7,
     "line": -1,
     "ahead": 27,
     "chord": "24:1",
     "chordPhone": "24:1"
    },
    {
+    "t": 92.7,
+    "line": -1,
+    "ahead": 27,
+    "chord": "24:3",
+    "chordPhone": "24:3"
+   },
+   {
     "t": 96.3,
     "line": -1,
     "ahead": 27,
-    "chord": "24:2",
-    "chordPhone": "24:2"
+    "chord": "24:5",
+    "chordPhone": "24:5"
    },
    {
     "t": 99.9,
     "line": -1,
     "ahead": 27,
-    "chord": "24:3",
-    "chordPhone": "24:3"
+    "chord": "24:7",
+    "chordPhone": "24:7"
    },
    {
     "t": 101.6,
     "line": 27,
     "ahead": -1,
-    "chord": "24:3",
-    "chordPhone": "24:3"
+    "chord": "24:7",
+    "chordPhone": "24:7"
    },
    {
     "t": 101.8,
@@ -57803,113 +57796,113 @@
     "t": 0.3,
     "line": -1,
     "ahead": -1,
-    "chord": "1:0",
-    "chordPhone": "1:0"
-   },
-   {
-    "t": 1,
-    "line": -1,
-    "ahead": -1,
     "chord": "1:1",
     "chordPhone": "1:1"
    },
    {
-    "t": 2,
-    "line": -1,
-    "ahead": -1,
-    "chord": "1:2",
-    "chordPhone": "1:2"
-   },
-   {
-    "t": 2.9,
+    "t": 1,
     "line": -1,
     "ahead": -1,
     "chord": "1:3",
     "chordPhone": "1:3"
    },
    {
+    "t": 2,
+    "line": -1,
+    "ahead": -1,
+    "chord": "1:5",
+    "chordPhone": "1:5"
+   },
+   {
+    "t": 2.9,
+    "line": -1,
+    "ahead": -1,
+    "chord": "1:7",
+    "chordPhone": "1:7"
+   },
+   {
     "t": 3.3,
     "line": -1,
     "ahead": -1,
-    "chord": "1:4",
-    "chordPhone": "1:4"
+    "chord": "1:9",
+    "chordPhone": "1:9"
    },
    {
     "t": 3.8,
-    "line": -1,
-    "ahead": -1,
-    "chord": "2:0",
-    "chordPhone": "2:0"
-   },
-   {
-    "t": 4.7,
     "line": -1,
     "ahead": -1,
     "chord": "2:1",
     "chordPhone": "2:1"
    },
    {
+    "t": 4.7,
+    "line": -1,
+    "ahead": -1,
+    "chord": "2:3",
+    "chordPhone": "2:3"
+   },
+   {
     "t": 5.6,
     "line": -1,
     "ahead": -1,
-    "chord": "2:2",
-    "chordPhone": "2:2"
+    "chord": "2:5",
+    "chordPhone": "2:5"
    },
    {
     "t": 7.4,
-    "line": -1,
-    "ahead": -1,
-    "chord": "3:0",
-    "chordPhone": "3:0"
-   },
-   {
-    "t": 8.3,
     "line": -1,
     "ahead": -1,
     "chord": "3:1",
     "chordPhone": "3:1"
    },
    {
-    "t": 9.2,
-    "line": -1,
-    "ahead": -1,
-    "chord": "3:2",
-    "chordPhone": "3:2"
-   },
-   {
-    "t": 10.1,
+    "t": 8.3,
     "line": -1,
     "ahead": -1,
     "chord": "3:3",
     "chordPhone": "3:3"
    },
    {
+    "t": 9.2,
+    "line": -1,
+    "ahead": -1,
+    "chord": "3:5",
+    "chordPhone": "3:5"
+   },
+   {
+    "t": 10.1,
+    "line": -1,
+    "ahead": -1,
+    "chord": "3:7",
+    "chordPhone": "3:7"
+   },
+   {
     "t": 10.5,
     "line": -1,
     "ahead": -1,
-    "chord": "3:4",
-    "chordPhone": "3:4"
+    "chord": "3:9",
+    "chordPhone": "3:9"
    },
    {
     "t": 11.2,
-    "line": -1,
-    "ahead": -1,
-    "chord": "4:0",
-    "chordPhone": "4:0"
-   },
-   {
-    "t": 11.9,
     "line": -1,
     "ahead": -1,
     "chord": "4:1",
     "chordPhone": "4:1"
    },
    {
+    "t": 11.9,
+    "line": -1,
+    "ahead": -1,
+    "chord": "4:3",
+    "chordPhone": "4:3"
+   },
+   {
     "t": 12.8,
     "line": -1,
     "ahead": -1,
-    "chord": "4:2",
-    "chordPhone": "4:2"
+    "chord": "4:5",
+    "chordPhone": "4:5"
    },
    {
     "t": 14,
@@ -63630,50 +63623,50 @@
     "t": 123.8,
     "line": -1,
     "ahead": -1,
-    "chord": "44:0",
-    "chordPhone": "44:0"
-   },
-   {
-    "t": 127.5,
-    "line": -1,
-    "ahead": -1,
     "chord": "44:1",
     "chordPhone": "44:1"
    },
    {
-    "t": 131.3,
-    "line": -1,
-    "ahead": -1,
-    "chord": "44:2",
-    "chordPhone": "44:2"
-   },
-   {
-    "t": 135.2,
+    "t": 127.5,
     "line": -1,
     "ahead": -1,
     "chord": "44:3",
     "chordPhone": "44:3"
    },
    {
-    "t": 139.1,
-    "line": -1,
-    "ahead": -1,
-    "chord": "44:4",
-    "chordPhone": "44:4"
-   },
-   {
-    "t": 143,
+    "t": 131.3,
     "line": -1,
     "ahead": -1,
     "chord": "44:5",
     "chordPhone": "44:5"
    },
    {
+    "t": 135.2,
+    "line": -1,
+    "ahead": -1,
+    "chord": "44:7",
+    "chordPhone": "44:7"
+   },
+   {
+    "t": 139.1,
+    "line": -1,
+    "ahead": -1,
+    "chord": "44:9",
+    "chordPhone": "44:9"
+   },
+   {
+    "t": 143,
+    "line": -1,
+    "ahead": -1,
+    "chord": "44:11",
+    "chordPhone": "44:11"
+   },
+   {
     "t": 146.9,
     "line": -1,
     "ahead": -1,
-    "chord": "44:6",
-    "chordPhone": "44:6"
+    "chord": "44:13",
+    "chordPhone": "44:13"
    },
    {
     "t": 150.9,
@@ -65361,6 +65354,523 @@
    }
   ]
  },
+ "157a99ca-bbca-4ba3-9f01-dcf8393547bf": {
+  "title": "Lačni Franz - Zadnja večerja",
+  "issues": [],
+  "changes": [
+   {
+    "t": 0,
+    "line": -1,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 11.4,
+    "line": 1,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 15,
+    "line": 2,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 19.6,
+    "line": 3,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 25.6,
+    "line": 4,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 29.5,
+    "line": 5,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 35.3,
+    "line": 6,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 41.4,
+    "line": 9,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 46.3,
+    "line": 10,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 51,
+    "line": 11,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 55.6,
+    "line": 12,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 59.8,
+    "line": 14,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 64.6,
+    "line": 15,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 69.2,
+    "line": 16,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 74.2,
+    "line": 17,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 78,
+    "line": 20,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 82.6,
+    "line": 21,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 86.3,
+    "line": 22,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 93,
+    "line": 23,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 97.5,
+    "line": 24,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 101.2,
+    "line": 25,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 108.7,
+    "line": 28,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 113.3,
+    "line": 29,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 117.5,
+    "line": 30,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 122.4,
+    "line": 31,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 126.5,
+    "line": 33,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 131.2,
+    "line": 34,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 136.2,
+    "line": 35,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 141.5,
+    "line": 36,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 144.6,
+    "line": -1,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 145.3,
+    "line": -1,
+    "ahead": -1,
+    "chord": "39:1",
+    "chordPhone": "39:1"
+   },
+   {
+    "t": 147.6,
+    "line": -1,
+    "ahead": -1,
+    "chord": "39:3",
+    "chordPhone": "39:3"
+   },
+   {
+    "t": 149.9,
+    "line": -1,
+    "ahead": -1,
+    "chord": "39:5",
+    "chordPhone": "39:5"
+   },
+   {
+    "t": 152.1,
+    "line": -1,
+    "ahead": -1,
+    "chord": "39:7",
+    "chordPhone": "39:7"
+   },
+   {
+    "t": 154.4,
+    "line": -1,
+    "ahead": -1,
+    "chord": "40:1",
+    "chordPhone": "40:1"
+   },
+   {
+    "t": 156.7,
+    "line": -1,
+    "ahead": -1,
+    "chord": "40:3",
+    "chordPhone": "40:3"
+   },
+   {
+    "t": 158.9,
+    "line": -1,
+    "ahead": -1,
+    "chord": "40:5",
+    "chordPhone": "40:5"
+   },
+   {
+    "t": 159.9,
+    "line": -1,
+    "ahead": 45,
+    "chord": "40:5",
+    "chordPhone": "40:5"
+   },
+   {
+    "t": 161.2,
+    "line": -1,
+    "ahead": 45,
+    "chord": "40:7",
+    "chordPhone": "40:7"
+   },
+   {
+    "t": 163.4,
+    "line": -1,
+    "ahead": 45,
+    "chord": "41:1",
+    "chordPhone": "41:1"
+   },
+   {
+    "t": 164.6,
+    "line": -1,
+    "ahead": 45,
+    "chord": "41:3",
+    "chordPhone": "41:3"
+   },
+   {
+    "t": 165.7,
+    "line": -1,
+    "ahead": 45,
+    "chord": "41:5",
+    "chordPhone": "41:5"
+   },
+   {
+    "t": 167.9,
+    "line": -1,
+    "ahead": 45,
+    "chord": "41:7",
+    "chordPhone": "41:7"
+   },
+   {
+    "t": 170.2,
+    "line": -1,
+    "ahead": 45,
+    "chord": "41:9",
+    "chordPhone": "41:9"
+   },
+   {
+    "t": 171.4,
+    "line": -1,
+    "ahead": 45,
+    "chord": "41:11",
+    "chordPhone": "41:11"
+   },
+   {
+    "t": 172.4,
+    "line": -1,
+    "ahead": 45,
+    "chord": "41:13",
+    "chordPhone": "41:13"
+   },
+   {
+    "t": 175.8,
+    "line": 45,
+    "ahead": -1,
+    "chord": "41:13",
+    "chordPhone": "41:13"
+   },
+   {
+    "t": 176.4,
+    "line": 45,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 179.6,
+    "line": 46,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 184.3,
+    "line": 47,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 190.4,
+    "line": 48,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 194.5,
+    "line": 49,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 200,
+    "line": 50,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 205.3,
+    "line": -1,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   },
+   {
+    "t": 206.5,
+    "line": -1,
+    "ahead": -1,
+    "chord": "53:1",
+    "chordPhone": "53:1"
+   },
+   {
+    "t": 209,
+    "line": -1,
+    "ahead": -1,
+    "chord": "53:3",
+    "chordPhone": "53:3"
+   },
+   {
+    "t": 210.8,
+    "line": -1,
+    "ahead": -1,
+    "chord": "53:5",
+    "chordPhone": "53:5"
+   },
+   {
+    "t": 213.3,
+    "line": -1,
+    "ahead": -1,
+    "chord": "53:7",
+    "chordPhone": "53:7"
+   },
+   {
+    "t": 215.9,
+    "line": -1,
+    "ahead": -1,
+    "chord": "54:1",
+    "chordPhone": "54:1"
+   },
+   {
+    "t": 218.4,
+    "line": -1,
+    "ahead": -1,
+    "chord": "54:3",
+    "chordPhone": "54:3"
+   },
+   {
+    "t": 220.2,
+    "line": -1,
+    "ahead": -1,
+    "chord": "54:5",
+    "chordPhone": "54:5"
+   },
+   {
+    "t": 221.1,
+    "line": -1,
+    "ahead": -1,
+    "chord": "54:7",
+    "chordPhone": "54:7"
+   },
+   {
+    "t": 222.8,
+    "line": -1,
+    "ahead": -1,
+    "chord": "54:9",
+    "chordPhone": "54:9"
+   },
+   {
+    "t": 225.2,
+    "line": -1,
+    "ahead": -1,
+    "chord": "55:1",
+    "chordPhone": "55:1"
+   },
+   {
+    "t": 227.1,
+    "line": -1,
+    "ahead": -1,
+    "chord": "55:3",
+    "chordPhone": "55:3"
+   },
+   {
+    "t": 229.7,
+    "line": -1,
+    "ahead": -1,
+    "chord": "55:5",
+    "chordPhone": "55:5"
+   },
+   {
+    "t": 231.4,
+    "line": -1,
+    "ahead": -1,
+    "chord": "55:7",
+    "chordPhone": "55:7"
+   },
+   {
+    "t": 234,
+    "line": -1,
+    "ahead": -1,
+    "chord": "56:1",
+    "chordPhone": "56:1"
+   },
+   {
+    "t": 236.6,
+    "line": -1,
+    "ahead": -1,
+    "chord": "56:3",
+    "chordPhone": "56:3"
+   },
+   {
+    "t": 238.4,
+    "line": -1,
+    "ahead": -1,
+    "chord": "56:5",
+    "chordPhone": "56:5"
+   },
+   {
+    "t": 239.2,
+    "line": -1,
+    "ahead": -1,
+    "chord": "56:7",
+    "chordPhone": "56:7"
+   },
+   {
+    "t": 241,
+    "line": -1,
+    "ahead": -1,
+    "chord": "56:9",
+    "chordPhone": "56:9"
+   },
+   {
+    "t": 242.8,
+    "line": -1,
+    "ahead": -1,
+    "chord": "",
+    "chordPhone": ""
+   }
+  ]
+ },
  "a641e822-8aae-4faf-b481-7dda251330cc": {
   "title": "Zoran Predin - Zadnja večerja",
   "issues": [],
@@ -66494,523 +67004,6 @@
    },
    {
     "t": 291,
-    "line": -1,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   }
-  ]
- },
- "157a99ca-bbca-4ba3-9f01-dcf8393547bf": {
-  "title": "Lačni Franz - Zadnja večerja",
-  "issues": [],
-  "changes": [
-   {
-    "t": 0,
-    "line": -1,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 11.4,
-    "line": 1,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 15,
-    "line": 2,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 19.6,
-    "line": 3,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 25.6,
-    "line": 4,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 29.5,
-    "line": 5,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 35.3,
-    "line": 6,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 41.4,
-    "line": 9,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 46.3,
-    "line": 10,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 51,
-    "line": 11,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 55.6,
-    "line": 12,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 59.8,
-    "line": 14,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 64.6,
-    "line": 15,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 69.2,
-    "line": 16,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 74.2,
-    "line": 17,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 78,
-    "line": 20,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 82.6,
-    "line": 21,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 86.3,
-    "line": 22,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 93,
-    "line": 23,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 97.5,
-    "line": 24,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 101.2,
-    "line": 25,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 108.7,
-    "line": 28,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 113.3,
-    "line": 29,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 117.5,
-    "line": 30,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 122.4,
-    "line": 31,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 126.5,
-    "line": 33,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 131.2,
-    "line": 34,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 136.2,
-    "line": 35,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 141.5,
-    "line": 36,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 144.6,
-    "line": -1,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 145.3,
-    "line": -1,
-    "ahead": -1,
-    "chord": "39:1",
-    "chordPhone": "39:1"
-   },
-   {
-    "t": 147.6,
-    "line": -1,
-    "ahead": -1,
-    "chord": "39:3",
-    "chordPhone": "39:3"
-   },
-   {
-    "t": 149.9,
-    "line": -1,
-    "ahead": -1,
-    "chord": "39:5",
-    "chordPhone": "39:5"
-   },
-   {
-    "t": 152.1,
-    "line": -1,
-    "ahead": -1,
-    "chord": "39:7",
-    "chordPhone": "39:7"
-   },
-   {
-    "t": 154.4,
-    "line": -1,
-    "ahead": -1,
-    "chord": "40:1",
-    "chordPhone": "40:1"
-   },
-   {
-    "t": 156.7,
-    "line": -1,
-    "ahead": -1,
-    "chord": "40:3",
-    "chordPhone": "40:3"
-   },
-   {
-    "t": 158.9,
-    "line": -1,
-    "ahead": -1,
-    "chord": "40:5",
-    "chordPhone": "40:5"
-   },
-   {
-    "t": 159.9,
-    "line": -1,
-    "ahead": 45,
-    "chord": "40:5",
-    "chordPhone": "40:5"
-   },
-   {
-    "t": 161.2,
-    "line": -1,
-    "ahead": 45,
-    "chord": "40:7",
-    "chordPhone": "40:7"
-   },
-   {
-    "t": 163.4,
-    "line": -1,
-    "ahead": 45,
-    "chord": "41:1",
-    "chordPhone": "41:1"
-   },
-   {
-    "t": 164.6,
-    "line": -1,
-    "ahead": 45,
-    "chord": "41:3",
-    "chordPhone": "41:3"
-   },
-   {
-    "t": 165.7,
-    "line": -1,
-    "ahead": 45,
-    "chord": "41:5",
-    "chordPhone": "41:5"
-   },
-   {
-    "t": 167.9,
-    "line": -1,
-    "ahead": 45,
-    "chord": "41:7",
-    "chordPhone": "41:7"
-   },
-   {
-    "t": 170.2,
-    "line": -1,
-    "ahead": 45,
-    "chord": "41:9",
-    "chordPhone": "41:9"
-   },
-   {
-    "t": 171.4,
-    "line": -1,
-    "ahead": 45,
-    "chord": "41:11",
-    "chordPhone": "41:11"
-   },
-   {
-    "t": 172.4,
-    "line": -1,
-    "ahead": 45,
-    "chord": "41:13",
-    "chordPhone": "41:13"
-   },
-   {
-    "t": 175.8,
-    "line": 45,
-    "ahead": -1,
-    "chord": "41:13",
-    "chordPhone": "41:13"
-   },
-   {
-    "t": 176.4,
-    "line": 45,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 179.6,
-    "line": 46,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 184.3,
-    "line": 47,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 190.4,
-    "line": 48,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 194.5,
-    "line": 49,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 200,
-    "line": 50,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 205.3,
-    "line": -1,
-    "ahead": -1,
-    "chord": "",
-    "chordPhone": ""
-   },
-   {
-    "t": 206.5,
-    "line": -1,
-    "ahead": -1,
-    "chord": "53:1",
-    "chordPhone": "53:1"
-   },
-   {
-    "t": 209,
-    "line": -1,
-    "ahead": -1,
-    "chord": "53:3",
-    "chordPhone": "53:3"
-   },
-   {
-    "t": 210.8,
-    "line": -1,
-    "ahead": -1,
-    "chord": "53:5",
-    "chordPhone": "53:5"
-   },
-   {
-    "t": 213.3,
-    "line": -1,
-    "ahead": -1,
-    "chord": "53:7",
-    "chordPhone": "53:7"
-   },
-   {
-    "t": 215.9,
-    "line": -1,
-    "ahead": -1,
-    "chord": "54:1",
-    "chordPhone": "54:1"
-   },
-   {
-    "t": 218.4,
-    "line": -1,
-    "ahead": -1,
-    "chord": "54:3",
-    "chordPhone": "54:3"
-   },
-   {
-    "t": 220.2,
-    "line": -1,
-    "ahead": -1,
-    "chord": "54:5",
-    "chordPhone": "54:5"
-   },
-   {
-    "t": 221.1,
-    "line": -1,
-    "ahead": -1,
-    "chord": "54:7",
-    "chordPhone": "54:7"
-   },
-   {
-    "t": 222.8,
-    "line": -1,
-    "ahead": -1,
-    "chord": "54:9",
-    "chordPhone": "54:9"
-   },
-   {
-    "t": 225.2,
-    "line": -1,
-    "ahead": -1,
-    "chord": "55:1",
-    "chordPhone": "55:1"
-   },
-   {
-    "t": 227.1,
-    "line": -1,
-    "ahead": -1,
-    "chord": "55:3",
-    "chordPhone": "55:3"
-   },
-   {
-    "t": 229.7,
-    "line": -1,
-    "ahead": -1,
-    "chord": "55:5",
-    "chordPhone": "55:5"
-   },
-   {
-    "t": 231.4,
-    "line": -1,
-    "ahead": -1,
-    "chord": "55:7",
-    "chordPhone": "55:7"
-   },
-   {
-    "t": 234,
-    "line": -1,
-    "ahead": -1,
-    "chord": "56:1",
-    "chordPhone": "56:1"
-   },
-   {
-    "t": 236.6,
-    "line": -1,
-    "ahead": -1,
-    "chord": "56:3",
-    "chordPhone": "56:3"
-   },
-   {
-    "t": 238.4,
-    "line": -1,
-    "ahead": -1,
-    "chord": "56:5",
-    "chordPhone": "56:5"
-   },
-   {
-    "t": 239.2,
-    "line": -1,
-    "ahead": -1,
-    "chord": "56:7",
-    "chordPhone": "56:7"
-   },
-   {
-    "t": 241,
-    "line": -1,
-    "ahead": -1,
-    "chord": "56:9",
-    "chordPhone": "56:9"
-   },
-   {
-    "t": 242.8,
     "line": -1,
     "ahead": -1,
     "chord": "",
