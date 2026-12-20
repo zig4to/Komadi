@@ -822,11 +822,24 @@ export default function ChordsViewer({
   const [songThemeVis, setSongThemeVis] = useState(() => readNumber(SONG_THEME_VIS_KEY, SONG_THEME_VIS_DEFAULT));
   useEffect(() => writeNumber(SONG_THEME_VIS_KEY, songThemeVis), [songThemeVis]);
   const imgBright = (b: number) => `brightness(${Math.min(1, b * songThemeVis)})`;
-  // Test: uradni video kot prosojno ozadje (BACKDROP_VIDEO_TESTS); vidnost na napravi, 0–1.
-  const backdropCfg = samSpili ? undefined : BACKDROP_VIDEO_TESTS[song.title.trim().toLowerCase()];
+  // Uradni video kot prosojno ozadje: ročni testni zapisi (BACKDROP_VIDEO_TESTS) imajo
+  // prednost, sicer songs.backdrop_video (scripts/fill-backdrop-videos.mjs). Če je to
+  // zaklenjeni posnetek, se uporabi isti predvajalnik (brez videoId). Vidnost na napravi, 0–1.
+  const backdropCfg: { videoId?: string; offset?: number } | undefined = (() => {
+    if (samSpili) return undefined;
+    const test = BACKDROP_VIDEO_TESTS[song.title.trim().toLowerCase()];
+    if (test) return test;
+    const bv = song.backdrop_video;
+    if (!bv?.videoId) return undefined;
+    const locked = song.verified_player_at ? song.synced_lines?.videoId : null;
+    return bv.videoId === locked ? {} : bv;
+  })();
   // Gumb desno od ⚙ (na napravi, za vse skladbe s testnim videom).
   const [backdropOn, setBackdropOn] = useState(() => readNumber(BACKDROP_ON_KEY, 1) === 1);
   useEffect(() => writeNumber(BACKDROP_ON_KEY, backdropOn ? 1 : 0), [backdropOn]);
+  // Video se pokaže samo pri sredinsko poravnanem besedilu ("Sredina"); pri levo
+  // poravnanem bi bil pod besedilom (2026-12-20, uporabnikova odločitev).
+  const backdropShown = backdropOn && centerText;
   // Ozadje iz glavnega predvajalnika ostane v portalu tudi izklopljeno (samo nevidno),
   // sicer bi premik gostitelja uničil predvajalnik, ki igra zvok.
   const backdropVideo = !!backdropCfg;
@@ -5356,7 +5369,7 @@ export default function ChordsViewer({
         {/* Telefon: Sam Špili čisto levo zgoraj, pred Smart playem (2026-10-29). */}
         {ssTopButton && samSpiliButton("-mr-1 flex h-8 w-8 shrink-0 lg:hidden")}
         {/* Test: drug video kot ozadje — v tej vrstici (isti zoom kot ozadje iz predvajalnika). */}
-        {backdropCfg?.videoId && backdropOn && backdropHost &&
+        {backdropCfg?.videoId && backdropShown && backdropHost &&
           createPortal(
             <BackdropVideo videoId={backdropCfg.videoId} offset={backdropCfg.offset} opacity={backdropVis} right={backdropRight} clockRef={ssClockRef} />,
             backdropHost,
@@ -5365,7 +5378,7 @@ export default function ChordsViewer({
         <YouTubeMiniPlayer
             backdrop={backdropVideo && !backdropCfg?.videoId}
             backdropRight={backdropRight}
-            backdropOpacity={backdropOn ? backdropVis : 0}
+            backdropOpacity={backdropShown ? backdropVis : 0}
             backdropHost={backdropHost}
             videoIds={offsetLocked && lockedVideo ? [lockedVideo] : videoIds}
             lockedNote={
