@@ -1946,6 +1946,15 @@ export default function ChordsViewer({
   // Samo uporabnikovo drsenje (zadnjih 800 ms dotik/kolesce) spreminja revealed,
   // samodejno (Smart play, autoscroll) ne. Spust na pol poti se dokonča.
   const barsOuterRef = useRef<HTMLDivElement>(null);
+  // Višina zgornjih (lepljivih) vrstic: pod njimi se drži gumb naprej/nazaj.
+  const [barsH, setBarsH] = useState(0);
+  useEffect(() => {
+    const el = barsOuterRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBarsH(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const barsItemRef = useRef<HTMLDivElement>(null);
   const barsRevealRef = useRef(0);
   useEffect(() => {
@@ -6052,10 +6061,120 @@ export default function ChordsViewer({
       </div>
       </div>
           <div className="pt-4 font-mono leading-snug text-(--cv-text)" style={{ fontSize }}>
+            {/* Naprej/nazaj ostane vidno tudi med pomikanjem: lepljiv sloj brez višine
+                tik pod zgornjima vrsticama (barsH), desno poravnan z vrstico naslova. */}
+            {nav && (
+              <div className="pointer-events-none sticky z-[15] h-0" style={{ top: (desktopBars ? barsH : 0) + 16 }}>
+                <div className="relative font-sans">
+                {/* Naprej/nazaj po seznamu, iz katerega je bila skladba odprta. */}
+                {nav && (
+                  // Zgoraj desno (absolutno v lepljivem sloju) — mesto ni odvisno od okenc levo,
+                  // zato ob listanju ne skače; ozek.
+                  <div className="pointer-events-auto absolute right-0 top-0 flex items-center rounded-xl border border-sky-400/40 bg-sky-400/[0.05] px-1 py-0.5" title={nav.label}>
+                    <button
+                      type="button"
+                      onClick={() => goNav(nav.onPrev)}
+                      disabled={!nav.prev}
+                      title={nav.prev ? `Prejšnja: ${nav.prev.title} – ${nav.prev.author}` : undefined}
+                      aria-label={nav.prev ? `Prejšnja skladba: ${nav.prev.title}` : "Prejšnja skladba"}
+                      className="flex h-8 w-8 items-center lg:h-9 lg:w-9 justify-center rounded-md text-sky-400 transition hover:bg-sky-400/15 disabled:opacity-30 disabled:hover:bg-transparent"
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+                        <path d="m15 18-6-6 6-6" />
+                      </svg>
+                    </button>
+                    <span className="px-1 text-center font-sans text-sm tabular-nums text-sky-300">
+                      {nav.index + 1}/{nav.count}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => goNav(nav.onNext)}
+                      disabled={!nav.next}
+                      title={nav.next ? `Naslednja: ${nav.next.title} – ${nav.next.author}` : undefined}
+                      aria-label={nav.next ? `Naslednja skladba: ${nav.next.title}` : "Naslednja skladba"}
+                      className="flex h-8 w-8 items-center lg:h-9 lg:w-9 justify-center rounded-md text-sky-400 transition hover:bg-sky-400/15 disabled:opacity-30 disabled:hover:bg-transparent"
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+                        <path d="m9 18 6-6-6-6" />
+                      </svg>
+                    </button>
+                    {nav.songs && nav.onGo && (
+                      <div ref={navListRef} className="relative hidden lg:block">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNavQuery("");
+                            setNavListOpen((v) => !v);
+                          }}
+                          aria-expanded={navListOpen}
+                          title={`Seznam skladb (${nav.label})`}
+                          aria-label="Seznam skladb"
+                          className={`ml-0.5 flex h-8 w-8 items-center lg:h-9 lg:w-9 justify-center rounded-md text-sky-400 transition hover:bg-sky-400/15 ${navListOpen ? "bg-sky-400/15" : ""}`}
+                        >
+                          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+                            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                          </svg>
+                        </button>
+                        {navListOpen && (
+                          <div className="animate-chords-drop absolute right-0 top-full z-40 mt-2 flex max-h-[min(70vh,36rem)] w-80 flex-col overflow-hidden rounded-xl border border-sky-400/40 bg-neutral-900/95 font-sans shadow-2xl shadow-black/60 backdrop-blur-xl">
+                            <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
+                              <span className="text-[11px] font-semibold uppercase tracking-wide text-sky-400">{nav.label}</span>
+                              <span className="text-[11px] tabular-nums text-neutral-400">{nav.count}</span>
+                            </div>
+                            <input
+                              type="search"
+                              value={navQuery}
+                              onChange={(e) => setNavQuery(e.target.value)}
+                              onKeyDown={(e) => {
+                                e.stopPropagation();
+                                if (e.key === "Escape") setNavListOpen(false);
+                              }}
+                              placeholder="Išči skladbo ali izvajalca"
+                              aria-label="Išči v seznamu"
+                              className="mx-2 mt-2 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-sky-400/60 focus:outline-none"
+                            />
+                            <ul className="min-h-0 flex-1 overflow-y-auto p-1.5">
+                              {nav.songs.map((sg, k) => {
+                                const q = navQuery.trim().toLowerCase();
+                                if (q && !`${sg.title} ${sg.author}`.toLowerCase().includes(q)) return null;
+                                const current = k === nav.index;
+                                return (
+                                  <li key={sg.id}>
+                                    <button
+                                      type="button"
+                                      data-nav-current={current ? "" : undefined}
+                                      aria-current={current ? "true" : undefined}
+                                      onClick={() => {
+                                        setNavListOpen(false);
+                                        if (!current) goNav(() => nav.onGo?.(k));
+                                      }}
+                                      className={`flex w-full items-baseline gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition ${
+                                        current ? "bg-sky-400/15 text-sky-200" : "text-neutral-200 hover:bg-white/[0.06]"
+                                      }`}
+                                    >
+                                      <span className="w-7 shrink-0 text-right text-[11px] tabular-nums text-neutral-500">{k + 1}</span>
+                                      <span className="min-w-0 flex-1 truncate">
+                                        {sg.title}
+                                        <span className="text-neutral-500"> · {sg.author}</span>
+                                      </span>
+                                    </button>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+                </div>
+              </div>
+            )}
             <div className="relative mb-4 flex flex-wrap items-start gap-x-8 gap-y-3 font-sans max-lg:gap-x-3">
             {/* Telefon: naslov čez celo širino — okenca (Posebni akordi, Nasvet, Ali si vedel?,
                 Kviz, Opis) so vedno v svoji vrstici pod avtorjem, samo ikone. */}
-            <div className={`shrink-0 max-lg:basis-full ${nav ? "pr-24 lg:pr-0" : ""}`}>
+            <div className={`shrink-0 max-lg:basis-full ${nav ? "pr-32 lg:pr-0" : ""}`}>
               <h2 ref={titleRef} className="text-xl font-semibold text-(--cv-title)">{song.title}</h2>
               <p className="text-sm text-(--cv-muted)">{song.author}</p>
               {capo !== null && (
@@ -6352,108 +6471,6 @@ export default function ChordsViewer({
                   <path d="M14 2v6h6M8 13h8M8 17h5" />
                 </svg>
               </button>
-            )}
-            {/* Naprej/nazaj po seznamu, iz katerega je bila skladba odprta. */}
-            {nav && (
-              // Zgoraj desno v vrstici z naslovom (absolutno) — mesto ni odvisno od okenc
-              // levo, zato ob listanju ne skače; ozek.
-              <div className="absolute right-0 top-0 flex items-center rounded-lg border border-sky-400/40 bg-sky-400/[0.05] px-0.5" title={nav.label}>
-                <button
-                  type="button"
-                  onClick={() => goNav(nav.onPrev)}
-                  disabled={!nav.prev}
-                  title={nav.prev ? `Prejšnja: ${nav.prev.title} – ${nav.prev.author}` : undefined}
-                  aria-label={nav.prev ? `Prejšnja skladba: ${nav.prev.title}` : "Prejšnja skladba"}
-                  className="flex h-6 w-6 items-center justify-center rounded-md text-sky-400 transition hover:bg-sky-400/15 disabled:opacity-30 disabled:hover:bg-transparent"
-                >
-                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-                    <path d="m15 18-6-6 6-6" />
-                  </svg>
-                </button>
-                <span className="px-0.5 text-center font-sans text-[11px] tabular-nums text-sky-300">
-                  {nav.index + 1}/{nav.count}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => goNav(nav.onNext)}
-                  disabled={!nav.next}
-                  title={nav.next ? `Naslednja: ${nav.next.title} – ${nav.next.author}` : undefined}
-                  aria-label={nav.next ? `Naslednja skladba: ${nav.next.title}` : "Naslednja skladba"}
-                  className="flex h-6 w-6 items-center justify-center rounded-md text-sky-400 transition hover:bg-sky-400/15 disabled:opacity-30 disabled:hover:bg-transparent"
-                >
-                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-                    <path d="m9 18 6-6-6-6" />
-                  </svg>
-                </button>
-                {nav.songs && nav.onGo && (
-                  <div ref={navListRef} className="relative hidden lg:block">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNavQuery("");
-                        setNavListOpen((v) => !v);
-                      }}
-                      aria-expanded={navListOpen}
-                      title={`Seznam skladb (${nav.label})`}
-                      aria-label="Seznam skladb"
-                      className={`ml-0.5 flex h-6 w-6 items-center justify-center rounded-md text-sky-400 transition hover:bg-sky-400/15 ${navListOpen ? "bg-sky-400/15" : ""}`}
-                    >
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-                        <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
-                      </svg>
-                    </button>
-                    {navListOpen && (
-                      <div className="animate-chords-drop absolute right-0 top-full z-40 mt-2 flex max-h-[min(70vh,36rem)] w-80 flex-col overflow-hidden rounded-xl border border-sky-400/40 bg-neutral-900/95 font-sans shadow-2xl shadow-black/60 backdrop-blur-xl">
-                        <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
-                          <span className="text-[11px] font-semibold uppercase tracking-wide text-sky-400">{nav.label}</span>
-                          <span className="text-[11px] tabular-nums text-neutral-400">{nav.count}</span>
-                        </div>
-                        <input
-                          type="search"
-                          value={navQuery}
-                          onChange={(e) => setNavQuery(e.target.value)}
-                          onKeyDown={(e) => {
-                            e.stopPropagation();
-                            if (e.key === "Escape") setNavListOpen(false);
-                          }}
-                          placeholder="Išči skladbo ali izvajalca"
-                          aria-label="Išči v seznamu"
-                          className="mx-2 mt-2 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-sky-400/60 focus:outline-none"
-                        />
-                        <ul className="min-h-0 flex-1 overflow-y-auto p-1.5">
-                          {nav.songs.map((sg, k) => {
-                            const q = navQuery.trim().toLowerCase();
-                            if (q && !`${sg.title} ${sg.author}`.toLowerCase().includes(q)) return null;
-                            const current = k === nav.index;
-                            return (
-                              <li key={sg.id}>
-                                <button
-                                  type="button"
-                                  data-nav-current={current ? "" : undefined}
-                                  aria-current={current ? "true" : undefined}
-                                  onClick={() => {
-                                    setNavListOpen(false);
-                                    if (!current) goNav(() => nav.onGo?.(k));
-                                  }}
-                                  className={`flex w-full items-baseline gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition ${
-                                    current ? "bg-sky-400/15 text-sky-200" : "text-neutral-200 hover:bg-white/[0.06]"
-                                  }`}
-                                >
-                                  <span className="w-7 shrink-0 text-right text-[11px] tabular-nums text-neutral-500">{k + 1}</span>
-                                  <span className="min-w-0 flex-1 truncate">
-                                    {sg.title}
-                                    <span className="text-neutral-500"> · {sg.author}</span>
-                                  </span>
-                                </button>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
             )}
             </div>
             {quizOpen ? (
