@@ -6313,6 +6313,29 @@ export default function ChordsViewer({
                 </p>
               )}
             </div>
+            {/* Računalnik, celozaslonski način (vrstici skriti): Smart play levo od
+                "Akordi v skladbi" — vklop sledenja + predvajanje, ponoven klik izklopi sledenje. */}
+            {isFullscreen && desktopBars && smartAvailable && !follower && !recorder && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (smartOn) return setSmartOn(false);
+                  setSmartOn(true);
+                  playerCtlRef.current?.play();
+                }}
+                aria-pressed={smartOn}
+                aria-label={smartOn ? "Izklopi Smart play" : "Smart play: akordi sledijo petju"}
+                title={smartOn ? "Izklopi Smart play" : "Smart play: akordi sledijo petju"}
+                className={`relative z-10 flex h-9 w-9 shrink-0 self-start items-center justify-center rounded-[32%] border border-orange-400 transition active:scale-95 dark:border-white/15 ${
+                  smartOn ? "bg-orange-400 text-neutral-900" : "text-amber-400 hover:bg-orange-400/15"
+                }`}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+                  <path d="M3 5.5v7l5.5-3.5L3 5.5z" fill="currentColor" stroke="none" />
+                  <path d="M12 7h9M12 12h9M3 17h18" />
+                </svg>
+              </button>
+            )}
             {/* Prijemi akordov (najprej iz opisa, nato iz baze) — izbrana različica, ‹ › pod
                 akordom zamenja različico (enako kot v oknu ob akordu). Vedno vsi akordi
                 skladbe, posebni so obrobljeni. */}
