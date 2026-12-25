@@ -137,8 +137,8 @@ export function toEditableText(content: string): string {
   return content.replace(/\r\n/g, "\n").replace(/\[\/?tab\]/g, "").replace(CHORD_RE, "$1");
 }
 
-// Akord v vrstici, ki jo je napisal uporabnik (H = B v slovenskem zapisu, "C*").
-const EDIT_CHORD_RE = /^[A-H][#b]?(m|maj|min|dim|aug|sus|add|M|\+|°|\d|\(|\)|#|b)*(\/[A-H][#b]?)?\*?$/;
+// Akord v vrstici, ki jo je napisal uporabnik (H = B v slovenskem zapisu, "C*", "E7**").
+const EDIT_CHORD_RE = /^[A-H][#b]?(m|maj|min|dim|aug|sus|add|M|\+|°|\d|\(|\)|#|b)*(\/[A-H][#b]?)?\*{0,2}$/;
 // Okraski, ki smejo stati v vrstici akordov: "x2", "2x", "-", "/", "%", "N.C.", "...".
 const CHORD_LINE_DECOR_RE = /^(x\d+|\d+x|-+|\/|%|N\.C\.?|\.{2,}|\*+|:)$/i;
 // Kosi vrstice akordov: vse razen presledkov, "|", "(" in ")" (takti, oklepaji).
@@ -374,8 +374,8 @@ export function transposeEditedLine(line: string, semitones: number): string {
   while ((m = re.exec(rest))) tokens.push({ col: m.index, name: m[0] });
   const chordName = (t: string) => {
     if (!EDIT_CHORD_RE.test(t)) return t;
-    const star = t.endsWith("*") ? "*" : "";
-    const base = (star ? t.slice(0, -1) : t).replace(/^H/, "B").replace(/\/H/, "/B");
+    const star = t.match(/\*+$/)?.[0] ?? "";
+    const base = t.slice(0, t.length - star.length).replace(/^H/, "B").replace(/\/H/, "/B");
     return transposeChord(base, semitones) + star;
   };
   let out = "";
