@@ -21,10 +21,9 @@
 //     "duration": 180.3,                dolžina videa (izbira LRC kandidata)
 //     "lrcOffset": 0.25,                lrc_offsets[video]
 //     "chordSections": [ { "name": "Intro", "end": 19.3, "points": [ { "t": 0.72, "line": 1, "chord": 0 } ] } ],
-//       (del s praznim "points" se izbriše; vsem t in end se privzeto prišteje CHORD_DELAY = 0,5 s —
-//        uporabnikova odločitev 2026-12-06: natapkani deli so iz analize zveneli prezgodaj;
-//        izjema: prvi akord intra ostane brez zamika — 2026-12-25)
-//     "chordDelay": 0,                 drug zamik za chordSections (0 = časi točno kot v patchu)
+//       (del s praznim "points" se izbriše; časi se zapišejo točno kot v patchu — privzetega zamika
+//        od 2026-12-25 ni več, uporabnikova odločitev)
+//     "chordDelay": 0.25,              neobvezen zamik vseh t in end v chordSections (privzeto 0)
 //                                       zamenja dele z istim imenom; line/chord = indeksi iz dump (po novem besedilu)
 //     "lineOverrides": [ { "line": 43, "t": 105.6, "end": 110.02 } ]
 //                                       zapiše synced_lines: LRC poravnava (ali obstoječi ročni časi) + ti popravki
@@ -38,11 +37,6 @@
 import { createJiti } from "jiti";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-
-// Natapkani deli (intro, solo …) se zapišejo toliko kasneje kot čas iz analize (uporabnikova odločitev 2026-12-06).
-const CHORD_DELAY = 0.5;
-// Prvi akord intra zazveni z začetkom glasbe — brez zamika, sicer zamuja pol sekunde (uporabnikova odločitev 2026-12-25).
-const isIntro = (name) => /^(intro|uvod)/i.test(name.trim());
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 // fetchLrcCandidates bere/piše window.localStorage (predpomnilnik v brskalniku).
@@ -313,8 +307,8 @@ if (cmd === "list") {
   }
   // 3) akordi intra/solov
   if (patch.chordSections?.length) {
-    const delay = patch.chordDelay ?? CHORD_DELAY;
-    if (delay) notes.push(`akordi delov zamaknjeni za +${delay} s (CHORD_DELAY)`);
+    const delay = patch.chordDelay ?? 0;
+    if (delay) notes.push(`akordi delov zamaknjeni za +${delay} s (chordDelay)`);
     const prev = synced.synced_chords?.sections ?? [];
     if (synced.synced_chords?.videoId && synced.synced_chords.videoId !== video)
       notes.push(`POZOR: obstoječi deli z akordi so bili za ${synced.synced_chords.videoId} — zamenjani za ${video}`);
@@ -326,14 +320,12 @@ if (cmd === "list") {
           const slot = chordSlots(body[p.line] ?? { kind: "x" }).find((c) => c.j === p.chord);
           if (!slot) throw new Error(`${x.name}: v vrstici ${p.line} ni akorda z indeksom ${p.chord}`);
         }
-        const firstT = Math.min(...x.points.map((p) => p.t));
-        const shift = (t) => r3(isIntro(x.name) && t === firstT ? t : t + delay);
         return {
           id: `${x.name.toLowerCase().replace(/\W+/g, "-")}-${Date.now()}-${n}`,
           name: x.name,
           offset: x.offset ?? 0,
           end: x.end != null ? r3(x.end + delay) : null,
-          points: x.points.map((p) => withKey({ t: shift(p.t), line: p.line, chord: p.chord })).sort((a, b) => a.t - b.t),
+          points: x.points.map((p) => withKey({ t: r3(p.t + delay), line: p.line, chord: p.chord })).sort((a, b) => a.t - b.t),
         };
       }),
     ];
