@@ -153,7 +153,9 @@ export function BackdropVideo({
       const main = c.t + (c.playing ? ((performance.now() - c.at) / 1000) * c.rate : 0);
       const want = main + offset;
       const state = player.getPlayerState();
-      if (!c.playing || want < 0) {
+      // Video, krajši od pesmi: na koncu ga skrij (pavza), sicer bi ga spodaj vsakič znova zagnalo.
+      const length = player.getDuration();
+      if (!c.playing || want < 0 || (length > 0 && want >= length - 1)) {
         if (state === 1 || state === 3) player.pauseVideo();
         return;
       }
