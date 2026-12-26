@@ -16,7 +16,8 @@ description: "Pripravi skladbo iz 'Pregled in odobritev' (songs.review_pending) 
     staro vrstico v `backups/spedenaj/` (vrnitev: PATCH teh polj nazaj).
   - `"$LOCALAPPDATA/Komadi/spedenaj-venv/Scripts/python" scripts/spedenaj/audio.py <videoId> --out a.json` — prenese
     zvok, vrne začetek glasbe, BPM, mrežo taktov (`downbeat` + k·`bar`) in za vsako polovico takta 3 najverjetnejše
-    trozvoke + surovi kromagram. Zvok se po analizi izbriše. Okolje enkrat:
+    trozvoke + surovi kromagram. Zvok se prenese enkrat, hrani en dan
+    (`%LOCALAPPDATA%\Komadi\spedenaj-zvok`) in ga uporabijo vse skripte. Okolje enkrat:
     `py -m venv "$LOCALAPPDATA/Komadi/spedenaj-venv"` in `…/Scripts/python -m pip install yt-dlp imageio-ffmpeg numpy`.
   - `"$LOCALAPPDATA/Komadi/spedenaj-venv/Scripts/python" scripts/spedenaj/beats.py <videoId> --from s --to s
     --downbeat d --beat b --chords Am,C,D` — ocena akordov taba za vsak udarec (za postavitev akordov nad zloge,
@@ -83,6 +84,9 @@ Uporabnikova odločitev (2026-10-20): takoj po izbiri videa preveri, ali ima skl
 zapiši, šele nato nadaljuj s korakom 2. `w.json` (prepoznane besede) obdrži do konca: ko korak 4 spremeni besedilo,
 `autosync.mjs` poženi znova z istim `w.json` (samo poravnava, brez ponovne prepoznave) in časi ponovno zapiši, da
 ustrezajo končnemu besedilu.
+**Skladba z LRC časi prepoznave petja ne potrebuje** (uporabnikova odločitev 2026-12-26, Heart of Gold: 7 od 13 minut,
+brez spremembe časov): `vocals.py` tam ne poganjaj, tudi ne zaradi enega vzklika — čas določi po akordu in ga navedi
+v poročilu kot ocenjenega.
 
 ### 1c. Uradna UG verzija (samo ko osnovni tab ne zadošča)
 Uporabnikova odločitev 2026-12-26. Preprosta skladba, pri kateri si z najbolj ocenjenim tabom zadovoljen
@@ -183,6 +187,10 @@ Tablature intra/sola iz uradne verzije dodaj **samo, ko jih uporabnik za skladbo
    zaporedna akorda, ki trajata vsak približno pol takta tega dela, gresta v isto celico (`| C  E7 |`). Takih
    mest ne puščaj za poročilo — popravi jih: združitev celice ne spremeni indeksov akordov (`chord`) in
    natapkanih časov (preveri z `dump`).
+   **Preden daš dva akorda v isto celico, izmeri po četrtinah takta** (uporabnikova odločitev 2026-12-26, Heart of
+   Gold): `beats.py … --beat <takt/4>` v vseh ponovitvah dela. Polovice iz `a.json` zavajajo, kadar naslednji akord
+   pride malo pred taktom: D je držal 3/4 takta, zapisan pa je bil `| D  Em | Em |` namesto `| D | Em |`. Akord, ki
+   drži večino takta, ima svojo celico; naslednji dobi svojo, natapkan pa je, ko zares zazveni.
    Akord čez več taktov se ponovi v vsaki celici
    (`| C      | C      |` — vsak takt je svoj akord, da se natapka). Ne `%` in ne prazne celice. Velja tudi za
    obstoječe instrumentalne dele iz UG/zabrenkaj taba: prepiši jih v to obliko po taktih iz `a.json` (ali iz

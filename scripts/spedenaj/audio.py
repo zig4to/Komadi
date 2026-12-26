@@ -15,9 +15,11 @@ Uporaba:
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 import numpy as np
 
@@ -29,7 +31,53 @@ NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
 KINDS = {"": [0, 4, 7], "m": [0, 3, 7]}
 
 
+# Preneseni zvok se hrani en dan in ga uporabijo vse skripte (audio, beats, check-taps, vocals,
+# align-official): ponovni prenosi istega videa so počasni in YouTube jih rad zavrne s 403.
+CACHE = os.path.join(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir(), "Komadi", "spedenaj-zvok")
+CACHE_SEC = 24 * 3600
+
+
 def download(video_id: str, folder: str) -> tuple[str, dict]:
+    os.makedirs(CACHE, exist_ok=True)
+    for name in os.listdir(CACHE):
+        p = os.path.join(CACHE, name)
+        try:
+            if time.time() - os.path.getmtime(p) > CACHE_SEC:
+                os.remove(p)
+        except OSError:
+            pass  # datoteko ravno bere druga skripta
+    info_path = os.path.join(CACHE, f"{video_id}.json")
+    if os.path.exists(info_path):
+        with open(info_path, encoding="utf-8") as f:
+            saved = json.load(f)
+        path = os.path.join(CACHE, saved["file"])
+        if os.path.exists(path):
+            return path, saved["meta"]
+    for attempt in range(4):
+        try:
+            src, meta = fetch(video_id, folder)
+            break
+        except Exception as e:
+            if attempt == 3 or "403" not in str(e):
+                raise
+            time.sleep(3 * (attempt + 1))
+    name = os.path.basename(src)
+    path = os.path.join(CACHE, name)
+    try:
+        # Najprej pod začasnim imenom, da vzporedna skripta ne prebere pol datoteke.
+        part = f"{path}.{os.getpid()}.part"
+        shutil.copyfile(src, part)
+        os.replace(part, path)
+        tmp = f"{info_path}.{os.getpid()}.part"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"file": name, "meta": meta}, f, ensure_ascii=False)
+        os.replace(tmp, info_path)
+    except OSError:
+        return src, meta
+    return path, meta
+
+
+def fetch(video_id: str, folder: str) -> tuple[str, dict]:
     import yt_dlp
 
     opts = {

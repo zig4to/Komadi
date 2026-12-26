@@ -293,6 +293,11 @@ if (cmd === "list") {
     }
   }
   const body = bodyOf(text);
+  // Predolg pripis ob kratki struni ("e|----|  solo kitara, začne …"): parser je nima za tablaturo in jo pokaže med akordi.
+  if (patch.text) for (const [i, l] of body.entries()) {
+    const raw = l.kind === "text" ? l.segments.map((x) => ("chord" in x ? x.chord : x.text)).join("") : "";
+    if (/^\s*[A-Ha-h][#b]?\s*\|[^|]*--/.test(raw)) notes.push(`POZOR: vrstica ${i} ni prepoznana kot tablatura (skrajšaj pripis): ${raw.trim().slice(0, 70)}`);
+  }
   const withKey = (p) => {
     if (!body[p.line]) throw new Error(`vrstica ${p.line} ne obstaja (telo ima ${body.length} vrstic)`);
     const k = lineKey(body[p.line]);

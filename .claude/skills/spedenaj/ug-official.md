@@ -68,6 +68,9 @@ Uporabnikovo pravilo 2026-12-26: note-po-note tablaturo intra ali sola dodaj **s
   (`7b9` = cel ton, `7b8` = pol tona), `r` release, `~` vibrato, `x` mrtva struna, `(7)` vezan / tih ton, `PM` palm mute.
   Uporabljene znake pojasni z eno vrstico v opisu skladbe.
 - Ponovljen rif zapiši enkrat, ne za vsako ponovitev.
+- **Pripis ob struni `e` naj bo kratek** (`solo kitara (4. takt)`): vrstica je tablatura le, če je v njej dovolj črtic, sicer
+  se pokaže med akordi (Fade to Black, 2026-12-26). `song.mjs write` na to opozori s "POZOR: vrstica N ni prepoznana
+  kot tablatura" — opozorila ne pusti nerazrešenega.
 - V besedilo gre **za vse** vrstice akordov dela `[Intro]` / `[Solo]`, s prazno vrstico vmes (sicer akordi postanejo njena
   glava in se tapi izgubijo); 4 takti na vrsto, pri gostem solu 2. V istem patchu podaj vse `chordSections` z novimi
   številkami vrstic in po zapisu primerjaj čase in tape s prejšnjimi.
