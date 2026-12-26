@@ -2695,6 +2695,8 @@ export default function ChordsViewer({
     ssVolTimerRef.current = setTimeout(() => setSsVolMsg(null), 1300);
   };
   const playbackRef = useRef({ time: 0, playing: false });
+  // Ali posnetek igra — za ikono ▶/⏸ v celozaslonskem načinu.
+  const [videoPlaying, setVideoPlaying] = useState(false);
   // "Posnemi čase": med predvajanjem uporabnik tapne ob začetku vsake zapete
   // vrstice; cursor = vrstica (indeks v body), ki jo naslednji tap označi.
   // Tap na vrstico v besedilu premakne cursor (npr. nazaj na refren, ki se
@@ -3531,6 +3533,7 @@ export default function ChordsViewer({
   };
   const onVideoTime = (seconds: number, duration: number, playing: boolean) => {
     playbackRef.current = { time: seconds, playing };
+    setVideoPlaying(playing);
     if (playing) {
       setSsRequested(false);
       setSsHasPlayed(true);
@@ -4571,6 +4574,7 @@ export default function ChordsViewer({
   // Navaden pogled: preslednica = pavza med predvajanjem, sicer predvajaj (ne med
   // snemanjem — tam je TAP — in ne pri sledilcu, ki nima lastnega predvajanja).
   const recorderOn = !!recorder;
+  const fsPlayerButtons = isFullscreen && desktopBars && !follower && !recorder;
   useEffect(() => {
     if (samSpili || follower || recorderOn) return;
     const onKey = (e: KeyboardEvent) => {
@@ -6386,28 +6390,54 @@ export default function ChordsViewer({
                 </p>
               )}
             </div>
-            {/* Računalnik, celozaslonski način (vrstici skriti): Smart play levo od
-                "Akordi v skladbi" — vklop sledenja + predvajanje, ponoven klik izklopi sledenje. */}
-            {isFullscreen && desktopBars && smartAvailable && !follower && !recorder && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (smartOn) return setSmartOn(false);
-                  setSmartOn(true);
-                  playerCtlRef.current?.play();
-                }}
-                aria-pressed={smartOn}
-                aria-label={smartOn ? "Izklopi Smart play" : "Smart play: akordi sledijo petju"}
-                title={smartOn ? "Izklopi Smart play" : "Smart play: akordi sledijo petju"}
-                className={`relative z-10 flex h-9 w-9 shrink-0 self-start items-center justify-center rounded-[32%] border border-orange-400 transition active:scale-95 dark:border-white/15 ${
-                  smartOn ? "bg-orange-400 text-neutral-900" : "text-amber-400 hover:bg-orange-400/15"
-                }`}
-              >
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
-                  <path d="M3 5.5v7l5.5-3.5L3 5.5z" fill="currentColor" stroke="none" />
-                  <path d="M12 7h9M12 12h9M3 17h18" />
-                </svg>
-              </button>
+            {/* Računalnik, celozaslonski način (vrstici skriti), levo od "Akordi v skladbi":
+                Smart play (vklop sledenja + predvajanje, ponoven klik izklopi sledenje), ▶/⏸ in ⏮. */}
+            {fsPlayerButtons && (
+              <div className="relative z-10 flex shrink-0 items-center gap-2 self-start">
+                {smartAvailable && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (smartOn) return setSmartOn(false);
+                      setSmartOn(true);
+                      playerCtlRef.current?.play();
+                    }}
+                    aria-pressed={smartOn}
+                    aria-label={smartOn ? "Izklopi Smart play" : "Smart play: akordi sledijo petju"}
+                    title={smartOn ? "Izklopi Smart play" : "Smart play: akordi sledijo petju"}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[32%] border border-orange-400 transition active:scale-95 dark:border-white/15 ${
+                      smartOn ? "bg-orange-400 text-neutral-900" : "text-amber-400 hover:bg-orange-400/15"
+                    }`}
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+                      <path d="M3 5.5v7l5.5-3.5L3 5.5z" fill="currentColor" stroke="none" />
+                      <path d="M12 7h9M12 12h9M3 17h18" />
+                    </svg>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => (videoPlaying ? playerCtlRef.current?.pause() : playerCtlRef.current?.play())}
+                  aria-label={videoPlaying ? "Premor" : "Predvajaj"}
+                  title={videoPlaying ? "Premor" : "Predvajaj skladbo"}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[32%] border border-orange-400 transition active:scale-95 dark:border-white/15 text-amber-400 hover:bg-orange-400/15"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
+                    <path d={videoPlaying ? "M7 5h3v14H7zM14 5h3v14h-3z" : "M8 5v14l11-7z"} />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => playerCtlRef.current?.seekBy(-Infinity)}
+                  aria-label="Na začetek skladbe"
+                  title="Na začetek skladbe"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[32%] border border-orange-400 transition active:scale-95 dark:border-white/15 text-amber-400 hover:bg-orange-400/15"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
+                    <path d="M6 5h2.5v14H6zM20 5v14L9 12l11-7z" />
+                  </svg>
+                </button>
+              </div>
             )}
             {/* Prijemi akordov (najprej iz opisa, nato iz baze) — izbrana različica, ‹ › pod
                 akordom zamenja različico (enako kot v oknu ob akordu). Vedno vsi akordi
@@ -6416,7 +6446,8 @@ export default function ChordsViewer({
               <div
                 className="relative z-10 self-start rounded-xl border border-orange-400/40 bg-orange-400/[0.05] px-2 py-1.5 lg:px-2.5"
                 // Računalnik: bolj desno od naslova, poravnano na vrh kot Nasvet / Ali si vedel? / Kviz.
-                style={desktopBars ? { marginLeft: "6rem" } : undefined}
+                // Celozaslonsko so vmes gumbi predvajalnika — manjši odmik, da okenca ostanejo na mestu.
+                style={desktopBars ? { marginLeft: fsPlayerButtons ? "0.5rem" : "6rem" } : undefined}
                 aria-label="Akordi v skladbi"
               >
                 <button
