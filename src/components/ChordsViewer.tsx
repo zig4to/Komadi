@@ -4822,7 +4822,7 @@ export default function ChordsViewer({
       {cells.map((items, c) => (
         <span
           key={c}
-          className="box-content whitespace-pre rounded-[0.4em] bg-[color-mix(in_srgb,var(--cv-text)_14%,transparent)] px-[1ch] py-[0.3em]"
+          className="cv-bar-cell box-content whitespace-pre px-[1ch] py-[0.3em]"
           style={{ minWidth: `${widths[c] ?? 3}ch` }}
         >
           {items.map((x, k) =>
