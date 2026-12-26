@@ -231,10 +231,10 @@ Tablature intra/sola iz uradne verzije dodaj **samo, ko jih uporabnik za skladbo
 (ne 0, 1, 2). Indekse vedno vzemi iz `dump` po zapisu besedila. Ko črte dodaš vrstici, ki že ima natapkane
 akorde, točke premapiraj: k-ti akord vrstice → k-ti `j` iz novega `dump` (sicer kažejo na črte in akordi se ne
 obarvajo).
-**Brez privzetega zamika** (uporabnikova odločitev 2026-12-25, za nove skladbe; prej +0,5 s, zaradi česar so začetki
-introv zamujali): `song.mjs write` zapiše čase točno tako, kot so v patchu — čase iz mreže taktov. Ničesar ne
-prištevaj; `"chordDelay"` v patchu uporabi samo, če uporabnik za skladbo izrecno želi zamik. Že natapkanih skladb
-zaradi tega ne popravljaj.
+**Čas točen, oznaka 0,25 s prej** (uporabnikova odločitev 2026-12-26, za nove skladbe: "časi so točni, samo bi bilo dobro,
+da se prikažejo malo prej"): `t` v patchu je trenutek, ko akord zazveni — ničesar ne odštevaj in ne prištevaj.
+`song.mjs write` novemu delu sam nastavi `offset` −0,25 (viden pri delu v "Posnemi čase", −/+); obstoječi del obdrži
+svojega. Že natapkanih skladb zaradi tega ne popravljaj.
 1. **Najprej preveri mrežo taktov**: v `a.json` morajo akordi prve kitice (iz `dump`) padati na začetke taktov
    (`downbeat + k·bar`). Če se menjave dosledno zgodijo pol takta kasneje/prej, premakni mrežo za pol takta
    (`downbeat ± bar/2`). (Pri Break My Stride se intro in kitica začneta na udarcu takta, glasba od 0,72 s.)
@@ -248,6 +248,9 @@ zaradi tega ne popravljaj.
      petjem vmes nista isti del (Fast Car);
    - `line`/`chord` = indeksi iz zadnjega `dump` (`j` pri vsakem akordu).
 3. Patch `{"chordSections": [ … ]}` → `write` (najprej brez `--write`).
+4. **Po zapisu izmeri vsak del**: `dump <id> > dump.txt`, nato `python scripts/spedenaj/check-taps.py <videoId> dump.txt`.
+   Če bas **in** harmonija brez "?" kažeta isti zamik nad ±0,15 s, popravi `t` tega dela (ne `offset`) in izmeri znova. Če
+   se ne strinjata ali imata "?", časov ne spreminjaj: del navedi v poročilu, da ga uporabnik posluša.
 
 ### 6. Časi vrstic (skladbe z LRC; brez LRC → 6b)
 Cilj: vrstica je označena natanko takrat, ko se poje — nič prehitevanja, nič označevanja čez instrumentalni del.

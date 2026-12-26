@@ -21,8 +21,9 @@
 //     "duration": 180.3,                dolžina videa (izbira LRC kandidata)
 //     "lrcOffset": 0.25,                lrc_offsets[video]
 //     "chordSections": [ { "name": "Intro", "end": 19.3, "points": [ { "t": 0.72, "line": 1, "chord": 0 } ] } ],
-//       (del s praznim "points" se izbriše; časi se zapišejo točno kot v patchu — privzetega zamika
-//        od 2026-12-25 ni več, uporabnikova odločitev)
+//       (del s praznim "points" se izbriše; časi t se zapišejo točno kot v patchu = ko akord zazveni.
+//        Oznaka se prižge prej: nov del dobi "offset" MARK_LEAD (−0,25 s, uporabnikova odločitev
+//        2026-12-26), obstoječi obdrži svojega; drugačnega podaj kot "offset" dela)
 //     "chordDelay": 0.25,              neobvezen zamik vseh t in end v chordSections (privzeto 0)
 //                                       zamenja dele z istim imenom; line/chord = indeksi iz dump (po novem besedilu)
 //     "lineOverrides": [ { "line": 43, "t": 105.6, "end": 110.02 } ]
@@ -38,6 +39,8 @@ import { createJiti } from "jiti";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+// Koliko pred zvokom se prižge oznaka akorda, da se igralec pripravi na prijem.
+const MARK_LEAD = -0.25;
 const root = fileURLToPath(new URL("../..", import.meta.url));
 // fetchLrcCandidates bere/piše window.localStorage (predpomnilnik v brskalniku).
 globalThis.window ??= { localStorage: { getItem: () => null, setItem: () => {} } };
@@ -320,10 +323,12 @@ if (cmd === "list") {
           const slot = chordSlots(body[p.line] ?? { kind: "x" }).find((c) => c.j === p.chord);
           if (!slot) throw new Error(`${x.name}: v vrstici ${p.line} ni akorda z indeksom ${p.chord}`);
         }
+        const old = synced.synced_chords?.videoId === video ? prev.find((q) => q.name === x.name) : null;
         return {
           id: `${x.name.toLowerCase().replace(/\W+/g, "-")}-${Date.now()}-${n}`,
           name: x.name,
-          offset: x.offset ?? 0,
+          offset: x.offset ?? old?.offset ?? MARK_LEAD,
+          ...(old?.offsetPhone != null && x.offset == null ? { offsetPhone: old.offsetPhone } : {}),
           end: x.end != null ? r3(x.end + delay) : null,
           points: x.points.map((p) => withKey({ t: r3(p.t + delay), line: p.line, chord: p.chord })).sort((a, b) => a.t - b.t),
         };
@@ -333,7 +338,7 @@ if (cmd === "list") {
     const same = synced.synced_chords?.videoId === video ? synced.synced_chords : null;
     const keepFlags = { ...(same?.sungUnderline ? { sungUnderline: true } : {}), ...(same?.sungOffset ? { sungOffset: same.sungOffset } : {}) };
     update.synced_chords = { videoId: video, sections, ...keepFlags };
-    notes.push(`akordi: ${sections.map((x) => `${x.name} ${x.points.length}× (${fmt(x.points[0]?.t ?? 0)}–${x.end != null ? fmt(x.end) : "?"})`).join(", ")}`);
+    notes.push(`akordi: ${sections.map((x) => `${x.name} ${x.points.length}× (zamik ${x.offset} s, ${fmt(x.points[0]?.t ?? 0)}–${x.end != null ? fmt(x.end) : "?"})`).join(", ")}`);
   }
   // 4) časi vrstic: osnova = obstoječi ročni časi (po remapu) ali LRC poravnava novega besedila
   if (patch.lineOverrides?.length || patch.saveLines || patch.linesFrom) {
