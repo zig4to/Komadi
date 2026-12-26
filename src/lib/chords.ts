@@ -481,3 +481,23 @@ export function wrapTab(lines: string[], maxCols: number): TabRow[] {
     }
   return best;
 }
+
+// Enake zaporedne vrstice s taktnicami (solo "| E  G | D  A |" ×9), od treh naprej: pregledovalnik
+// pokaže prvo in števec ponovitev. Ključ = vrstica telesa; first = prva v skupku, n = 1 … count.
+export type RepeatRow = { first: number; n: number; count: number };
+
+export function repeatedBarRows(body: ChordsLine[]): Map<number, RepeatRow> {
+  const out = new Map<number, RepeatRow>();
+  const keyOf = (l: ChordsLine) => {
+    const cells = barCells(l);
+    return cells && !cells.suffix && l.kind === "text" ? JSON.stringify(l.segments) : null;
+  };
+  for (let i = 0; i < body.length; ) {
+    const key = keyOf(body[i]);
+    let end = i + 1;
+    while (key && end < body.length && keyOf(body[end]) === key) end++;
+    if (key && end - i >= 3) for (let k = i; k < end; k++) out.set(k, { first: i, n: k - i + 1, count: end - i });
+    i = end;
+  }
+  return out;
+}

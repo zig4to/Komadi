@@ -20,6 +20,8 @@ import {
   barCells,
   type BarCells,
   type BarItem,
+  type RepeatRow,
+  repeatedBarRows,
 } from "@/lib/chords";
 import { findChordShapes, loadChordDb, mergeShapes, parseDescriptionShapes, type ChordPosition } from "@/lib/chordShapes";
 import {
@@ -215,6 +217,9 @@ const SS_WHEEL_GAIN = 1;
 // drsečim povprečjem SS_SMOOTH_SEC s — brez ustavljanja po koncu petja in brez
 // pospeševanja med kratkimi/dolgimi vrsticami. Poudarek vrstice ostane enak.
 const SMOOTH_SCROLL_TEST_TITLES = ["vojna idej"];
+// Test (uporabnikova odločitev 2026-12-26): enake zaporedne vrstice taktov kot ena vrstica s
+// števcem ponovitev (repeatedBarRows). Besedilo in natapkani časi ostanejo vsi; po potrditvi za vse skladbe.
+const REPEAT_ROWS_TEST_TITLES = ["alive"];
 // Test (2026-12-19): uradni video kot prosojno ozadje levo od besedila (samo računalnik).
 // Brez videoId: isti predvajalnik kot zvok (zaklenjen video je že uradni); z videoId: drug,
 // utišan video, ki sledi času skladbe (+ offset s).
@@ -2813,6 +2818,21 @@ export default function ChordsViewer({
       sectionUndo: {},
     };
   });
+  const repeatRows = useMemo(
+    () => (REPEAT_ROWS_TEST_TITLES.includes(song.title.trim().toLowerCase()) ? repeatedBarRows(body) : new Map<number, RepeatRow>()),
+    [body, song.title],
+  );
+  // Skupki, ki jih je uporabnik razprl (prva vrstica skupka); v Sam Špili so vedno združeni.
+  const [openRepeats, setOpenRepeats] = useState<ReadonlySet<number>>(new Set());
+  const showAllRepeats = !!recorder || !!lineFix;
+  // Skrita ponovitev → vrstica, ki jo predstavlja (prva v skupku). Med snemanjem časov nič ni skrito.
+  const repeatOwner = useMemo(() => {
+    const out = new Map<number, number>();
+    if (!showAllRepeats)
+      for (const [i, { first }] of repeatRows) if (i !== first && (samSpili || !openRepeats.has(first))) out.set(i, first);
+    return out;
+  }, [repeatRows, openRepeats, samSpili, showAllRepeats]);
+  const ownerOf = (line: number) => repeatOwner.get(line) ?? line;
   // Navodila v snemalniku časov (zložljiva, per naprava).
   const [recHelpOpen, setRecHelpOpen] = useState(() => {
     try {
@@ -3466,6 +3486,8 @@ export default function ChordsViewer({
     if (chord !== undefined) {
       if (recorder || follower) return;
       const now = playbackRef.current.time;
+      // Združene ponovitve: klik velja za ponovitev, ki ravno igra, sicer za prvo.
+      if (activeChord && ownerOf(activeChord.line) === lineIndex) lineIndex = activeChord.line;
       let best: number | null = null;
       for (const p of liveChordPoints)
         if (!("stop" in p) && p.line === lineIndex && p.chord === chord && (best === null || Math.abs(p.t - now) < Math.abs(best - now))) best = p.t;
@@ -3710,7 +3732,7 @@ export default function ChordsViewer({
   }, [remoteFullscreen, follower, samSpili]);
   // Med instrumentalnim delom (brez natapkanih akordov): od polovice premora se
   // pogled že pomakne na vrstico za njim (gapNextLine), da ni treba čakati konca sola.
-  const scrollLine = follower ? -1 : activeChord ? activeChord.line : activeLine >= 0 ? activeLine : gapNextLine;
+  const scrollLine = follower ? -1 : ownerOf(activeChord ? activeChord.line : activeLine >= 0 ? activeLine : gapNextLine);
   // Kar je označeno: pri sledilcu vodjev Smart play, sicer lasten.
   const shownLine = follower ? (remote?.smart?.line ?? -1) : smartActive ? activeLine : -1;
   const shownChord = follower ? (remote?.smart?.chord ?? null) : activeChord;
@@ -3852,12 +3874,13 @@ export default function ChordsViewer({
         return;
       }
       if (l.kind === "tab" && !l.header) return;
+      if (repeatOwner.has(i)) return;
       if (l.kind === "text" && !l.segments.some((sg) => "chord" in sg || sg.text.trim() !== "")) return;
       out.push({ l, i, label });
       label = undefined;
     });
     return out;
-  }, [body]);
+  }, [body, repeatOwner]);
   // Neprekinjeno pomikanje (kot samodejno pomikanje): vidnih je ~4 vrstice,
   // trenutna (Smart play) je ob začetku v 2. vrstici, med petjem se pogled
   // sorazmerno s časom pomika navzgor, da je ob koncu vrstice v 2. vrstici že
@@ -4037,6 +4060,7 @@ export default function ChordsViewer({
     // Indeks v ssLines za vrstico telesa pesmi.
     const rowOf = new Map<number, number>();
     ssLines.forEach(({ i }, k) => rowOf.set(i, k));
+    for (const [hidden, first] of repeatOwner) if (rowOf.has(first)) rowOf.set(hidden, rowOf.get(first)!);
     const rowFor = (line: number) => {
       if (line < 0) return -1;
       const k = rowOf.get(line);
@@ -4322,10 +4346,16 @@ export default function ChordsViewer({
         const from = k + 1;
         const lastRow = ssLines.length - 1;
         const anchors: [number, number][] = [];
+        let lastLine = -1;
         for (const c of timingRef.current.chordPts) {
           if ("stop" in c || c.line <= gapInfo.lineIndex) continue;
           const r = rowFor(c.line);
-          if (r >= from && (!anchors.length || r > anchors[anchors.length - 1][1])) anchors.push([c.t, r]);
+          const lastR = anchors.length ? anchors[anchors.length - 1][1] : -1;
+          // Združene ponovitve (ista vrstica na zaslonu): pogled miruje do začetka zadnje.
+          if (r >= from && (r > lastR || (r === lastR && c.line > lastLine))) {
+            anchors.push([c.t, r]);
+            lastLine = c.line;
+          }
         }
         if (anchors.length) {
           let a = -1;
@@ -4793,8 +4823,13 @@ export default function ChordsViewer({
     // activeChord: med Smart playem iz shranjenih delov, med snemanjem iz osnutka.
     const activeAny =
       !!at &&
-      ((shownChord?.line === at.line && shownChord.chord === at.chord) ||
-        (!follower && !!activeChord && ` ${activeChordsAlso} `.includes(` ${at.line}:${at.chord} `)));
+      ((!!shownChord && ownerOf(shownChord.line) === at.line && shownChord.chord === at.chord) ||
+        (!follower &&
+          !!activeChord &&
+          activeChordsAlso.split(" ").some((x) => {
+            const [l, c] = x.split(":").map(Number);
+            return ownerOf(l) === at.line && c === at.chord;
+          })));
     // Test (UNDERLINE_TEST_TITLES): v vrstici z besedilom samo podčrtaj.
     const underlined = activeAny && underlineSung && lyricLineSet.has(at.line);
     const active = activeAny && !underlined;
@@ -4856,8 +4891,8 @@ export default function ChordsViewer({
   // Takti kot polja namesto črtic "|": širine stolpcev (v znakih) so skupne zaporednim vrsticam.
   const barItemsLength = (items: BarItem[]) =>
     items.reduce((n, x) => n + ("chord" in x ? display(x.chord) : x.text).length, 0);
-  const renderBarRow = (key: number, cells: BarItem[][], widths: number[], suffix: string, line: number | null, className = "") => (
-    <div key={key} className={`flex flex-wrap items-center gap-x-[0.8ch] py-[0.2em] ${className}`}>
+  const renderBarRow = (key: number, cells: BarItem[][], widths: number[], suffix: string, line: number | null, tail: ReactNode = null) => (
+    <div key={key} className="flex flex-wrap items-center gap-x-[0.8ch] py-[0.2em]">
       {cells.map((items, c) => (
         <span
           key={c}
@@ -4876,10 +4911,40 @@ export default function ChordsViewer({
         </span>
       ))}
       {suffix && <span className="whitespace-pre pl-[0.4ch]">{suffix}</span>}
+      {tail}
     </div>
   );
+  // Desno od združene vrstice: "9×", med predvajanjem skupka "3 / 9". Klik razpre / združi vrstice.
+  const repeatCounter = (i: number): ReactNode => {
+    const row = repeatRows.get(i);
+    if (!row || row.first !== i || showAllRepeats) return null;
+    const open = !samSpili && openRepeats.has(i);
+    const now = shownChord ? repeatRows.get(shownChord.line) : undefined;
+    const label = open ? "združi" : now?.first === i ? `${now.n} / ${row.count}` : `${row.count}×`;
+    // Stalna širina, da se vrstica ob menjavi števca ne premakne.
+    const cls = "ml-[0.4ch] inline-block min-w-[7ch] whitespace-pre text-center font-semibold text-(--cv-section)";
+    if (samSpili) return <span className={cls}>{label}</span>;
+    return (
+      <button
+        type="button"
+        aria-expanded={open}
+        title={open ? "Združi enake vrstice" : `Pokaži vseh ${row.count} vrstic`}
+        onClick={() =>
+          setOpenRepeats((prev) => {
+            const next = new Set(prev);
+            if (!next.delete(i)) next.add(i);
+            return next;
+          })
+        }
+        className={`${cls} cursor-pointer rounded-lg border border-(--cv-border) py-[0.2em]`}
+      >
+        {label}
+      </button>
+    );
+  };
 
   const renderLine = (line: ChordsLine, i: number, inBody: boolean) => {
+    if (inBody && repeatOwner.has(i)) return <div key={i} />;
     if (line.kind === "section") {
       return (
         <div key={i} className="mt-3 flex items-center gap-2 font-sans font-semibold text-(--cv-section)">
@@ -5017,7 +5082,7 @@ export default function ChordsViewer({
           measure(near);
         }
       }
-      return renderBarRow(i, bar.cells.map((c) => c.items), widths, bar.suffix, inBody ? i : null);
+      return renderBarRow(i, bar.cells.map((c) => c.items), widths, bar.suffix, inBody ? i : null, inBody ? repeatCounter(i) : null);
     }
     if (inBody && hiddenBlanks.has(i)) return <div key={i} />;
     return (

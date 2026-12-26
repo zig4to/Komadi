@@ -87,6 +87,8 @@ Both read one shared secret (`supabase secrets set ANTHROPIC_API_KEY=sk-ant-...`
 
 **Takti kot polja (2026-12-26, user decision).** Body lines with `|` keep the pipes in `chords_text` (and in the editor), but the viewer and Sam Špili draw each bar as a frosted-glass box (`renderBarRow`, `.cv-bar-cell` in `globals.css`; backdrop blur on desktop only, it slows scrolling on phones; `barCells` in `src/lib/chords.ts` splits the line, returns null when it holds words of ≥ 3 letters). Column widths are shared by consecutive bar rows; the chord index `j` stays the segment index, so `synced_chords` points still fit. An opened tab staff keeps its own columns.
 
+**Združene ponovitve (2026-12-26, test: `REPEAT_ROWS_TEST_TITLES` = "alive"; enable for all once the user confirms).** ≥ 3 identical consecutive bar rows (`repeatedBarRows` in `src/lib/chords.ts`) show as one row with a counter ("9×", while playing "3 / 9"; tap = expand / collapse, always collapsed in Sam Špili, everything shown while recording). Display only: `chords_text` and all taps keep every row — anything that maps a body line to the screen must go through `ownerOf` / `repeatOwner` in `ChordsViewer.tsx`.
+
 **Editing a song's chords and tabs in the DB (learned 2026-12-26).**
 - Always the library owner's row (`user_id = LIBRARY_OWNER_ID`); other users' old copies have the same title.
 - The user edits in parallel: just before `song.mjs write`, run `editable` + `dump` again and compare with the state the patch was built on; if it differs, rebuild the patch on the user's version. Afterwards compare dumps (times, taps, `frozen`, both verified flags). A verified song needs the user's permission and `--allow-verified`.
