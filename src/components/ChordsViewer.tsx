@@ -184,8 +184,14 @@ const newSectionId = () =>
 // Smart play označi tudi instrumentalne dele (intro, solo …) med premori v
 // petju — test samo na teh skladbah.
 const INSTRUMENTAL_TEST_TITLES = ["water witch"];
-// "Sam Špili": odmik besedila od oranžne črte (poudarek vrstice).
-const SS_LINE_INSET = { marginLeft: "-0.45em", paddingLeft: "0.45em" } as const;
+// "Sam Špili": odmik besedila od robov poudarka vrstice (levo oranžna črta); odmik okvirja
+// ob desnem robu je vsaj 20 px, zato desno največ 1rem.
+const SS_LINE_INSET = {
+  marginLeft: "calc(-1 * min(0.6em, 2.3rem))",
+  paddingLeft: "min(0.6em, 2.3rem)",
+  marginRight: "calc(-1 * min(0.6em, 1rem))",
+  paddingRight: "min(0.6em, 1rem)",
+} as const;
 // "Sam Špili": koliko (tipičnih) vrstic nad trenutno ostane vidnih ob njenem začetku
 // — najmanj; pri manjši pisavi (več vrstic na zaslonu) velja SS_CENTER.
 const SS_SLOT_ROWS = 1.4;
@@ -3934,8 +3940,10 @@ export default function ChordsViewer({
       const availH = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       inner.style.width = "";
       inner.style.fontSize = "20px";
-      const w = inner.scrollWidth;
       const rows = [...inner.querySelectorAll<HTMLElement>("[data-ss-line]")];
+      // Desni rob poudarka (SS_LINE_INSET) sega čez besedilo in ne sme manjšati pisave.
+      const textW = () => inner.scrollWidth - (rows[0] ? parseFloat(getComputedStyle(rows[0]).paddingRight) - 4 : 0);
+      const w = textW();
       const avgH = rows.reduce((h, r) => h + r.offsetHeight, 0) / Math.max(1, rows.length);
       if (!w || !avgH || availW <= 0) return;
       const k = Math.min(availW / w, availH / (3 * avgH));
@@ -3943,7 +3951,7 @@ export default function ChordsViewer({
       inner.style.fontSize = `${size}px`;
       // Preverjanje: če najširša vrstica (krepki akordi, zaokroževanje) še
       // gleda čez, pisavo zmanjšuj po 1 px, dokler ne gre vse v širino.
-      while (size > 14 && inner.scrollWidth > availW) {
+      while (size > 14 && textW() > availW) {
         size -= 1;
         inner.style.fontSize = `${size}px`;
       }
@@ -3952,7 +3960,7 @@ export default function ChordsViewer({
       // Ležeče: ob povečavi se prelomi malo prej (7 % pred desnim robom), da besedilo
       // ne sega čisto do gumbov ob robu.
       const wrapW = ssScale > 1 && !portrait ? Math.floor(availW * 0.93) : availW;
-      if (inner.scrollWidth > wrapW) inner.style.width = `${wrapW}px`;
+      if (textW() > wrapW) inner.style.width = `${wrapW}px`;
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -6709,8 +6717,8 @@ export default function ChordsViewer({
                 onClick={(e) => seekToLine(i, e)}
                 className={
                   i === shownLine || i === recorderCursor
-                    ? "cv-now-line -ml-2 -mr-1 pl-2 pr-1 lg:w-fit"
-                    : "-ml-2 -mr-1 pl-2 pr-1 lg:w-fit"
+                    ? "cv-now-line -mx-3 px-3 lg:-mx-4 lg:w-fit lg:px-4"
+                    : "-mx-3 px-3 lg:-mx-4 lg:w-fit lg:px-4"
                 }
               >
                 {renderLine(l, i, true)}
@@ -7829,8 +7837,8 @@ export default function ChordsViewer({
                       onClick={(e) => !follower && ssSeekToLine(i, e)}
                       className={
                         i === ssHlLine
-                          ? "cv-now-line -mr-1 pr-1"
-                          : "-mr-1 pr-1"
+                          ? "cv-now-line"
+                          : undefined
                       }
                     >
                       {renderLine(l, i, true)}
