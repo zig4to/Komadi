@@ -344,7 +344,8 @@ const MARK_BORDERS: { label: string; color: string | null }[] = [
 ];
 const MARK_SHAPES = [
   { label: "Oglata", radius: "0px" },
-  { label: "Zaobljena", radius: "0.25rem" },
+  // Zunanji rob (radius + obroba) = 0.4em, enako kot steklo okoli (.cv-bar-cell, .cv-now-line).
+  { label: "Zaobljena", radius: "calc(0.4em - var(--cv-mark-width, 2px))" },
   { label: "Bolj zaobljena", radius: "0.5rem" },
   { label: "Pilula", radius: "9999px" },
 ];
