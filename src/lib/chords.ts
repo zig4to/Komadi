@@ -382,3 +382,44 @@ export function transposeEditedLine(line: string, semitones: number): string {
   for (const { pad, name } of layoutChordLine(tokens, chordName)) out += " ".repeat(pad) + name;
   return prefix + out;
 }
+
+// Vrstica s taktnicami ("| E  Esus4 | A |  x2") razrezana na takte za izris v poljih.
+// j = indeks kosa v line.segments (nanj kažejo natapkani časi, zato se ne sme spremeniti);
+// width = širina takta v zapisu (brez presledka ob črticah). null = navadna vrstica.
+export type BarItem = { chord: string; j: number } | { text: string };
+export type BarCells = { cells: { items: BarItem[]; width: number }[]; suffix: string };
+
+export function barCells(line: ChordsLine): BarCells | null {
+  if (line.kind !== "text") return null;
+  const plain = line.segments.map((s) => ("text" in s ? s.text : "")).join(" ");
+  // Besede (navodila, besedilo pesmi) ostanejo, kot so zapisane.
+  if (!plain.includes("|") || /\p{L}{3,}/u.test(plain) || !line.segments.some((s) => "chord" in s)) return null;
+  const parts: BarItem[][] = [[]];
+  line.segments.forEach((s, j) => {
+    if ("chord" in s) {
+      parts[parts.length - 1].push({ chord: s.chord, j });
+      return;
+    }
+    s.text.split("|").forEach((t, k) => {
+      if (k) parts.push([]);
+      if (t) parts[parts.length - 1].push({ text: t });
+    });
+  });
+  const hasChord = (p: BarItem[]) => p.some((x) => "chord" in x);
+  const textOf = (p: BarItem[]) => p.map((x) => ("chord" in x ? x.chord : x.text)).join("");
+  // Pred prvo in za zadnjo črtico je takt le, če je tam akord ("Em | C D | G"); sicer opomba ("x2").
+  if (!hasChord(parts[0]) && !textOf(parts[0]).trim()) parts.shift();
+  let suffix = "";
+  if (parts.length && !hasChord(parts[parts.length - 1])) suffix = textOf(parts.pop()!).trim();
+  if (!parts.length) return null;
+  const cells = parts.map((p) => {
+    const width = textOf(p).length - 2;
+    const items = p.map((x) => ({ ...x }));
+    const first = items[0];
+    if (first && "text" in first) first.text = first.text.trimStart();
+    const last = items[items.length - 1];
+    if (last && "text" in last) last.text = last.text.trimEnd();
+    return { items, width };
+  });
+  return { cells, suffix };
+}

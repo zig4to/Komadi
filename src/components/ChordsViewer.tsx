@@ -17,6 +17,9 @@ import {
   toEditableText,
   transposeChord,
   type ChordsLine,
+  barCells,
+  type BarCells,
+  type BarItem,
 } from "@/lib/chords";
 import { findChordShapes, loadChordDb, mergeShapes, parseDescriptionShapes, type ChordPosition } from "@/lib/chordShapes";
 import {
@@ -4811,6 +4814,32 @@ export default function ChordsViewer({
 
   // Ena vrstica pesmi ali opisa (glej ChordsLine v src/lib/chords.ts).
   // inBody: v pesmi (tablature skrite za gumbom "Tab"), sicer v opisu (vse vidno).
+  // Takti kot polja namesto črtic "|": širine stolpcev (v znakih) so skupne zaporednim vrsticam.
+  const barItemsLength = (items: BarItem[]) =>
+    items.reduce((n, x) => n + ("chord" in x ? display(x.chord) : x.text).length, 0);
+  const renderBarRow = (key: number, cells: BarItem[][], widths: number[], suffix: string, line: number | null, className = "") => (
+    <div key={key} className={`flex flex-wrap items-center gap-x-[0.6ch] py-[0.12em] ${className}`}>
+      {cells.map((items, c) => (
+        <span
+          key={c}
+          className="box-content whitespace-pre rounded-[0.35em] bg-[color-mix(in_srgb,var(--cv-text)_9%,transparent)] px-[0.7ch] py-[0.08em]"
+          style={{ minWidth: `${widths[c] ?? 3}ch` }}
+        >
+          {items.map((x, k) =>
+            "chord" in x ? (
+              <span key={k} className="font-bold text-(--cv-chord)">
+                {chordName(display(x.chord), line === null ? undefined : { line, chord: x.j })}
+              </span>
+            ) : (
+              <span key={k}>{x.text}</span>
+            ),
+          )}
+        </span>
+      ))}
+      {suffix && <span className="whitespace-pre pl-[0.4ch]">{suffix}</span>}
+    </div>
+  );
+
   const renderLine = (line: ChordsLine, i: number, inBody: boolean) => {
     if (line.kind === "section") {
       return (
@@ -4855,13 +4884,32 @@ export default function ChordsViewer({
           l.header?.forEach((c, j) => (colWidths[j] = Math.max(colWidths[j] ?? 0, display(c.name).length)));
           if (tabBars(l)) groupBars = true;
         }
-        // Taktnice iz strun (| v prvi struni) se pokažejo tudi pri skritih strunah:
-        // "| D    | F#7  | …" — črtica pred akordom, ki je za njo, in na koncu.
+        // Taktnice iz strun (| v prvi struni) se tudi pri skritih strunah pokažejo kot polja.
         const bars = tabBars(line);
         const header = line.header;
-        const barBefore = header.map((c, j) => !!bars && bars.some((x) => x > (j ? header[j - 1].col : -1) && x < c.col));
-        const barAfter = !!bars && bars.some((x) => x > header[header.length - 1].col);
-        const barSpan = (t: string) => <span className="font-normal text-(--cv-text) opacity-60">{t}</span>;
+        if (bars) {
+          // Takti iz črtic v strunah: akord brez črtice pred sabo ostane v istem polju.
+          const toCells = (l: ChordsLine): BarItem[][] => {
+            const lb = tabBars(l);
+            const cells: BarItem[][] = [];
+            if (l.kind !== "tab" || !l.header) return cells;
+            l.header.forEach((c, j, all) => {
+              const newBar = !j || !lb || lb.some((x) => x > all[j - 1].col && x < c.col);
+              if (newBar) cells.push([]);
+              else cells[cells.length - 1].push({ text: "  " });
+              cells[cells.length - 1].push({ chord: c.name, j });
+            });
+            return cells;
+          };
+          const widths: number[] = [];
+          for (let k = a; k <= b; k++) toCells(body[k]).forEach((items, c) => (widths[c] = Math.max(widths[c] ?? 3, barItemsLength(items))));
+          return (
+            <div key={i} className={afterTabHeading ? "mt-1.5" : undefined}>
+              {orphanButton}
+              {renderBarRow(i, toCells(line), widths, "", inBody ? i : null)}
+            </div>
+          );
+        }
         return (
           <div key={i} className={afterTabHeading ? "mt-1.5" : undefined}>
             {orphanButton}
@@ -4870,12 +4918,11 @@ export default function ChordsViewer({
                 const name = display(c.name);
                 return (
                   <span key={j} className="whitespace-pre" style={{ minWidth: `${(colWidths[j] ?? name.length) + 3 + (groupBars ? 2 : 0)}ch` }}>
-                    {groupBars && barSpan(barBefore[j] ? "| " : "  ")}
+                    {groupBars && "  "}
                     {chordName(name, inBody ? { line: i, chord: j } : undefined)}
                   </span>
                 );
               })}
-              {barAfter && <span className="whitespace-pre">{barSpan("|")}</span>}
             </div>
           </div>
         );
@@ -4923,6 +4970,22 @@ export default function ChordsViewer({
           })}
         </div>
       );
+    }
+    const bar = barCells(line);
+    if (bar) {
+      const source = inBody ? body : description;
+      const widths: number[] = [];
+      const measure = (x: BarCells) =>
+        x.cells.forEach((c, k) => (widths[k] = Math.max(widths[k] ?? 3, c.width, barItemsLength(c.items))));
+      measure(bar);
+      for (const step of [-1, 1]) {
+        for (let k = i + step; source[k]; k += step) {
+          const near = barCells(source[k]);
+          if (!near) break;
+          measure(near);
+        }
+      }
+      return renderBarRow(i, bar.cells.map((c) => c.items), widths, bar.suffix, inBody ? i : null);
     }
     const gapOwner = tabGaps.get(i);
     if (inBody && gapOwner !== undefined && !openTabs.has(gapOwner)) return <div key={i} />;
