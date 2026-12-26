@@ -38,8 +38,8 @@ Potem v poročilu napiši "uradna verzija ni bila potrebna" in nadaljuj s korako
 pri odprtem oknu Natisni (cilj "Shrani kot PDF"). Med odprtim oknom zavihek ne odgovarja — to je normalno. Mapa:
 `backups/ug-official/<izvajalec>-<naslov>/` (ni v gitu; repozitorij je javen, PDF-jev nikoli ne commitaj). Na koncu
 zapri zavihke, ki si jih odprl.
-**Okno Natisni se pokaže samo v zavihku, ki je v Bravu spredaj.** Če uporabnik medtem brska po drugem zavihku, skripta
-okna ne najde, UG zavihek pa obstane: ne preklapljaj mu zavihkov, prosi ga za minuto ali zapri zavihek in nadaljuj brez.
+**Okno Natisni se včasih ne odpre** in UG zavihek obstane (Alive: tudi ko je bil spredaj). Ne ponavljaj: zapri zavihek in
+preberi zapis kar s strani (točka 6).
 
 ## 5. Primerjava in potrditev
 1. Poravnaj capo in uglasitev; D5 proti D ni napaka, je pa zapis kot v uradni verziji (power akordi) zaželen.
@@ -57,10 +57,22 @@ okna ne najde, UG zavihek pa obstane: ne preklapljaj mu zavihkov, prosi ga za mi
 
 ## 6. Tablature (samo na izrecno zahtevo)
 Uporabnikovo pravilo 2026-12-26: note-po-note tablaturo intra ali sola dodaj **samo, ko jo za to skladbo izrecno naroči**
-("dodaj intro in solo tab"). Vir je uradna verzija: kitara, ki ta del igra (običajno Lead Guitar; ritem kitara ima tam
-pogosto pavze), PDF po točkah 3 in 4, cifre beri s povečanega izreza. V besedilo gre pod vrstice akordov dela `[Intro]` /
-`[Solo]`, s prazno vrstico med akordi in tablaturo (sicer akordi postanejo njena glava in se tapi izgubijo), 4 takti na
-vrsto. Privzeto je skrita, prikaže jo gumb "Tab" ob naslovu dela; praznih vrstic okrog nje ni treba šteti. Po zapisu
+("dodaj instrumentalne tabe: intro, solo …") — dodaj samo dele, ki jih našteje; če jih ne, vprašaj katere.
+- **Intro (rifi):** steza **Lead Guitar** (1, nato 2). **Solo:** steza **Solo Guitar**, sicer Lead Guitar. Ritem kitara ima
+  tam pogosto pavze.
+- **Beri kar s strani, PDF ni potreben** (tisk včasih obstane; Alive 2026-12-26): izberi stezo, skrij stransko ploščo
+  steza (starš gumbov steza, ki nima `canvas`: `display='none'`) in sproži `resize` — šele takrat vrstice niso
+  odrezane na desnem robu —, povečava 90 %, nato `scrollTo` po ~310 px in `zoom` na območje zapisa.
+- Takte prepiši v `rows.json` in jih poravnaj z `node scripts/spedenaj/tab.mjs rows.json` (zapis je v glavi skripte).
+- **Tab naj bo čim bolj popoln**: vse tehnike iz uradnega zapisa — `h` hammer-on, `p` pull-off, `/` `\` slide, `b` bend
+  (`7b9` = cel ton, `7b8` = pol tona), `r` release, `~` vibrato, `x` mrtva struna, `(7)` vezan / tih ton, `PM` palm mute.
+  Uporabljene znake pojasni z eno vrstico v opisu skladbe.
+- Ponovljen rif zapiši enkrat, ne za vsako ponovitev.
+- V besedilo gre **za vse** vrstice akordov dela `[Intro]` / `[Solo]`, s prazno vrstico vmes (sicer akordi postanejo njena
+  glava in se tapi izgubijo); 4 takti na vrsto, pri gostem solu 2. V istem patchu podaj vse `chordSections` z novimi
+  številkami vrstic in po zapisu primerjaj čase in tape s prejšnjimi.
+
+ Privzeto je skrita, prikaže jo gumb "Tab" ob naslovu dela; praznih vrstic okrog nje ni treba šteti. Po zapisu
 z `dump` preveri, da so časi in tapi na istih vrsticah. Če akordi nasprotujejo tablaturi, povej uporabniku.
 
 ## 7. Video v ozadju pri teh skladbah
