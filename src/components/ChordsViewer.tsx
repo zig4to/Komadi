@@ -20,7 +20,6 @@ import {
   barCells,
   type BarCells,
   type BarItem,
-  type RepeatRow,
   repeatedBarRows,
 } from "@/lib/chords";
 import { findChordShapes, loadChordDb, mergeShapes, parseDescriptionShapes, type ChordPosition } from "@/lib/chordShapes";
@@ -217,9 +216,6 @@ const SS_WHEEL_GAIN = 1;
 // drsečim povprečjem SS_SMOOTH_SEC s — brez ustavljanja po koncu petja in brez
 // pospeševanja med kratkimi/dolgimi vrsticami. Poudarek vrstice ostane enak.
 const SMOOTH_SCROLL_TEST_TITLES = ["vojna idej"];
-// Test (uporabnikova odločitev 2026-12-26): enake zaporedne vrstice taktov kot ena vrstica s
-// števcem ponovitev (repeatedBarRows). Besedilo in natapkani časi ostanejo vsi; po potrditvi za vse skladbe.
-const REPEAT_ROWS_TEST_TITLES = ["alive"];
 // Test (2026-12-19): uradni video kot prosojno ozadje levo od besedila (samo računalnik).
 // Brez videoId: isti predvajalnik kot zvok (zaklenjen video je že uradni); z videoId: drug,
 // utišan video, ki sledi času skladbe (+ offset s).
@@ -2818,10 +2814,8 @@ export default function ChordsViewer({
       sectionUndo: {},
     };
   });
-  const repeatRows = useMemo(
-    () => (REPEAT_ROWS_TEST_TITLES.includes(song.title.trim().toLowerCase()) ? repeatedBarRows(body) : new Map<number, RepeatRow>()),
-    [body, song.title],
-  );
+  // Enake zaporedne vrstice taktov = ena vrstica s števcem ponovitev; besedilo in natapkani časi ostanejo vsi.
+  const repeatRows = useMemo(() => repeatedBarRows(body), [body]);
   // Skupki, ki jih je uporabnik razprl (prva vrstica skupka); v Sam Špili so vedno združeni.
   const [openRepeats, setOpenRepeats] = useState<ReadonlySet<number>>(new Set());
   const showAllRepeats = !!recorder || !!lineFix;
