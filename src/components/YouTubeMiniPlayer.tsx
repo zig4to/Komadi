@@ -81,10 +81,20 @@ export function backdropLayoutVars(l?: BackdropLayout | null): Record<string, st
   };
 }
 
+// Video, ki je drugače zmontiran kot pesem (Down on the Corner: manjkata instrumental in
+// refren): od časa pesmi `at` naprej velja `offset` tega reza namesto osnovnega.
+export type BackdropCut = { at: number; offset: number };
+function backdropTime(main: number, offset: number, cuts: BackdropCut[]) {
+  let o = offset;
+  for (const c of cuts) if (main >= c.at) o = c.offset;
+  return main + o;
+}
+
 export function BackdropVideo({
   videoId,
   src,
   offset = 0,
+  cuts,
   opacity,
   right,
   clockRef,
@@ -95,6 +105,8 @@ export function BackdropVideo({
   // Lastna video datoteka (ko YouTube videa ne pusti vgraditi) — ima prednost pred videoId.
   src?: string;
   offset?: number;
+  // Naraščajoče po `at`.
+  cuts?: BackdropCut[];
   opacity: number;
   right: number | null;
   clockRef: React.RefObject<{ t: number; at: number; playing: boolean; rate: number }>;
@@ -102,15 +114,18 @@ export function BackdropVideo({
   const hostRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  // Niz namesto tabele: nova instanca ob osvežitvi skladbe ne sme znova ustvariti predvajalnika.
+  const cutsKey = JSON.stringify(cuts ?? []);
   // Datoteka: <video> sledi isti uri kot YouTube spodaj.
   useEffect(() => {
     const v = videoRef.current;
     if (!src || !v) return;
+    const cutList: BackdropCut[] = JSON.parse(cutsKey);
     const tick = window.setInterval(() => {
       const c = clockRef.current;
       if (!c || v.readyState < 1) return;
       const main = c.t + (c.playing ? ((performance.now() - c.at) / 1000) * c.rate : 0);
-      const want = main + offset;
+      const want = backdropTime(main, offset, cutList);
       if (!c.playing || want < 0 || (v.duration && want >= v.duration)) {
         if (!v.paused) v.pause();
         return;
@@ -121,9 +136,10 @@ export function BackdropVideo({
       } else if (Math.abs(v.currentTime - want) > 0.6) v.currentTime = want;
     }, 400);
     return () => window.clearInterval(tick);
-  }, [src, offset, clockRef]);
+  }, [src, offset, cutsKey, clockRef]);
   useEffect(() => {
     if (src || !videoId) return;
+    const cutList: BackdropCut[] = JSON.parse(cutsKey);
     let player: YTPlayer | null = null;
     let ready = false;
     let cancelled = false;
@@ -151,7 +167,7 @@ export function BackdropVideo({
       const c = clockRef.current;
       if (!player || !ready || !c) return;
       const main = c.t + (c.playing ? ((performance.now() - c.at) / 1000) * c.rate : 0);
-      const want = main + offset;
+      const want = backdropTime(main, offset, cutList);
       const state = player.getPlayerState();
       // Video, krajši od pesmi: na koncu ga skrij (pavza), sicer bi ga spodaj vsakič znova zagnalo.
       const length = player.getDuration();
@@ -169,7 +185,7 @@ export function BackdropVideo({
       window.clearInterval(tick);
       player?.destroy();
     };
-  }, [src, videoId, offset, clockRef]);
+  }, [src, videoId, offset, cutsKey, clockRef]);
   return (
     <div
       ref={hostRef}

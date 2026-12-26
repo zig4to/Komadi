@@ -78,7 +78,8 @@ export interface Song {
   // layout: ročna postavitev okna (množitelja širine/višine, premik v vw/vh).
   // src: lastna video datoteka (song-images/backdrops/…), kadar YouTube videa ne pusti
   // vgraditi (npr. starostna omejitev); ima prednost pred videoId.
-  backdrop_video?: { videoId?: string; src?: string; offset?: number; layout?: { ws?: number; hs?: number; dx?: number; dy?: number } } | null;
+  // cuts: drugače zmontiran video — od časa pesmi at naprej velja offset tega reza.
+  backdrop_video?: { videoId?: string; src?: string; offset?: number; cuts?: { at: number; offset: number }[]; layout?: { ws?: number; hs?: number; dx?: number; dy?: number } } | null;
   // Tempo za metronom (udarcev/min, scripts/fill-bpm.mjs iz zvoka, 0043_add_song_bpm.sql).
   bpm?: number | null;
   // Ročno preverjeno (0035_add_verification.sql): "Akordi v aplikaciji" so
