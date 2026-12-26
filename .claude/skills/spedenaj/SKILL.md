@@ -84,6 +84,13 @@ zapiši, šele nato nadaljuj s korakom 2. `w.json` (prepoznane besede) obdrži d
 `autosync.mjs` poženi znova z istim `w.json` (samo poravnava, brez ponovne prepoznave) in časi ponovno zapiši, da
 ustrezajo končnemu besedilu.
 
+### 1c. Uradna UG verzija (samo ko osnovni tab ne zadošča)
+Uporabnikova odločitev 2026-12-26. Preprosta skladba, pri kateri si z najbolj ocenjenim tabom zadovoljen
+(intro, interludiji, soli in outro so zapisani, lahki in se ujemajo s posnetkom) → **preskoči**. Sicer najprej
+uradni zavihek Chords, nato po potrebi PDF Rhythm / Acoustic kitare, primerjava z osnovnim tabom in potrditev
+razlik pri uporabniku. Postopek, pasti in orodja: `ug-official.md` v tej mapi. V poročilu navedi, ali je bila
+uradna verzija uporabljena in kaj je popravila.
+
 ### 2. Popolnost besedila
 0. **Capo — vedno preberi celo UG stran** (uporabnikova odločitev 2026-12-06, Lemon Tree je izgubil capo 8):
    capo je lahko samo v `tab_view.meta.capo`, v opombi na koncu taba ali v opisu. Ko ima UG capo, mora
