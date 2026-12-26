@@ -4818,11 +4818,11 @@ export default function ChordsViewer({
   const barItemsLength = (items: BarItem[]) =>
     items.reduce((n, x) => n + ("chord" in x ? display(x.chord) : x.text).length, 0);
   const renderBarRow = (key: number, cells: BarItem[][], widths: number[], suffix: string, line: number | null, className = "") => (
-    <div key={key} className={`flex flex-wrap items-center gap-x-[0.6ch] py-[0.12em] ${className}`}>
+    <div key={key} className={`flex flex-wrap items-center gap-x-[0.8ch] py-[0.2em] ${className}`}>
       {cells.map((items, c) => (
         <span
           key={c}
-          className="box-content whitespace-pre rounded-[0.35em] bg-[color-mix(in_srgb,var(--cv-text)_9%,transparent)] px-[0.7ch] py-[0.08em]"
+          className="box-content whitespace-pre rounded-[0.4em] bg-[color-mix(in_srgb,var(--cv-text)_14%,transparent)] px-[1ch] py-[0.3em]"
           style={{ minWidth: `${widths[c] ?? 3}ch` }}
         >
           {items.map((x, k) =>
