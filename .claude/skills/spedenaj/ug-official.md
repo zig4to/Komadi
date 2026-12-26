@@ -55,7 +55,15 @@ okna ne najde, UG zavihek pa obstane: ne preklapljaj mu zavihkov, prosi ga za mi
 6. LRC časi vrstic lahko zamujajo 0,5–1 s ali na enem mestu zgrešijo celo kitico: primerjaj jih s takti in z `vocals.py`
    (korak 6b).
 
-## 6. Video v ozadju pri teh skladbah
+## 6. Tablature (samo na izrecno zahtevo)
+Uporabnikovo pravilo 2026-12-26: note-po-note tablaturo intra ali sola dodaj **samo, ko jo za to skladbo izrecno naroči**
+("dodaj intro in solo tab"). Vir je uradna verzija: kitara, ki ta del igra (običajno Lead Guitar; ritem kitara ima tam
+pogosto pavze), PDF po točkah 3 in 4, cifre beri s povečanega izreza. V besedilo gre pod vrstice akordov dela `[Intro]` /
+`[Solo]`, s prazno vrstico med akordi in tablaturo (sicer akordi postanejo njena glava in se tapi izgubijo), 4 takti na
+vrsto. Privzeto je skrita, prikaže jo gumb "Tab" ob naslovu dela; praznih vrstic okrog nje ni treba šteti. Po zapisu
+z `dump` preveri, da so časi in tapi na istih vrsticah. Če akordi nasprotujejo tablaturi, povej uporabniku.
+
+## 7. Video v ozadju pri teh skladbah
 "Official video" v zadetkih je lahko montaža oboževalca (Fade to Black) — poglej sličice `i.ytimg.com/vi/<id>/1–3.jpg` in
 kanal; brez pravega spota vzemi koncert z uradnega kanala. Zamik izmeri s primerjavo zvoka v več oknih: koncert je lahko
 uglašen pol tona nižje (zamakni kromagram za ±1), posnetek v živo pa hitrejši — takrat `cuts` na 30 s (Alive).

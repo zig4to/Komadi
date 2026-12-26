@@ -2391,6 +2391,31 @@ export default function ChordsViewer({
     return gaps;
   }, [body, tabOwner]);
   const [openTabs, setOpenTabs] = useState<Set<number>>(() => new Set());
+  // Okrog skritih tablatur največ ena prazna vrstica: strnjen niz praznih vrstic in
+  // skritih tablatur brez glave (tudi ob skriti tablaturi z glavo) pokaže le prvo prazno.
+  const hiddenBlanks = useMemo(() => {
+    const hidden = new Set<number>();
+    const isBlank = (l: ChordsLine) => l.kind === "text" && l.segments.every((x) => "text" in x && !x.text.trim());
+    const isClosedTab = (i: number) => body[i]?.kind === "tab" && !openTabs.has(tabOwner.get(i) ?? -1);
+    // Prva tablatura pred prvim delom nosi gumb "Tab", zato je vidna.
+    const isInvisibleTab = (i: number) => {
+      const l = body[i];
+      return l?.kind === "tab" && !l.header && isClosedTab(i) && i !== firstOrphanTab;
+    };
+    for (let i = 0; i < body.length; i++) {
+      const start = i;
+      const blanks: number[] = [];
+      let nearTab = isClosedTab(start - 1);
+      for (; i < body.length && (isBlank(body[i]) || isInvisibleTab(i)); i++) {
+        if (isBlank(body[i])) blanks.push(i);
+        else nearTab = true;
+      }
+      if (!blanks.length || !(nearTab || isClosedTab(i))) continue;
+      const kept = blanks.find((k) => !tabGaps.has(k));
+      for (const k of blanks) if (k !== kept) hidden.add(k);
+    }
+    return hidden;
+  }, [body, tabOwner, tabGaps, openTabs, firstOrphanTab]);
   const toggleTabs = (key: number) =>
     setOpenTabs((prev) => {
       const next = new Set(prev);
@@ -5000,8 +5025,7 @@ export default function ChordsViewer({
       }
       return renderBarRow(i, bar.cells.map((c) => c.items), widths, bar.suffix, inBody ? i : null);
     }
-    const gapOwner = tabGaps.get(i);
-    if (inBody && gapOwner !== undefined && !openTabs.has(gapOwner)) return <div key={i} />;
+    if (inBody && hiddenBlanks.has(i)) return <div key={i} />;
     return (
       <div key={i} className="min-h-[1.375em] whitespace-pre-wrap">
         {line.segments.map((s, j) =>
