@@ -39,6 +39,9 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
     title: "Bitne Tabs",
   },
+  // Razširitev Dark Reader naj strani ne prebarva: aplikacija ima svojo temno temo, njeni
+  // atributi pa v razvoju sprožijo opozorilo o neujemanju hidracije.
+  other: { "darkreader-lock": "true" },
 };
 
 export const viewport: Viewport = {
