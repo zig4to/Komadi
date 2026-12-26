@@ -44,6 +44,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { useBackableOpen } from "@/lib/useBackableOpen";
 import { useMetronome } from "@/lib/useMetronome";
 import ImproPanel from "@/components/ImproPanel";
+import TabStaff from "@/components/TabStaff";
 import ChordQuiz from "@/components/ChordQuiz";
 import SamSpiliHotkeys from "@/components/SamSpiliHotkeys";
 import { useIsDesktop } from "@/components/Scales";
@@ -4965,24 +4966,17 @@ export default function ChordsViewer({
           </div>
         );
       }
-      // Brez preloma: strune morajo ostati poravnane; široka tablatura se
-      // pomika vodoravno (s prstom), velikost pisave ostane ista.
+      // Široka tablatura se prelomi na taktnicah (TabStaff); vodoravni pomik ostane le
+      // za zapis brez mesta za prelom.
       return (
         <div key={i} className={afterTabHeading ? "mt-1.5 overflow-x-auto" : "overflow-x-auto"}>
           {orphanButton}
-          <div className="w-max whitespace-pre">
-            {line.header && (
-              <div className="font-bold text-(--cv-chord)">
-                {layoutChordLine(line.header, display).map((c, j) => (
-                  <span key={j}>
-                    {" ".repeat(c.pad)}
-                    {chordName(c.name, inBody ? { line: i, chord: j } : undefined)}
-                  </span>
-                ))}
-              </div>
-            )}
-            {showStaff && line.lines.map((l, j) => <div key={j}>{l}</div>)}
-          </div>
+          <TabStaff
+            lines={line.lines}
+            header={line.header}
+            display={display}
+            renderChord={(name, j) => chordName(name, inBody ? { line: i, chord: j } : undefined)}
+          />
         </div>
       );
     }
@@ -5512,7 +5506,7 @@ export default function ChordsViewer({
       {backdropVideo && <div ref={setBackdropHost} aria-hidden className="pointer-events-none absolute left-0 top-0 h-0 w-0 lg:[zoom:1.35]" />}
       {/* Besedilo in (računalnik) snemalnik časov kot stolpec desno. */}
       <div className={`flex min-h-0 flex-1 flex-col lg:flex-row ${editing ? "hidden" : ""}`}>
-        <div ref={scrollRef} className={`min-h-0 flex-1 overflow-auto px-4 pb-32 [scrollbar-width:none] lg:px-16 [&::-webkit-scrollbar]:hidden ${editing ? "hidden" : ""}`}>
+        <div ref={scrollRef} data-tab-fit className={`min-h-0 flex-1 overflow-auto px-4 pb-32 [scrollbar-width:none] lg:px-16 [&::-webkit-scrollbar]:hidden ${editing ? "hidden" : ""}`}>
       {/* Zgornji vrstici sta prvi del pomičnega besedila (lepljivi): ob drsenju
           navzdol ju besedilo naravno odrine gor, ob drsenju navzgor se pokažeta
           od zgoraj (glej efekt barsOuterRef). Med samodejnim pomikanjem in v
@@ -6759,7 +6753,7 @@ export default function ChordsViewer({
             ) : (
             <>
             {descriptionOpen && (
-              <div className="mb-4 rounded-lg border border-(--cv-border) bg-(--cv-panel) p-3 text-[0.85em] text-(--cv-text)">
+              <div data-tab-fit className="mb-4 rounded-lg border border-(--cv-border) bg-(--cv-panel) p-3 text-[0.85em] text-(--cv-text)">
                 {description.map((l, i) => renderLine(l, i, false))}
               </div>
             )}

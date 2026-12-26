@@ -423,3 +423,61 @@ export function barCells(line: ChordsLine): BarCells | null {
   });
   return { cells, suffix };
 }
+
+// Prelom široke tablature na več vrst (TabStaff.tsx). Vrsta = stolpci [from, to);
+// atBar = začne se za taktnico, sicer sredi takta (en sam takt je širši od zaslona).
+export type TabRow = { from: number; to: number; atBar: boolean };
+
+const isStaffLine = (l: string) => (l.match(/-/g) ?? []).length >= 3;
+
+// Širina začetka "e|", ki se ponovi v vsaki naslednji vrsti (0 = strune nimajo skupne prve črtice).
+export function tabPrefix(lines: string[]): number {
+  const staff = lines.filter(isStaffLine);
+  const col = staff[0]?.indexOf("|") ?? -1;
+  return col >= 0 && col <= 3 && staff.every((l) => l[col] === "|") ? col + 1 : 0;
+}
+
+export function wrapTab(lines: string[], maxCols: number): TabRow[] {
+  const staff = lines.filter(isStaffLine);
+  const end = Math.max(...lines.map((l) => l.length));
+  const whole = [{ from: 0, to: end, atBar: true }];
+  if (end <= maxCols || !staff.length) return whole;
+  const prefix = tabPrefix(lines);
+  const all = (col: number, ok: (c: string | undefined) => boolean) => staff.every((l) => ok(l[col]));
+  // Konec takta = črtica v vseh strunah; pri dvojni črtici šele zadnja. Pripis za zadnjo
+  // črtico ("x4") ostane pri zadnjem taktu.
+  const bars: number[] = [];
+  for (let c = prefix; c < end; c++) if (all(c, (x) => x === "|") && !all(c + 1, (x) => x === "|")) bars.push(c + 1);
+  const last = bars[bars.length - 1];
+  if (last !== undefined && staff.every((l) => !l.slice(last).includes("-"))) bars.pop();
+
+  const layout = (limit: number): TabRow[] | null => {
+    const rows: TabRow[] = [];
+    let from = 0;
+    let atBar = true;
+    while (true) {
+      const room = from + limit - (rows.length ? prefix : 0);
+      if (end <= room) return [...rows, { from, to: end, atBar }];
+      let to = bars.filter((b) => b > from && b <= room).pop();
+      const next = to === undefined;
+      // Takt je širši od zaslona: prelom za stolpcem samih črtic (raje med dvema), nikoli sredi tona.
+      const dash = (c: number) => all(c, (x) => x === "-" || x === undefined);
+      for (const gap of [true, false])
+        for (let c = room; next && to === undefined && c > from + prefix + 4; c--)
+          if (dash(c - 1) && (!gap || dash(c))) to = c;
+      if (to === undefined) return null;
+      rows.push({ from, to, atBar });
+      from = to;
+      atBar = !next;
+    }
+  };
+  const best = layout(maxCols);
+  if (!best) return whole;
+  // Enako število vrst, a čim bolj enako dolge (2 + 2 takta namesto 3 + 1), dokler so prelomi na taktnicah.
+  if (best.every((r) => r.atBar))
+    for (let limit = Math.ceil(end / best.length); limit < maxCols; limit++) {
+      const rows = layout(limit);
+      if (rows && rows.length === best.length && rows.every((r) => r.atBar)) return rows;
+    }
+  return best;
+}
