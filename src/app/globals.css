@@ -204,7 +204,7 @@ span[data-chord-name] {
 .cv-now-line {
   border-radius: 0.2em 0.4em 0.4em 0.2em;
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--cv-line) 18%, transparent), transparent 1.5em),
+    linear-gradient(90deg, color-mix(in srgb, var(--cv-line) 10%, transparent), transparent 0.7em),
     color-mix(in srgb, var(--cv-text) 8%, transparent);
   box-shadow:
     inset 3px 0 0 var(--cv-line),
