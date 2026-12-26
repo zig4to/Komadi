@@ -199,7 +199,20 @@ span[data-chord-name] {
     inset 0 0 0 1px color-mix(in srgb, var(--cv-text) 20%, transparent),
     inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
+/* Vrstica, ki se predvaja: isto mlečno steklo, levo črta --cv-line (privzeto oranžna) z rahlim
+   prelivom. Vse s senco in podlago, brez pravega roba, da se besedilo ne premakne. */
+.cv-now-line {
+  border-radius: 0.2em 0.4em 0.4em 0.2em;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--cv-line) 18%, transparent), transparent 45%),
+    color-mix(in srgb, var(--cv-text) 8%, transparent);
+  box-shadow:
+    inset 3px 0 0 var(--cv-line),
+    inset 0 0 0 1px color-mix(in srgb, var(--cv-text) 16%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
 @media (min-width: 1024px) and (pointer: fine) {
+  .cv-now-line,
   .cv-bar-cell {
     -webkit-backdrop-filter: blur(9px) saturate(1.6);
     backdrop-filter: blur(9px) saturate(1.6);

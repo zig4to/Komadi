@@ -6709,7 +6709,7 @@ export default function ChordsViewer({
                 onClick={(e) => seekToLine(i, e)}
                 className={
                   i === shownLine || i === recorderCursor
-                    ? "-ml-2 -mr-1 rounded-r-md bg-[color-mix(in_srgb,var(--cv-text)_8%,transparent)] pl-2 pr-1 shadow-[inset_1.5px_0_0_var(--cv-line)] lg:w-fit lg:shadow-[inset_2px_0_0_var(--cv-line)]"
+                    ? "cv-now-line -ml-2 -mr-1 pl-2 pr-1 lg:w-fit"
                     : "-ml-2 -mr-1 pl-2 pr-1 lg:w-fit"
                 }
               >
@@ -7829,7 +7829,7 @@ export default function ChordsViewer({
                       onClick={(e) => !follower && ssSeekToLine(i, e)}
                       className={
                         i === ssHlLine
-                          ? "-mr-1 rounded-r-md bg-[color-mix(in_srgb,var(--cv-text)_8%,transparent)] pr-1 shadow-[inset_2px_0_0_var(--cv-line)]"
+                          ? "cv-now-line -mr-1 pr-1"
                           : "-mr-1 pr-1"
                       }
                     >
