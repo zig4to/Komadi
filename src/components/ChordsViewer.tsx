@@ -18,7 +18,7 @@ import {
   transposeChord,
   type ChordsLine,
   barCells,
-  type BarCells,
+  barWidths,
   type BarItem,
   repeatedBarRows,
 } from "@/lib/chords";
@@ -5064,21 +5064,7 @@ export default function ChordsViewer({
     }
     const bar = barCells(line);
     if (bar) {
-      const source = inBody ? body : description;
-      const widths: number[] = [];
-      const measure = (x: BarCells) =>
-        x.cells.forEach((c, k) => (widths[k] = Math.max(widths[k] ?? 3, c.width, barItemsLength(c.items))));
-      measure(bar);
-      // Vrstica, ki je en sam takt s 3+ akordi ("| C  F  G  A  A |"), ne raztegne prvega stolpca sosednjih vrstic.
-      const isWideBar = (x: BarCells) => x.cells.length === 1 && x.cells[0].items.filter((it) => "chord" in it).length >= 3;
-      const wide = isWideBar(bar);
-      for (const step of [-1, 1]) {
-        for (let k = i + step; source[k]; k += step) {
-          const near = barCells(source[k]);
-          if (!near || isWideBar(near) !== wide) break;
-          measure(near);
-        }
-      }
+      const widths = barWidths(inBody ? body : description, i, display);
       return renderBarRow(i, bar.cells.map((c) => c.items), widths, bar.suffix, inBody ? i : null, inBody ? repeatCounter(i) : null);
     }
     if (inBody && hiddenBlanks.has(i)) return <div key={i} />;

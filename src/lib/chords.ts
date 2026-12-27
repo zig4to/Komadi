@@ -424,6 +424,47 @@ export function barCells(line: ChordsLine): BarCells | null {
   return { cells, suffix };
 }
 
+// Ali vrstici s takti delita stolpce: le, če so črtice v zapisu poravnane (skupni takti enako
+// široki). Neporavnano zapisana vrstica ima polja po svoji vsebini ("| A    G#m C#m |" nad "| B  D#m |").
+export function sharesBarColumns(a: BarCells, b: BarCells): boolean {
+  return a.cells.every((c, k) => !b.cells[k] || b.cells[k].width === c.width);
+}
+
+// Širine polj (v znakih) vrstice i, skupne s sosednjimi poravnanimi vrsticami. Osnova je širina v
+// zapisu; ko se imena skrajšajo (Simplify, transpozicija), se polja zožijo za toliko, kolikor se
+// skrajša najdaljše med enako široko zapisanimi — ta ostanejo med seboj enaka.
+export function barWidths(rows: ChordsLine[], i: number, display: (name: string) => string): number[] {
+  const own = barCells(rows[i]);
+  if (!own) return [];
+  const group = [own];
+  for (const step of [-1, 1]) {
+    let prev = own;
+    for (let k = i + step; rows[k]; k += step) {
+      const near = barCells(rows[k]);
+      if (!near || !sharesBarColumns(prev, near)) break;
+      group.push(near);
+      prev = near;
+    }
+  }
+  const length = (items: BarItem[], name: (n: string) => string) =>
+    items.reduce((n, x) => n + ("chord" in x ? name(x.chord) : x.text).length, 0);
+  // Širina v zapisu → najdaljša vsebina takih polj, kot je zapisana in kot je prikazana.
+  const longest = new Map<number, { written: number; shown: number }>();
+  // "|Am|" brez presledkov: širina v zapisu je manjša od vsebine, velja vsebina.
+  const widthOf = (c: BarCells["cells"][number]) => Math.max(c.width, length(c.items, (n) => n));
+  for (const c of group.flatMap((g) => g.cells)) {
+    const m = longest.get(widthOf(c)) ?? { written: 0, shown: 0 };
+    m.written = Math.max(m.written, length(c.items, (n) => n));
+    m.shown = Math.max(m.shown, length(c.items, display));
+    longest.set(widthOf(c), m);
+  }
+  const fit = (c: BarCells["cells"][number]) => {
+    const { written, shown } = longest.get(widthOf(c))!;
+    return shown < written ? shown + widthOf(c) - written : Math.max(widthOf(c), shown);
+  };
+  return own.cells.map((_, c) => Math.max(3, ...group.flatMap((g) => (g.cells[c] ? [fit(g.cells[c])] : []))));
+}
+
 // Prelom široke tablature na več vrst (TabStaff.tsx). Vrsta = stolpci [from, to);
 // atBar = začne se za taktnico, sicer sredi takta (en sam takt je širši od zaslona).
 export type TabRow = { from: number; to: number; atBar: boolean };

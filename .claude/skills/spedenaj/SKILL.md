@@ -173,13 +173,14 @@ Tablature intra/sola iz uradne verzije dodaj **samo, ko jih uporabnik za skladbo
    | A#m   | D#m   | G#    | C#  F7 |
    | A#m   | D#m   | F7    | A#m    |
    ```
-   **Izjema: vrstica, ki je en sam takt s 3 ali več akordi** (uporabnikova odločitev 2026-12-27, Space Oddity): široke so samo take
-   vrstice, vrstice z enim akordom na takt pod njimi ali nad njimi se jim ne prilagajajo — njihove celice so vse enako
-   široke (po najdaljšem imenu), tudi med seboj v vrstici:
+   **Izjema: takt z neenakomernim ritmom ali 3+ akordi** (uporabnikova odločitev 2026-12-27, Space Oddity, Africa):
+   razmiki v taktu kažejo ritem (hitra akorda 1 presledek narazen, za dolgim akordom 3–4), taka vrstica pa ne širi
+   polj drugih vrstic — te zapiši po svoji vsebini, neporavnano, sicer je akord v širokem polju videti daljši, kot je.
+   Pregledovalnik deli širine samo med vrsticami, ki so v zapisu poravnane. Akordi enako dolgih taktov v isti vrstici:
    ```
-   | C  F  G  A  A |
-   | C  F  G  A  A |
-   | Fmaj7 | Em    | A     |
+   | C F   G   A A |                      | A    G#m C#m | C#m |
+   | C F   G   A A |                      | B  D#m | G#m  B/F# | A/E  Bsus/F# | G#m |
+   | Fmaj7 | Em    | A     |              | A    G#m C#m |
    | C     | D     | E     |
    ```
    Dva akorda, ki **skupaj trajata en takt** (po časih iz `a.json` ali natapkanih), gresta v isto celico, med
@@ -213,6 +214,8 @@ Tablature intra/sola iz uradne verzije dodaj **samo, ko jih uporabnik za skladbo
    - **Akord, ki traja dvakrat dlje** od ostalih v delu: ali ponovi akord v dveh celicah in drugega natapkaj na
      sredino (Vojna idej: `| Dm | G | G | C |`), ali raztegni celico čez dva stolpca vrstice nad njo (500 miles:
      `| G           |` pod `| Em   | G    |`). Katero — vprašaj.
+   - **Brez podvojene vrstice akordov nad tablaturo** (Always On My Mind, 2026-12-27): ko delu s tablaturo dodaš vrstico s
+     taktnicami, izbriši staro vrstico akordov tik nad strunami (glavo tablature), sicer se isti akordi pokažejo dvakrat.
    - **Tablature**: črte pokaže prva struna (`|` med akordi glave). Če takt tablature pokriva dva akorda, vstavi
      `|` na sredino takta v vseh 6 strunah (ne med dve cifri), ne pred stolpec akorda (glava se s tablaturo ne
      ujema natančno). Glavo z enim akordom na stolpcu 0 premakni za prvo `|` (stolpec 2), sicer se pokaže brez
