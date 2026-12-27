@@ -5069,10 +5069,13 @@ export default function ChordsViewer({
       const measure = (x: BarCells) =>
         x.cells.forEach((c, k) => (widths[k] = Math.max(widths[k] ?? 3, c.width, barItemsLength(c.items))));
       measure(bar);
+      // Vrstica, ki je en sam takt s 3+ akordi ("| C  F  G  A  A |"), ne raztegne prvega stolpca sosednjih vrstic.
+      const isWideBar = (x: BarCells) => x.cells.length === 1 && x.cells[0].items.filter((it) => "chord" in it).length >= 3;
+      const wide = isWideBar(bar);
       for (const step of [-1, 1]) {
         for (let k = i + step; source[k]; k += step) {
           const near = barCells(source[k]);
-          if (!near) break;
+          if (!near || isWideBar(near) !== wide) break;
           measure(near);
         }
       }

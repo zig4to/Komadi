@@ -173,6 +173,15 @@ Tablature intra/sola iz uradne verzije dodaj **samo, ko jih uporabnik za skladbo
    | A#m   | D#m   | G#    | C#  F7 |
    | A#m   | D#m   | F7    | A#m    |
    ```
+   **Izjema: vrstica, ki je en sam takt s 3 ali več akordi** (uporabnikova odločitev 2026-12-27, Space Oddity): široke so samo take
+   vrstice, vrstice z enim akordom na takt pod njimi ali nad njimi se jim ne prilagajajo — njihove celice so vse enako
+   široke (po najdaljšem imenu), tudi med seboj v vrstici:
+   ```
+   | C  F  G  A  A |
+   | C  F  G  A  A |
+   | Fmaj7 | Em    | A     |
+   | C     | D     | E     |
+   ```
    Dva akorda, ki **skupaj trajata en takt** (po časih iz `a.json` ali natapkanih), gresta v isto celico, med
    njima 2 presledka; ta celica razširi samo svoj stolpec, ne drugih. Akorda, ki trajata
    vsak svoj takt, ostaneta v dveh celicah. Preden zapišeš, preveri v osnutku, da so `|` v vseh vrsticah dela
